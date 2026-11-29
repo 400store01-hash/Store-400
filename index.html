@@ -352,7 +352,7 @@ body.no-perm-swaps .perm-swaps{display:none!important}
       <button type="button" onclick="executeCustomPrint('OVERAGE_ONLY')" class="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-slate-50 flex items-center justify-between"><span class="font-bold text-xs text-slate-800">4. الزيادات فقط</span><span id="printCountOverage" class="bg-amber-50 text-amber-800 font-black text-xs px-2.5 py-0.5 rounded-full">0</span></button>
       <button type="button" onclick="executeCustomPrint('WRONG_ONLY')" class="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-rose-600 hover:bg-slate-50 flex items-center justify-between"><span class="font-bold text-xs text-slate-800">5. الأكواد الخاطئة فقط</span><span id="printCountWrong" class="bg-rose-50 text-rose-800 font-black text-xs px-2.5 py-0.5 rounded-full">0</span></button>
       <button type="button" onclick="executeCustomPrint('MATCHED_ONLY')" class="w-full text-right p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-slate-50 flex items-center justify-between"><span class="font-bold text-xs text-slate-800">6. الأصناف المطابقة فقط</span><span id="printCountMatched" class="bg-emerald-50 text-emerald-800 font-black text-xs px-2.5 py-0.5 rounded-full">0</span></button>
-    <button type="button" onclick="executeCustomPrint('DISPATCH_INVOICE')" class="w-full text-right p-3 rounded-xl border border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50/40 flex items-center justify-between"><span class="font-bold text-xs text-indigo-950">7. فاتورة إرسال PDF (الكود + الصنف + الكمية المرسلة)</span><span id="printCountInvoice" class="bg-indigo-100 text-indigo-800 font-black text-xs px-2.5 py-0.5 rounded-full">0</span></button>
+    
     </div>
     <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
       <button type="button" onclick="closePrintOptionsModal()" class="btn-soft">إغلاق</button>
@@ -4351,91 +4351,13 @@ function openPrintOptionsModal(ctx) {
     el('printCountOverage').textContent = mR.filter(r => r.diff > 0).length;
     el('printCountWrong').textContent = wI.length;
     el('printCountMatched').textContent = mR.filter(r => r.diff === 0).length;
-  if (el('printCountInvoice')) el('printCountInvoice').textContent = mR.filter(r => (parseFloat(r.scn) || 0) > 0).length;
     show('printOptionsModal');
 }
 function closePrintOptionsModal() { hide('printOptionsModal'); }
 
-function safeHtmlText(v) {
-    return String(v === null || v === undefined ? '' : v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
 function executeCustomPrint(mode) {
-    closePrintOptionsModal();
-    if (!lastCalculatedSummary) recalculateAndRender(false);
-
-    const mR = lastCalculatedSummary.mR || [];
-    const wI = lastCalculatedSummary.wI || [];
-    const k = lastCalculatedSummary.kpis || {};
-
-    if (mode === 'DISPATCH_INVOICE') {
-        const shippedRows = mR
-            .map(function(r) {
-                return {
-                    code: r.oC,
-                    name: r.name,
-                    qty: parseFloat(r.scn) || 0
-                };
-            })
-            .filter(function(item) {
-                return item.qty > 0;
-            });
-
-        const totalShippedQty = shippedRows.reduce(function(sum, item) {
-            return sum + item.qty;
-        }, 0);
-
-        const invoiceRowsHtml = shippedRows.map(function(item, idx) {
-            return '<tr>' +
-                '<td style="width:7%;text-align:center">' + (idx + 1) + '</td>' +
-                '<td style="width:28%;font-family:monospace;font-weight:bold">' + safeHtmlText(item.code) + '</td>' +
-                '<td style="width:45%">' + safeHtmlText(item.name) + '</td>' +
-                '<td style="width:20%;text-align:center;font-weight:900">' + safeHtmlText(item.qty) + '</td>' +
-                '</tr>';
-        }).join('');
-
-        const subText = el('reportHeaderSub') ? el('reportHeaderSub').innerText : '';
-        const hallText = el('orderRefTitle') ? el('orderRefTitle').innerText : '';
-        const dateText = el('headerDateText') ? el('headerDateText').innerText : '';
-
-        el('dedicatedPrintArea').innerHTML =
-            '<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">' +
-                '<div>' +
-                    '<h2 style="font-size:16px;font-weight:900;margin:0">فاتورة إرسال أصناف</h2>' +
-                    '<p style="font-size:11px;margin:2px 0 0 0">' + safeHtmlText(subText) + '</p>' +
-                '</div>' +
-                '<div style="text-align:left;font-size:12px;font-weight:bold">' +
-                    '<div>الصالة: ' + safeHtmlText(hallText) + '</div>' +
-                    '<div>التاريخ: ' + safeHtmlText(dateText) + '</div>' +
-                '</div>' +
-            '</div>' +
-            '<table class="basic-print-table">' +
-                '<thead>' +
-                    '<tr>' +
-                        '<th style="width:7%;text-align:center">#</th>' +
-                        '<th style="width:28%">كود الصنف</th>' +
-                        '<th style="width:45%">اسم الصنف</th>' +
-                        '<th style="width:20%;text-align:center">الكمية المرسلة</th>' +
-                    '</tr>' +
-                '</thead>' +
-                '<tbody>' +
-                    (invoiceRowsHtml || '<tr><td colspan="4" style="text-align:center;padding:12px">لا توجد كميات مرسلة</td></tr>') +
-                    '<tr>' +
-                        '<td colspan="3" style="text-align:left;font-weight:900;background:#f1f5f9!important">إجمالي الكمية المرسلة</td>' +
-                        '<td style="text-align:center;font-weight:900;background:#f1f5f9!important">' + safeHtmlText(totalShippedQty) + '</td>' +
-                    '</tr>' +
-                '</tbody>' +
-            '</table>';
-
-        window.print();
-        return;
-    }
-
+    closePrintOptionsModal(); if (!lastCalculatedSummary) recalculateAndRender(false);
+    const mR = lastCalculatedSummary.mR || [], wI = lastCalculatedSummary.wI || [], k = lastCalculatedSummary.kpis;
     let rows = mR;
     if (mode === 'MISMATCH_AND_WRONG') rows = mR.filter(r => r.diff !== 0);
     else if (mode === 'SHORTAGE_ONLY') rows = mR.filter(r => r.diff < 0);
@@ -4444,27 +4366,13 @@ function executeCustomPrint(mode) {
     else if (mode === 'WRONG_ONLY') rows = [];
 
     const includeWrong = ['ALL_REPORT', 'MISMATCH_AND_WRONG', 'WRONG_ONLY'].includes(mode);
-    const rH = rows.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${safeHtmlText(r.oC)}</b>${r.mC && r.mC !== r.oC ? `<br><small>${safeHtmlText(r.mC)}</small>` : ''}</td><td>${safeHtmlText(r.name)}</td><td>${safeHtmlText(r.sp?.pT || '-')}</td><td style="text-align:center">${safeHtmlText(r.mat)}</td><td style="text-align:center;font-weight:bold">${safeHtmlText(r.req)}</td><td style="text-align:center;font-weight:bold">${safeHtmlText(r.scn)}</td><td style="text-align:center;font-weight:bold" dir="ltr">${r.diff > 0 ? '+' + r.diff : r.diff}</td><td style="text-align:center;font-weight:bold">${r.diff === 0 ? 'مطابق' : (r.diff < 0 ? `نقص (${Math.abs(r.diff)})` : `زيادة (+${safeHtmlText(r.diff)})`)}</td></tr>`).join('');
-    const wH = (includeWrong && wI.length > 0) ? `<h4 style="font-weight:900;margin:12px 0 6px 0;font-size:13px">الأكواد الخاطئة (${safeHtmlText(wI.length)})</h4><table class="basic-print-table"><thead><tr><th style="width:5%">#</th><th style="width:20%">الكود الخاطئ</th><th style="width:23%">الصنف</th><th style="width:32%">المواصفات</th><th style="width:10%">الخامة</th><th style="width:10%">العدد</th></tr></thead><tbody>${wI.map((w, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${safeHtmlText(w.raw)}</b></td><td>${safeHtmlText(w.name)}</td><td>${safeHtmlText(w.sp?.pT || '-')}</td><td style="text-align:center">${safeHtmlText(w.mat)}</td><td style="text-align:center;font-weight:bold">${safeHtmlText(w.qty)}</td></tr>`).join('')}</tbody></table>` : '';
+    const rH = rows.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${r.oC}</b>${r.mC && r.mC !== r.oC ? `<br><small>${r.mC}</small>` : ''}</td><td>${r.name}</td><td>${r.sp?.pT || '-'}</td><td style="text-align:center">${r.mat}</td><td style="text-align:center;font-weight:bold">${r.req}</td><td style="text-align:center;font-weight:bold">${r.scn}</td><td style="text-align:center;font-weight:bold" dir="ltr">${r.diff > 0 ? '+' + r.diff : r.diff}</td><td style="text-align:center;font-weight:bold">${r.diff === 0 ? 'مطابق' : (r.diff < 0 ? `نقص (${Math.abs(r.diff)})` : `زيادة (+${r.diff})`)}</td></tr>`).join('');
+    const wH = (includeWrong && wI.length > 0) ? `<h4 style="font-weight:900;margin:12px 0 6px 0;font-size:13px">الأكواد الخاطئة (${wI.length})</h4><table class="basic-print-table"><thead><tr><th style="width:5%">#</th><th style="width:20%">الكود الخاطئ</th><th style="width:23%">الصنف</th><th style="width:32%">المواصفات</th><th style="width:10%">الخامة</th><th style="width:10%">العدد</th></tr></thead><tbody>${wI.map((w, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${w.raw}</b></td><td>${w.name}</td><td>${w.sp?.pT || '-'}</td><td style="text-align:center">${w.mat}</td><td style="text-align:center;font-weight:bold">${w.qty}</td></tr>`).join('')}</tbody></table>` : '';
 
-    el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><h2 style="font-size:16px;font-weight:900;margin:0">${safeHtmlText(el('reportHeaderTitle')?.innerText || 'تقرير تشييك البالم')}</h2><p style="font-size:11px;margin:2px 0 0 0">${safeHtmlText(el('reportHeaderSub')?.innerText || '')}</p></div><div style="text-align:left;font-size:12px;font-weight:bold"><div>الصالة: ${safeHtmlText(el('orderRefTitle')?.innerText || '')}</div><div>التاريخ: ${safeHtmlText(el('headerDateText')?.innerText || '')}</div></div></div><table class="basic-print-summary"><tr><td><b>المطلوب:</b> ${safeHtmlText(k.tRP)} (${safeHtmlText(k.tOI)} صنف)</td><td><b>المسحوب:</b> ${safeHtmlText(k.tSP)}</td><td><b>المطابق:</b> ${safeHtmlText(k.mC)} (${safeHtmlText(k.mP)}%)</td><td><b>النقص:</b> ${safeHtmlText(k.sS)}</td><td><b>الزيادة:</b> ${safeHtmlText(k.oS)}</td><td><b>الخاطئ:</b> ${safeHtmlText(k.wQT)}</td></tr></table>${mode !== 'WRONG_ONLY' ? `<table class="basic-print-table"><thead><tr><th style="width:4%">#</th><th style="width:16%">الكود</th><th style="width:18%">الصنف</th><th style="width:25%">المواصفات</th><th style="width:8%">الخامة</th><th style="width:7%">المطلوب</th><th style="width:7%">المسحوب</th><th style="width:7%">الفرق</th><th style="width:8%">النتيجة</th></tr></thead><tbody>${rH || `<tr><td colspan="9" style="text-align:center;padding:12px">لا توجد أصناف</td></tr>`}</tbody></table>` : ''}${wH}`;
+    el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><h2 style="font-size:16px;font-weight:900;margin:0">${el('reportHeaderTitle')?.innerText || 'تقرير تشييك البالم'}</h2><p style="font-size:11px;margin:2px 0 0 0">${el('reportHeaderSub')?.innerText || ''}</p></div><div style="text-align:left;font-size:12px;font-weight:bold"><div>الصالة: ${el('orderRefTitle')?.innerText || ''}</div><div>التاريخ: ${el('headerDateText')?.innerText || ''}</div></div></div><table class="basic-print-summary"><tr><td><b>المطلوب:</b> ${k.tRP} (${k.tOI} صنف)</td><td><b>المسحوب:</b> ${k.tSP}</td><td><b>المطابق:</b> ${k.mC} (${k.mP}%)</td><td><b>النقص:</b> ${k.sS}</td><td><b>الزيادة:</b> ${k.oS}</td><td><b>الخاطئ:</b> ${k.wQT}</td></tr></table>${mode !== 'WRONG_ONLY' ? `<table class="basic-print-table"><thead><tr><th style="width:4%">#</th><th style="width:16%">الكود</th><th style="width:18%">الصنف</th><th style="width:25%">المواصفات</th><th style="width:8%">الخامة</th><th style="width:7%">المطلوب</th><th style="width:7%">المسحوب</th><th style="width:7%">الفرق</th><th style="width:8%">النتيجة</th></tr></thead><tbody>${rH || `<tr><td colspan="9" style="text-align:center;padding:12px">لا توجد أصناف</td></tr>`}</tbody></table>` : ''}${wH}`;
     window.print();
 }
 
-    let rows = mR;
-    if (mode === 'MISMATCH_AND_WRONG') rows = mR.filter(r => r.diff !== 0);
-    else if (mode === 'SHORTAGE_ONLY') rows = mR.filter(r => r.diff < 0);
-    else if (mode === 'OVERAGE_ONLY') rows = mR.filter(r => r.diff > 0);
-    else if (mode === 'MATCHED_ONLY') rows = mR.filter(r => r.diff === 0);
-    else if (mode === 'WRONG_ONLY') rows = [];
-
-    const includeWrong = ['ALL_REPORT', 'MISMATCH_AND_WRONG', 'WRONG_ONLY'].includes(mode);
-    const rH = rows.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${esc(r.oC)}</b>${r.mC && r.mC !== r.oC ? `<br><small>${esc(r.mC)}</small>` : ''}</td><td>${esc(r.name)}</td><td>${esc(r.sp?.pT || '-')}</td><td style="text-align:center">${esc(r.mat)}</td><td style="text-align:center;font-weight:bold">${esc(r.req)}</td><td style="text-align:center;font-weight:bold">${esc(r.scn)}</td><td style="text-align:center;font-weight:bold" dir="ltr">${r.diff > 0 ? '+' + r.diff : r.diff}</td><td style="text-align:center;font-weight:bold">${r.diff === 0 ? 'مطابق' : (r.diff < 0 ? `نقص (${Math.abs(r.diff)})` : `زيادة (+${esc(r.diff)})`)}</td></tr>`).join('');
-    const wH = (includeWrong && wI.length > 0) ? `<h4 style="font-weight:900;margin:12px 0 6px 0;font-size:13px">الأكواد الخاطئة (${esc(wI.length)})</h4><table class="basic-print-table"><thead><tr><th style="width:5%">#</th><th style="width:20%">الكود الخاطئ</th><th style="width:23%">الصنف</th><th style="width:32%">المواصفات</th><th style="width:10%">الخامة</th><th style="width:10%">العدد</th></tr></thead><tbody>${wI.map((w, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${esc(w.raw)}</b></td><td>${esc(w.name)}</td><td>${esc(w.sp?.pT || '-')}</td><td style="text-align:center">${esc(w.mat)}</td><td style="text-align:center;font-weight:bold">${esc(w.qty)}</td></tr>`).join('')}</tbody></table>` : '';
-
-    el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><h2 style="font-size:16px;font-weight:900;margin:0">${esc(el('reportHeaderTitle')?.innerText || 'تقرير تشييك البالم')}</h2><p style="font-size:11px;margin:2px 0 0 0">${esc(el('reportHeaderSub')?.innerText || '')}</p></div><div style="text-align:left;font-size:12px;font-weight:bold"><div>الصالة: ${esc(el('orderRefTitle')?.innerText || '')}</div><div>التاريخ: ${esc(el('headerDateText')?.innerText || '')}</div></div></div><table class="basic-print-summary"><tr><td><b>المطلوب:</b> ${esc(k.tRP)} (${esc(k.tOI)} صنف)</td><td><b>المسحوب:</b> ${esc(k.tSP)}</td><td><b>المطابق:</b> ${esc(k.mC)} (${esc(k.mP)}%)</td><td><b>النقص:</b> ${esc(k.sS)}</td><td><b>الزيادة:</b> ${esc(k.oS)}</td><td><b>الخاطئ:</b> ${esc(k.wQT)}</td></tr></table>${mode !== 'WRONG_ONLY' ? `<table class="basic-print-table"><thead><tr><th style="width:4%">#</th><th style="width:16%">الكود</th><th style="width:18%">الصنف</th><th style="width:25%">المواصفات</th><th style="width:8%">الخامة</th><th style="width:7%">المطلوب</th><th style="width:7%">المسحوب</th><th style="width:7%">الفرق</th><th style="width:8%">النتيجة</th></tr></thead><tbody>${rH || `<tr><td colspan="9" style="text-align:center;padding:12px">لا توجد أصناف</td></tr>`}</tbody></table>` : ''}${wH}`;
-    window.print();
-}
 function exportPortableAppWithDB() {
     if (!currentUser?.isAdmin) return;
     const cleanOrd = el('exportCleanOrderCheck')?.checked;
