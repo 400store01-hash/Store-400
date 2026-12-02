@@ -254,7 +254,7 @@ body.no-perm-swaps .perm-swaps{display:none!important}
       <div class="flex items-center gap-1.5 bg-indigo-50 border-2 border-indigo-400 rounded-xl px-3 py-1.5 shadow-sm">
         <i class="fa-solid fa-store text-indigo-600 text-xs"></i>
         <span class="text-[11px] font-black text-indigo-950">الصالة:</span>
-        <select id="blockFilterBranchSelect" onchange="renderBlockRadarTable()" class="bg-transparent text-xs font-black text-indigo-900 outline-none min-w-[155px]">
+        <select id="blockFilterBranchSelect" onchange="onSelectBlockTargetBranch(this.value)" class="bg-transparent text-xs font-black text-indigo-900 outline-none min-w-[165px]">
           <option value="ALL">المجموع العام (كافة الصالات)</option>
         </select>
       </div>
@@ -700,6 +700,7 @@ body.no-perm-swaps .perm-swaps{display:none!important}
               <div class="flex items-center gap-2">
                 <h3 class="font-black text-xs text-slate-800"><span data-label-id="lbl_table_order_title" class="editable-label">جدول مطابقة الطلبية</span></h3>
                 <span id="activeFilterIndicator" class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full">عرض: الكل</span>
+                <button type="button" id="activeBlockBranchPill" onclick="openBlockRadarModal()" class="hidden bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-[10px] font-black px-2.5 py-0.5 rounded-full" title="اضغط لتغيير فرع فحص البلوك">🔒 بلوك الفرع: -</button>
                 <span id="sessionSwapCountBadge" class="hidden perm-admin-only bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold px-2 py-0.5 rounded-full">استبدالات مسجلة: 0</span>
               </div>
               <div class="flex items-center gap-1.5 no-print perm-delete">
@@ -1625,8 +1626,8 @@ function updateLiveScanTicker(code) {
   if (!ticker || !lastCalculatedSummary) return;
   const c = nc(code), info = bCI(c);
   const matchedOrder = (lastCalculatedSummary.mR || []).find(r => chkMBP(r, info, 1) || chkMBP(r, info, 2));
-  const currentHall = (el('orderRefTitle')?.innerText || '').trim();
-  const blk = checkItemBlockStatus({ itemName: info.name, fabric: info.mat, season: info.sC, targetHall: currentHall });
+  const currentHall = getActiveBlockTargetBranch();
+  const blk = checkItemBlockStatus({ itemName: info.name, fabric: info.mat, season: info.sC, targetHall: currentHall, itemCode: info.rC });
 
   ticker.classList.remove('hidden');
   ticker.classList.add('flex');
@@ -2475,7 +2476,7 @@ function openStatusDetailsModal(idx) {
   currentModalOrderIdx = idx;
   const bd = el('statusModalBody'), diff = res.diff, isAdmin = Boolean(currentUser?.isAdmin);
   const currentHall = (el('orderRefTitle')?.innerText || '').trim();
-  const blk = checkItemBlockStatus({ itemName: res.name, fabric: res.mat, season: res.sC, targetHall: currentHall });
+  const blk = checkItemBlockStatus({ itemName: res.name, fabric: res.mat, season: res.sC, targetHall: currentHall, itemCode: res.oC });
 
   let blockCardHtml = '';
   if (blk) {
@@ -2564,7 +2565,7 @@ function recalculateAndRender(triggerSave = true) {
       if (sw) bH += `<button type="button" onclick="executeInstantCrossSwap(${r.idx},'${sw.sourceType}','${escAttr(sw.sourceCode)}',${sw.sourceOrderIdx},${sw.availQty},'${escAttr(sw.reason)}')" class="swap-alert-btn mt-1 block w-full bg-teal-600 text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-lg">${safeHtmlText(sw.label)}</button>`;
     } else if (r.sT === 'OVERAGE') { rc = 'row-overage'; bH = `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-lg text-[10.5px] font-black">زيادة (+${r.diff})</button>`; }
 
-    const blk = checkItemBlockStatus({ itemName: r.name, fabric: r.mat, season: r.sC, targetHall: currentHall });
+  const blk = checkItemBlockStatus({ itemName: r.name, fabric: r.mat, season: r.sC, targetHall: currentHall, itemCode: r.oC });
     const isRowBlocked = Boolean(blk && blk.isBlocked);
     const isRowShortageCat = Boolean(blk && blk.isShortageCategory);
     let inlineStatusChip = '';
@@ -2599,7 +2600,7 @@ function recalculateAndRender(triggerSave = true) {
   const tw = el('wrongCodesTbody');
   tw.innerHTML = wI.length > 0 ? wI.map(w => {
     const isWrgSel = selectedWrongCodes.has(nc(w.raw)), safeRaw = escAttr(w.raw);
-    const blk = checkItemBlockStatus({ itemName: w.name, fabric: w.mat, season: w.sp?.sV, targetHall: currentHall });
+    const blk = checkItemBlockStatus({ itemName: w.name, fabric: w.mat, season: w.sp?.sV, targetHall: currentHall, itemCode: w.raw });
     let blkTag = '';
     if (blk && blk.isBlocked) {
       blkTag = ` <span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.2 rounded mr-1">⛔ بلوك</span>`;
@@ -2766,7 +2767,7 @@ function runStandaloneCodeLookup(sel) {
   const sH = mI.map((it, idx) => `<tr onclick="el('standaloneLookupInput').value='${escAttr(it.code)}';runStandaloneCodeLookup();" class="cursor-pointer ${it.code === inf.mC ? 'bg-indigo-50/70 font-bold' : ''}"><td class="text-center">${idx + 1}</td><td class="font-mono">${safeHtmlText(it.code)}</td><td class="font-mono">${safeHtmlText(mainCodeToShortMap.get(it.code) || '-')}</td><td>${safeHtmlText(it.name)}</td><td class="text-center">${safeHtmlText(it.story)}</td><td class="text-center font-bold">${safeHtmlText(it.size)}</td><td class="text-center">${safeHtmlText(it.color)}</td><td class="text-center">${safeHtmlText(it.season)}</td></tr>`).join('');
 
   const currentHall = (el('orderRefTitle')?.innerText || '').trim();
-  const blk = checkItemBlockStatus({ itemName: inf.name, fabric: inf.mat, season: inf.sC, targetHall: currentHall });
+  const blk = checkItemBlockStatus({ itemName: inf.name, fabric: inf.mat, season: inf.sC, targetHall: currentHall, itemCode: inf.rC });
   let blockAlertHtml = '';
   if (blk) {
     const w6 = blk.targetStats.w6, w5 = blk.targetStats.w5;
@@ -3852,7 +3853,9 @@ function captureEmployeeLastSeenLocation(userObj) {
 }
 window.addEventListener('beforeunload', () => { if (currentUser && !currentUser.isAdmin) currentUser = null; });
 
-// ================= 23. محرك قواعد البلوك والنواقص (مخصص حسب الصالة والأسبوع الحالي) =================
+// ================= 23. محرك قواعد البلوك والنواقص (حصر التشييك بالفرع المختار والأسبوع الحالي) =================
+let selectedBlockTargetBranch = '';
+
 function normBranchKey(b) {
   return nw(b).replace(/^(صاله|فرع|نقطه|مستودع)\s+/, '').replace(/^ال/, '').replace(/\s+/g, ' ').trim();
 }
@@ -3904,7 +3907,7 @@ function classifyBlockTierFromDiff(diffVal, auditText = '') {
   if (aud === 'OK') return { tier: 'OK', label: 'OK (مسموح)', desc: 'مسموح التوزيع للصالة' };
   if (aud === 'NEED') return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (Need)', desc: 'نواقص — الصالة بحاجة إلى توزيع نظامي' };
   if (!isNaN(d)) {
-    if (d > 5) return { tier: 'STRICT_BLOCK', label: 'بلوك كامل (>5)', desc: 'بلوك كامل — يمنع التوزيع إلا باستثناء (الفرق > 5)' };
+    if (d > 5) return { tier: 'STRICT_BLOCK', label: 'بلوك كامل (أكبر من 5)', desc: 'بلوك كامل — يمنع التوزيع إلا باستثناء (الفرق أكبر من 5)' };
     if (d >= 1 && d <= 5) return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (1-5)', desc: 'نواقص — يُسمح بتوزيع النواقص فقط (الفرق 1 إلى 5)' };
     if (d <= 0 && aud === 'BLOCK') return { tier: 'STRICT_BLOCK', label: 'بلوك', desc: 'بلوك — إيقاف التوزيع حسب التدقيق' };
   }
@@ -3938,6 +3941,60 @@ function getCurrentWeekBlockRules() {
     const rw = String(r.weekNum || '').trim() || fallbackWeek;
     return !rw || rw === activeWeek;
   });
+}
+
+// تحديد الفرع المعتمد حصراً لفحص البلوك أثناء مطابقة الطلبية
+function getActiveBlockTargetBranch() {
+  if (!Array.isArray(blockBranchHeaders) || blockBranchHeaders.length === 0) return '';
+  if (selectedBlockTargetBranch) {
+    const exactLocked = blockBranchHeaders.find(b => normBranchKey(b) === normBranchKey(selectedBlockTargetBranch));
+    if (exactLocked) return exactLocked;
+  }
+  const headerHallNorm = normBranchKey(el('orderRefTitle')?.innerText || '');
+  if (!headerHallNorm) return '';
+  const matchedHeader = blockBranchHeaders.find(b => {
+    const nb = normBranchKey(b);
+    return nb === headerHallNorm || (nb.length >= 3 && (headerHallNorm.includes(nb) || nb.includes(headerHallNorm)));
+  });
+  return matchedHeader || '';
+}
+
+function updateActiveBlockBranchPillUI() {
+  const pill = el('activeBlockBranchPill');
+  if (!pill) return;
+  const hasBlockData = getCurrentWeekBlockRules().length > 0;
+  if (!hasBlockData) {
+    pill.classList.add('hidden');
+    return;
+  }
+  pill.classList.remove('hidden');
+  const activeBr = getActiveBlockTargetBranch();
+  if (activeBr) {
+    pill.className = 'bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 text-[10px] font-black px-2.5 py-0.5 rounded-full';
+    pill.textContent = `🔒 بلوك الفرع: ${activeBr}`;
+  } else {
+    pill.className = 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
+    pill.textContent = '⚠️ حدد فرع البلوك';
+  }
+}
+
+// عند اختيار فرع داخل نافذة البلوك، يتم حصر مطابقة الطلبية والسحب مع بلوك هذا الفرع فوراً
+function onSelectBlockTargetBranch(val) {
+  if (!val || val === 'ALL') {
+    selectedBlockTargetBranch = '';
+    renderBlockRadarTable();
+    recalculateAndRender(false);
+    showPasteToast("تم إلغاء حصر الفرع", "اختر فرعاً محدداً لتفعيل فحص البلوك على الطلبية");
+    return;
+  }
+
+  selectedBlockTargetBranch = val;
+  if (el('orderRefTitle')) {
+    el('orderRefTitle').innerText = val;
+  }
+  renderBlockRadarTable();
+  recalculateAndRender(true);
+  showPasteToast(`تم حصر التشييك بفرع (${val}) 🔒✓`, `تتم مطابقة الطلبية والسحب مع بلوك (${val}) حصراً`);
 }
 
 function parseBlockWorkbook(workbook, fileName = '') {
@@ -4068,7 +4125,8 @@ function checkItemBlockStatus({ itemName, fabric, season, targetHall = '', itemC
   const qName = nw(itemName);
   if (!qName || qName === 'غير مسجل') return null;
 
-  const qHallNorm = normBranchKey(targetHall);
+  const effectiveBranch = targetHall || getActiveBlockTargetBranch();
+  const qHallNorm = normBranchKey(effectiveBranch);
   if (!qHallNorm) return null;
 
   const qCat = nw(inferItemCategoryType(itemCode, itemName));
@@ -4150,7 +4208,7 @@ async function handleBlockFileUpload(event) {
     blockBranchHeaders = parsed.branches;
     blockFileMetaInfo = parsed.meta;
     updateBlockHeaderBadge(); populateBlockRadarFilters(true); renderBlockRadarTable(); recalculateAndRender(true);
-    showPasteToast("تم تحميل ملف البلوك ⛔✓", `بيانات الأسبوع (${parsed.meta.weekLabel}) — ${parsed.rules.length} صنف`);
+    showPasteToast("تم تحميل ملف البلوك ⛔✓", `بيانات الأسبوع (${parsed.meta.weekLabel}) — اختر الفرع لحصر التشييك به`);
   } catch (err) { console.error(err); alert("تعذر قراءة ملف البلوك: " + (err?.message || err)); }
   event.target.value = '';
 }
@@ -4158,7 +4216,7 @@ async function handleBlockFileUpload(event) {
 function clearBlockRulesData() {
   if (!currentUser?.isAdmin) return;
   if (!confirm("مسح بيانات ملف البلوك المحفوظة؟")) return;
-  blockRulesList = []; blockBranchHeaders = []; blockFileMetaInfo = { fileName: '', dateLabel: '', weekLabel: '' };
+  blockRulesList = []; blockBranchHeaders = []; selectedBlockTargetBranch = ''; blockFileMetaInfo = { fileName: '', dateLabel: '', weekLabel: '' };
   updateBlockHeaderBadge(); renderBlockRadarTable(); recalculateAndRender(true);
   showPasteToast("تم المسح", "أُزيلت بيانات البلوك");
 }
@@ -4168,11 +4226,12 @@ function updateBlockHeaderBadge() {
   const activeWeek = getActiveBlockWeekNumber();
   const badge = el('blockRulesCountBadge');
   if (badge) badge.textContent = currentWeekRules.length;
+  updateActiveBlockBranchPillUI();
   const sub = el('blockFileMetaSubtitle');
   if (sub) {
     sub.innerHTML = currentWeekRules.length > 0
-      ? `الأسبوع الحالي: <b>(${safeHtmlText(activeWeek)})</b> • الملف: ${safeHtmlText(blockFileMetaInfo.fileName || 'ملف البلوك')} • اختر الصالة أدناه لعرض بياناتها فقط`
-      : 'ارفع ملف البلوك الأسبوعي (Excel) واختر الصالة لعرض أرقامها وقراراتها فقط';
+      ? `الأسبوع الحالي: <b>(${safeHtmlText(activeWeek)})</b> • الملف: ${safeHtmlText(blockFileMetaInfo.fileName || 'ملف البلوك')} • اختر الفرع لحصر مطابقة الطلبية والسحب به`
+      : 'ارفع ملف البلوك الأسبوعي (Excel) واختر الفرع لحصر التشييك به';
   }
 }
 
@@ -4195,18 +4254,14 @@ function populateBlockRadarFilters(autoSyncActiveHall = false) {
     seaSel.innerHTML = `<option value="ALL">كل المواسم (${seas.length})</option>` + seas.map(s => `<option value="${escAttr(s)}">${safeHtmlText(s)}</option>`).join('');
   }
   if (brSel) {
-    const prevVal = brSel.value;
     brSel.innerHTML = `<option value="ALL">المجموع العام (كافة الصالات)</option>` + blockBranchHeaders.map(b => `<option value="${escAttr(b)}">${safeHtmlText(b)}</option>`).join('');
-    if (autoSyncActiveHall) {
-      const activeHallNorm = normBranchKey(el('orderRefTitle')?.innerText || '');
-      const matchedHall = activeHallNorm ? blockBranchHeaders.find(b => {
-        const nb = normBranchKey(b);
-        return nb === activeHallNorm || (nb.length >= 3 && (activeHallNorm.includes(nb) || nb.includes(activeHallNorm)));
-      }) : '';
-      if (matchedHall) brSel.value = matchedHall;
-      else if (prevVal && blockBranchHeaders.includes(prevVal)) brSel.value = prevVal;
-    } else if (prevVal && blockBranchHeaders.includes(prevVal)) {
-      brSel.value = prevVal;
+    const activeBr = getActiveBlockTargetBranch();
+    if (activeBr && blockBranchHeaders.includes(activeBr)) {
+      brSel.value = activeBr;
+    } else if (autoSyncActiveHall && selectedBlockTargetBranch && blockBranchHeaders.includes(selectedBlockTargetBranch)) {
+      brSel.value = selectedBlockTargetBranch;
+    } else {
+      brSel.value = 'ALL';
     }
   }
 }
@@ -4218,7 +4273,7 @@ function renderBlockRadarTable() {
   const fBr = el('blockFilterBranchSelect')?.value || 'ALL';
   const isSingleHall = (fBr !== 'ALL');
 
-  if (el('blkSumScopeName')) el('blkSumScopeName').textContent = isSingleHall ? fBr : 'المجموع العام';
+  if (el('blkSumScopeName')) el('blkSumScopeName').textContent = isSingleHall ? `${fBr} (حصراً)` : 'المجموع العام';
 
   if (currentWeekRules.length === 0) {
     if (el('blkSumStrictCnt')) el('blkSumStrictCnt').textContent = '0';
@@ -4235,7 +4290,6 @@ function renderBlockRadarTable() {
   const fSea = el('blockFilterSeasonSelect')?.value || 'ALL';
   const fTier = el('blockFilterRuleTierSelect')?.value || 'ALL';
 
-  // حساب إحصائيات الصالة المختارة فقط (على مستوى الخامة والموسم والبحث)
   let strictCnt = 0, shortCnt = 0, okCnt = 0, sumStock = 0, sumW6 = 0;
   const baseScopeRows = currentWeekRules.filter(r => {
     if (qName && !nw(r.itemName).includes(qName)) return false;
@@ -4283,19 +4337,18 @@ function renderBlockRadarTable() {
     if (stObj.tier === 'STRICT_BLOCK') tierBadge = `<span class="bg-rose-600 text-white px-2 py-0.5 rounded-full text-[10px] font-black">${safeHtmlText(stObj.label)}</span>`;
     else if (stObj.tier === 'SHORTAGE_BLOCK') tierBadge = `<span class="bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-full text-[10px] font-black">${safeHtmlText(stObj.label)}</span>`;
 
-    // عند اختيار صالة محددة، نعرض توجيه هذه الصالة فقط بدون بقية الفروع
     let actionColHtml = '';
     if (isSingleHall) {
       if (stObj.tier === 'STRICT_BLOCK') {
-        actionColHtml = `<span class="inline-block bg-rose-50 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-lg text-[10.5px] font-black">⛔ ممنوع الإرسال لـ (${safeHtmlText(fBr)}) — فائض (+${safeHtmlText(stObj.diff)}) فوق الأعلى</span>`;
+        actionColHtml = `<span class="inline-block bg-rose-50 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-lg text-[10.5px] font-black">⛔ ممنوع الإرسال لـ (${safeHtmlText(fBr)}) — فائض (+${safeHtmlText(stObj.diff)})</span>`;
       } else if (stObj.tier === 'SHORTAGE_BLOCK') {
         actionColHtml = `<span class="inline-block bg-sky-50 text-sky-900 border border-sky-300 px-2.5 py-1 rounded-lg text-[10.5px] font-black">🔵 نواقص لـ (${safeHtmlText(fBr)}) — يُرسل النواقص فقط</span>`;
       } else {
         actionColHtml = `<span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg text-[10.5px] font-bold">✅ مسموح الإرسال لـ (${safeHtmlText(fBr)})</span>`;
       }
     } else {
-      const strictChips = (r.strictBlockedBranches || []).map(b => `<span class="inline-block bg-rose-600 text-white px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="فرق +${b.diff}">${safeHtmlText(b.name)} (+${b.diff})</span>`).join('');
-      const shortChips = (r.shortageBlockedBranches || []).map(b => `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="نواقص | فرق ${b.diff}">${safeHtmlText(b.name)} (${b.diff > 0 ? '+' + b.diff : b.diff})</span>`).join('');
+      const strictChips = (r.strictBlockedBranches || []).map(b => `<span onclick="onSelectBlockTargetBranch('${escAttr(b.name)}')" class="cursor-pointer inline-block bg-rose-600 hover:bg-rose-700 text-white px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="اضغط لحصر التشييك بفرع ${safeHtmlText(b.name)}">${safeHtmlText(b.name)} (+${b.diff})</span>`).join('');
+      const shortChips = (r.shortageBlockedBranches || []).map(b => `<span onclick="onSelectBlockTargetBranch('${escAttr(b.name)}')" class="cursor-pointer inline-block bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="اضغط لحصر التشييك بفرع ${safeHtmlText(b.name)}">${safeHtmlText(b.name)} (${b.diff > 0 ? '+' + b.diff : b.diff})</span>`).join('');
       actionColHtml = (strictChips || shortChips) ? (strictChips + shortChips) : `<span class="text-slate-400 text-[11px]">لا يوجد فروع محظورة</span>`;
     }
 
