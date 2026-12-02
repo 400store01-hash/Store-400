@@ -227,16 +227,16 @@ body.no-perm-swaps .perm-swaps{display:none!important}
   </div>
 </div>
 
-<!-- 2B. نافذة كاشف البلوك وقواعد التوزيع ومقارنة مبيعات الشتاء -->
+<!-- 2B. نافذة كاشف البلوك والنواقص مخصصة حسب الصالة -->
 <div id="blockRadarModal" onclick="if(event.target===this)hide('blockRadarModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-7xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
       <div>
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-ban text-purple-600"></i>
-          <span>كاشف البلوك والنواقص وقواعد التوزيع ومبيعات الشتاء (2026 / 2025)</span>
+          <span>رادار البلوك والنواقص حسب الصالة (الأسبوع الحالي)</span>
         </h3>
-        <p id="blockFileMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">ارفع ملف البلوك الأسبوعي (Excel) لتفعيل التنبيه التلقائي حسب: الاسم + الخامة + الموسم + الصالة</p>
+        <p id="blockFileMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">ارفع ملف البلوك الأسبوعي (Excel) واختر الصالة لعرض أرقامها وقراراتها فقط</p>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="document.getElementById('blockExcelFileInput').click()" class="btn-primary !bg-purple-600 !border-purple-700">
@@ -248,29 +248,46 @@ body.no-perm-swaps .perm-swaps{display:none!important}
         <button type="button" onclick="hide('blockRadarModal')" class="text-slate-400 hover:text-slate-700 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
-    <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-[11px] font-bold shrink-0">
-      <span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full">الفرق &gt; 5 : بلوك كامل (يُمنع التوزيع إلا باستثناء)</span>
-      <span class="bg-sky-100 text-sky-900 border border-sky-300 px-2.5 py-0.5 rounded-full">الفرق 1 إلى 5 أو Need : نواقص (توزيع نواقص / نظامي)</span>
-      <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full">OK : مسموح التوزيع</span>
-    </div>
-    <div class="px-5 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center gap-2 shrink-0">
-      <input type="text" id="blockSearchNameInput" oninput="renderBlockRadarTable()" placeholder="بحث باسم الصنف..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none w-52">
-      <select id="blockFilterFabricSelect" onchange="renderBlockRadarTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+
+    <!-- شريط اختيار الصالة البارز + الفلاتر -->
+    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-1.5 bg-indigo-50 border-2 border-indigo-400 rounded-xl px-3 py-1.5 shadow-sm">
+        <i class="fa-solid fa-store text-indigo-600 text-xs"></i>
+        <span class="text-[11px] font-black text-indigo-950">الصالة:</span>
+        <select id="blockFilterBranchSelect" onchange="renderBlockRadarTable()" class="bg-transparent text-xs font-black text-indigo-900 outline-none min-w-[155px]">
+          <option value="ALL">المجموع العام (كافة الصالات)</option>
+        </select>
+      </div>
+
+      <input type="text" id="blockSearchNameInput" oninput="renderBlockRadarTable()" placeholder="بحث باسم الصنف..." class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none w-48">
+
+      <select id="blockFilterRuleTierSelect" onchange="renderBlockRadarTable()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+        <option value="ALL">كافة أصناف الصالة</option>
+        <option value="ALL_BLOCKS">البلوك + النواقص معاً</option>
+        <option value="STRICT_BLOCK">⛔ بلوك كامل فقط (الفرق أكبر من 5)</option>
+        <option value="SHORTAGE_BLOCK">🔵 نواقص فقط (الفرق 1..5 أو Need)</option>
+        <option value="OK_ONLY">✅ مسموح (OK) فقط</option>
+      </select>
+
+      <select id="blockFilterFabricSelect" onchange="renderBlockRadarTable()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
         <option value="ALL">كل الخامات</option>
       </select>
-      <select id="blockFilterSeasonSelect" onchange="renderBlockRadarTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+
+      <select id="blockFilterSeasonSelect" onchange="renderBlockRadarTable()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
         <option value="ALL">كل المواسم</option>
       </select>
-      <select id="blockFilterBranchSelect" onchange="renderBlockRadarTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
-        <option value="ALL">كل الفروع (أو المجموع العام)</option>
-      </select>
-      <select id="blockFilterRuleTierSelect" onchange="renderBlockRadarTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
-        <option value="ALL_BLOCKS">كل حالات البلوك والنواقص</option>
-        <option value="STRICT_BLOCK">بلوك كامل فقط (الفرق &gt; 5)</option>
-        <option value="SHORTAGE_BLOCK">نواقص فقط (الفرق 1..5 أو Need)</option>
-        <option value="ALL">كافة الأصناف بالملف</option>
-      </select>
     </div>
+
+    <!-- شريط ملخص وأرقام الصالة المختارة فقط -->
+    <div id="blockHallSummaryStrip" class="px-5 py-2.5 bg-white border-b border-slate-200 grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs shrink-0">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">النطاق: <b id="blkSumScopeName" class="text-indigo-700">-</b></div>
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-2 text-rose-800">⛔ بلوك كامل: <b id="blkSumStrictCnt">0</b></div>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-sky-900">🔵 نواقص: <b id="blkSumShortCnt">0</b></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-emerald-800">✅ مسموح (OK): <b id="blkSumOkCnt">0</b></div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">مخزون الصالة: <b id="blkSumHallStock">0</b></div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-amber-900">مب شتاء 6: <b id="blkSumHallW6">0</b></div>
+    </div>
+
     <div class="p-4 overflow-y-auto flex-1">
       <table class="pro-table w-full">
         <thead>
@@ -280,10 +297,10 @@ body.no-perm-swaps .perm-swaps{display:none!important}
             <th>اسم الصنف</th>
             <th class="w-20 text-center">الخامة</th>
             <th class="w-20 text-center">الموسم</th>
-            <th class="w-24 text-center">المستودع</th>
-            <th class="w-36 text-center">قرار المجموع / الفرع</th>
+            <th class="w-32 text-center">أدنى / أعلى / مخزون</th>
+            <th class="w-36 text-center">قرار الصالة والفرق</th>
             <th class="w-32 text-center">مب شتاء 6 / 5</th>
-            <th>الفروع المحظورة والنواقص</th>
+            <th>حالة التوزيع للصالة</th>
           </tr>
         </thead>
         <tbody id="blockRadarTbody"></tbody>
@@ -291,7 +308,6 @@ body.no-perm-swaps .perm-swaps{display:none!important}
     </div>
   </div>
 </div>
-
 <!-- 3. نافذة ملخص الإدارة للواتساب -->
 <div id="whatsappBriefModal" onclick="if(event.target===this)hide('whatsappBriefModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col">
@@ -3836,7 +3852,7 @@ function captureEmployeeLastSeenLocation(userObj) {
 }
 window.addEventListener('beforeunload', () => { if (currentUser && !currentUser.isAdmin) currentUser = null; });
 
-// ================= 23. محرك قواعد البلوك والنواقص (مقيّد بالأسبوع الحالي فقط) =================
+// ================= 23. محرك قواعد البلوك والنواقص (مخصص حسب الصالة والأسبوع الحالي) =================
 function normBranchKey(b) {
   return nw(b).replace(/^(صاله|فرع|نقطه|مستودع)\s+/, '').replace(/^ال/, '').replace(/\s+/g, ' ').trim();
 }
@@ -3845,6 +3861,14 @@ function extractSeasonNumber(seaStr) {
   if (!s || s === '-') return null;
   const m = s.match(/(\d+)/);
   return m ? parseInt(m[1], 10) : null;
+}
+function inferItemCategoryType(code, itemName) {
+  const n = nw(itemName);
+  const c = nc(code);
+  if (n.includes('ولادي') || c.startsWith('181')) return 'ولادي';
+  if (n.includes('محير') || c.startsWith('182')) return 'محير';
+  if (n.includes('رجالي') || c.startsWith('19') || c.startsWith('180')) return 'رجالي';
+  return '';
 }
 function matchBlockSeason(itemSeason, ruleSeason) {
   const rSea = nw(ruleSeason), iSea = nw(itemSeason);
@@ -3895,7 +3919,6 @@ function parseNumCell(v) {
   return isNaN(n) ? 0 : n;
 }
 
-// تحديد رقم الأسبوع الحالي واستخراج بياناته فقط دون الأسابيع الأخرى
 function getActiveBlockWeekNumber() {
   const sysWeek = String(getCurrentISOWeek()).trim();
   const fallbackWeek = String(blockFileMetaInfo?.weekLabel || '').trim();
@@ -3922,7 +3945,6 @@ function parseBlockWorkbook(workbook, fileName = '') {
   const sheet = workbook.Sheets[targetSheetName];
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
-  // استخراج رقم الأسبوع من الورقة أو اسم الملف أو الأسبوع الحالي
   let weekVal = '';
   for (let r = 0; r < Math.min(9, rows.length); r++) {
     const row = rows[r] || [];
@@ -3947,9 +3969,27 @@ function parseBlockWorkbook(workbook, fileName = '') {
     if (rawH) branches.push({ colIndex: c, name: rawH, norm: normBranchKey(rawH) });
   }
 
+  let lastCat = '', lastItem = '', lastFab = '', lastSea = '';
+  const normalizedRows = rows.map((row, idx) => {
+    if (idx < 10 || !row) return row;
+    const bayan = nw(row[10]);
+    if (row[5]) lastCat = String(row[5]).trim();
+    if (row[6]) lastItem = String(row[6]).trim();
+    if (row[8]) lastFab = String(row[8]).trim();
+    if (row[9]) lastSea = String(row[9]).trim();
+    const copy = [...row];
+    if (bayan) {
+      if (!copy[5]) copy[5] = lastCat;
+      if (!copy[6]) copy[6] = lastItem;
+      if (!copy[8]) copy[8] = lastFab;
+      if (!copy[9]) copy[9] = lastSea;
+    }
+    return copy;
+  });
+
   const parsedRules = [];
-  for (let r = 10; r < rows.length; r++) {
-    const row = rows[r];
+  for (let r = 10; r < normalizedRows.length; r++) {
+    const row = normalizedRows[r];
     if (!row || row.length < 14) continue;
     if (nw(row[10]) !== 'تدقيق') continue;
 
@@ -3960,25 +4000,41 @@ function parseBlockWorkbook(workbook, fileName = '') {
     if (!itemName) continue;
 
     let rMin = null, rMax = null, rStock = null, rDiff = null, rW6 = null, rW5 = null;
-    for (let k = Math.max(10, r - 4); k <= Math.min(rows.length - 1, r + 2); k++) {
-      const b = nw(rows[k]?.[10]);
-      if (b === 'ادني') rMin = rows[k];
-      else if (b === 'اعلي') rMax = rows[k];
-      else if (b === 'مخزون') rStock = rows[k];
-      else if (b === 'الفرق') rDiff = rows[k];
-      else if (b === 'مب شتاء6' || b === 'مب شتاء 6') rW6 = rows[k];
-      else if (b === 'مب شتاء5' || b === 'مب شتاء 5') rW5 = rows[k];
+    for (let k = Math.max(10, r - 4); k <= Math.min(normalizedRows.length - 1, r + 2); k++) {
+      const cand = normalizedRows[k];
+      if (!cand || nw(cand[6]) !== nw(itemName) || nw(cand[5]) !== nw(categoryType)) continue;
+      const b = nw(cand[10]);
+      if (b === 'ادني') rMin = cand;
+      else if (b === 'اعلي') rMax = cand;
+      else if (b === 'مخزون') rStock = cand;
+      else if (b === 'الفرق') rDiff = cand;
+      else if (b === 'مب شتاء6' || b === 'مب شتاء 6') rW6 = cand;
+      else if (b === 'مب شتاء5' || b === 'مب شتاء 5') rW5 = cand;
     }
 
     const extractColMetrics = (colIdx, auditCell) => {
       const minV = rMin ? parseNumCell(rMin[colIdx]) : 0;
       const maxV = rMax ? parseNumCell(rMax[colIdx]) : 0;
       const stkV = rStock ? parseNumCell(rStock[colIdx]) : 0;
-      const diffV = rDiff ? parseNumCell(rDiff[colIdx]) : (stkV - maxV);
+      const rawDiffCell = rDiff ? rDiff[colIdx] : '';
+      let diffV = 0;
+      if (rawDiffCell !== '' && rawDiffCell !== null && rawDiffCell !== undefined) {
+        diffV = parseNumCell(rawDiffCell);
+      } else if (stkV > maxV) {
+        diffV = stkV - maxV;
+      } else if (stkV < minV) {
+        diffV = stkV - ((minV + maxV) / 2);
+      }
       const w6V = rW6 ? parseNumCell(rW6[colIdx]) : 0;
       const w5V = rW5 ? parseNumCell(rW5[colIdx]) : 0;
-      const cls = classifyBlockTierFromDiff(diffV, auditCell);
-      return { min: minV, max: maxV, stock: stkV, diff: Math.round(diffV * 10) / 10, w6: w6V, w5: w5V, audit: String(auditCell || '').trim(), tier: cls.tier, label: cls.label, desc: cls.desc };
+      let audStr = String(auditCell || '').trim();
+      if (!audStr) {
+        if (diffV > 0) audStr = 'Block';
+        else if (diffV < 0) audStr = 'Need';
+        else if (minV + maxV + stkV > 0) audStr = 'OK';
+      }
+      const cls = classifyBlockTierFromDiff(diffV, audStr);
+      return { min: minV, max: maxV, stock: stkV, diff: Math.round(diffV * 10) / 10, w6: w6V, w5: w5V, audit: audStr, tier: cls.tier, label: cls.label, desc: cls.desc };
     };
 
     const mainWhStats = extractColMetrics(11, row[11]);
@@ -4006,7 +4062,7 @@ function parseBlockWorkbook(workbook, fileName = '') {
   return { rules: parsedRules, branches: branches.map(b => b.name), meta: { fileName, weekLabel: weekVal, updatedAt: getTodayFormatted() } };
 }
 
-function checkItemBlockStatus({ itemName, fabric, season, targetHall = '' }) {
+function checkItemBlockStatus({ itemName, fabric, season, targetHall = '', itemCode = '' }) {
   const currentWeekRules = getCurrentWeekBlockRules();
   if (currentWeekRules.length === 0) return null;
   const qName = nw(itemName);
@@ -4015,13 +4071,27 @@ function checkItemBlockStatus({ itemName, fabric, season, targetHall = '' }) {
   const qHallNorm = normBranchKey(targetHall);
   if (!qHallNorm) return null;
 
+  const qCat = nw(inferItemCategoryType(itemCode, itemName));
+  const stopWords = new Set(['رجالي', 'ولادي', 'محير', 'ساده', 'مفنن', 'داكرون', 'قطن', 'جوخ', 'صوف', 'سبور', 'رسمي', 'و']);
+  const qTokens = qName.split(/\s+/).filter(w => w.length >= 3 && !stopWords.has(w));
+
   const scoredMatches = [];
   currentWeekRules.forEach(rule => {
     const rName = rule.normName || nw(rule.itemName);
+    const rCat = nw(rule.categoryType);
     if (!rName) return;
+    if (qCat && rCat && qCat !== rCat) return;
+
     let nameScore = 0;
-    if (qName === rName) nameScore = 100;
-    else if ((qName.startsWith(rName + ' ') || rName.startsWith(qName + ' ') || qName.includes(rName) || rName.includes(qName)) && Math.min(qName.length, rName.length) >= 4) nameScore = 60;
+    if (qName === rName) {
+      nameScore = 120;
+    } else if ((qName.startsWith(rName + ' ') || rName.startsWith(qName + ' ') || qName.includes(rName) || rName.includes(qName)) && Math.min(qName.length, rName.length) >= 4) {
+      nameScore = 80;
+    } else {
+      const rTokens = rName.split(/\s+/).filter(w => w.length >= 3 && !stopWords.has(w));
+      const overlap = qTokens.filter(t => rTokens.includes(t));
+      if (overlap.length > 0) nameScore = 50 + (overlap.length * 15);
+    }
     if (nameScore === 0) return;
 
     const fabEval = matchBlockFabric(fabric, rule.fabric);
@@ -4029,7 +4099,8 @@ function checkItemBlockStatus({ itemName, fabric, season, targetHall = '' }) {
     const seaEval = matchBlockSeason(season, rule.season);
     if (!seaEval.matched) return;
 
-    scoredMatches.push({ rule, totalScore: nameScore + fabEval.score + seaEval.score });
+    const catBonus = (qCat && rCat && qCat === rCat) ? 40 : 0;
+    scoredMatches.push({ rule, totalScore: nameScore + fabEval.score + seaEval.score + catBonus });
   });
 
   if (scoredMatches.length === 0) return null;
@@ -4078,11 +4149,12 @@ async function handleBlockFileUpload(event) {
     blockRulesList = parsed.rules;
     blockBranchHeaders = parsed.branches;
     blockFileMetaInfo = parsed.meta;
-    updateBlockHeaderBadge(); populateBlockRadarFilters(); renderBlockRadarTable(); recalculateAndRender(true);
-    showPasteToast("تم تحميل ملف البلوك ⛔✓", `بيانات الأسبوع (${parsed.meta.weekLabel}) فقط — ${parsed.rules.length} صنف`);
+    updateBlockHeaderBadge(); populateBlockRadarFilters(true); renderBlockRadarTable(); recalculateAndRender(true);
+    showPasteToast("تم تحميل ملف البلوك ⛔✓", `بيانات الأسبوع (${parsed.meta.weekLabel}) — ${parsed.rules.length} صنف`);
   } catch (err) { console.error(err); alert("تعذر قراءة ملف البلوك: " + (err?.message || err)); }
   event.target.value = '';
 }
+
 function clearBlockRulesData() {
   if (!currentUser?.isAdmin) return;
   if (!confirm("مسح بيانات ملف البلوك المحفوظة؟")) return;
@@ -4090,6 +4162,7 @@ function clearBlockRulesData() {
   updateBlockHeaderBadge(); renderBlockRadarTable(); recalculateAndRender(true);
   showPasteToast("تم المسح", "أُزيلت بيانات البلوك");
 }
+
 function updateBlockHeaderBadge() {
   const currentWeekRules = getCurrentWeekBlockRules();
   const activeWeek = getActiveBlockWeekNumber();
@@ -4098,47 +4171,110 @@ function updateBlockHeaderBadge() {
   const sub = el('blockFileMetaSubtitle');
   if (sub) {
     sub.innerHTML = currentWeekRules.length > 0
-      ? `عرض بيانات <b>الأسبوع الحالي (${safeHtmlText(activeWeek)})</b> فقط • الملف: ${safeHtmlText(blockFileMetaInfo.fileName || 'ملف البلوك')} • الأصناف: <b>${currentWeekRules.length}</b>`
-      : 'ارفع ملف البلوك الأسبوعي (Excel) لعرض وتصفية بيانات الأسبوع الحالي فقط';
+      ? `الأسبوع الحالي: <b>(${safeHtmlText(activeWeek)})</b> • الملف: ${safeHtmlText(blockFileMetaInfo.fileName || 'ملف البلوك')} • اختر الصالة أدناه لعرض بياناتها فقط`
+      : 'ارفع ملف البلوك الأسبوعي (Excel) واختر الصالة لعرض أرقامها وقراراتها فقط';
   }
 }
-function openBlockRadarModal() { updateBlockHeaderBadge(); populateBlockRadarFilters(); renderBlockRadarTable(); show('blockRadarModal'); }
-function populateBlockRadarFilters() {
+
+function openBlockRadarModal() {
+  updateBlockHeaderBadge();
+  populateBlockRadarFilters(true);
+  renderBlockRadarTable();
+  show('blockRadarModal');
+}
+
+function populateBlockRadarFilters(autoSyncActiveHall = false) {
   const currentWeekRules = getCurrentWeekBlockRules();
   const fabSel = el('blockFilterFabricSelect'), seaSel = el('blockFilterSeasonSelect'), brSel = el('blockFilterBranchSelect');
-  if (fabSel) { const fabs = Array.from(new Set(currentWeekRules.map(r => r.fabric).filter(Boolean))); fabSel.innerHTML = `<option value="ALL">كل الخامات (${fabs.length})</option>` + fabs.map(f => `<option value="${escAttr(f)}">${safeHtmlText(f)}</option>`).join(''); }
-  if (seaSel) { const seas = Array.from(new Set(currentWeekRules.map(r => r.season).filter(Boolean))); seaSel.innerHTML = `<option value="ALL">كل المواسم (${seas.length})</option>` + seas.map(s => `<option value="${escAttr(s)}">${safeHtmlText(s)}</option>`).join(''); }
-  if (brSel) brSel.innerHTML = `<option value="ALL">كل الفروع (أو المجموع العام)</option>` + blockBranchHeaders.map(b => `<option value="${escAttr(b)}">${safeHtmlText(b)}</option>`).join('');
+  if (fabSel) {
+    const fabs = Array.from(new Set(currentWeekRules.map(r => r.fabric).filter(Boolean)));
+    fabSel.innerHTML = `<option value="ALL">كل الخامات (${fabs.length})</option>` + fabs.map(f => `<option value="${escAttr(f)}">${safeHtmlText(f)}</option>`).join('');
+  }
+  if (seaSel) {
+    const seas = Array.from(new Set(currentWeekRules.map(r => r.season).filter(Boolean)));
+    seaSel.innerHTML = `<option value="ALL">كل المواسم (${seas.length})</option>` + seas.map(s => `<option value="${escAttr(s)}">${safeHtmlText(s)}</option>`).join('');
+  }
+  if (brSel) {
+    const prevVal = brSel.value;
+    brSel.innerHTML = `<option value="ALL">المجموع العام (كافة الصالات)</option>` + blockBranchHeaders.map(b => `<option value="${escAttr(b)}">${safeHtmlText(b)}</option>`).join('');
+    if (autoSyncActiveHall) {
+      const activeHallNorm = normBranchKey(el('orderRefTitle')?.innerText || '');
+      const matchedHall = activeHallNorm ? blockBranchHeaders.find(b => {
+        const nb = normBranchKey(b);
+        return nb === activeHallNorm || (nb.length >= 3 && (activeHallNorm.includes(nb) || nb.includes(activeHallNorm)));
+      }) : '';
+      if (matchedHall) brSel.value = matchedHall;
+      else if (prevVal && blockBranchHeaders.includes(prevVal)) brSel.value = prevVal;
+    } else if (prevVal && blockBranchHeaders.includes(prevVal)) {
+      brSel.value = prevVal;
+    }
+  }
 }
+
 function renderBlockRadarTable() {
   const tb = el('blockRadarTbody');
   if (!tb) return;
   const currentWeekRules = getCurrentWeekBlockRules();
+  const fBr = el('blockFilterBranchSelect')?.value || 'ALL';
+  const isSingleHall = (fBr !== 'ALL');
+
+  if (el('blkSumScopeName')) el('blkSumScopeName').textContent = isSingleHall ? fBr : 'المجموع العام';
+
   if (currentWeekRules.length === 0) {
-    tb.innerHTML = `<tr><td colspan="9" class="text-center py-12 text-slate-400 font-bold">لا توجد بيانات بلوك للأسبوع الحالي (${safeHtmlText(getActiveBlockWeekNumber())}) — اضغط على (رفع ملف البلوك .xlsx) بالأعلى</td></tr>`;
+    if (el('blkSumStrictCnt')) el('blkSumStrictCnt').textContent = '0';
+    if (el('blkSumShortCnt')) el('blkSumShortCnt').textContent = '0';
+    if (el('blkSumOkCnt')) el('blkSumOkCnt').textContent = '0';
+    if (el('blkSumHallStock')) el('blkSumHallStock').textContent = '0';
+    if (el('blkSumHallW6')) el('blkSumHallW6').textContent = '0';
+    tb.innerHTML = `<tr><td colspan="9" class="text-center py-12 text-slate-400 font-bold">لا توجد بيانات بلوك للأسبوع الحالي (${safeHtmlText(getActiveBlockWeekNumber())}) — اضغط على (رفع ملف البلوك) بالأعلى</td></tr>`;
     return;
   }
+
   const qName = nw(el('blockSearchNameInput')?.value || '');
   const fFab = el('blockFilterFabricSelect')?.value || 'ALL';
   const fSea = el('blockFilterSeasonSelect')?.value || 'ALL';
-  const fBr  = el('blockFilterBranchSelect')?.value || 'ALL';
-  const fTier = el('blockFilterRuleTierSelect')?.value || 'ALL_BLOCKS';
+  const fTier = el('blockFilterRuleTierSelect')?.value || 'ALL';
 
-  const filtered = currentWeekRules.filter(r => {
+  // حساب إحصائيات الصالة المختارة فقط (على مستوى الخامة والموسم والبحث)
+  let strictCnt = 0, shortCnt = 0, okCnt = 0, sumStock = 0, sumW6 = 0;
+  const baseScopeRows = currentWeekRules.filter(r => {
     if (qName && !nw(r.itemName).includes(qName)) return false;
     if (fFab !== 'ALL' && r.fabric !== fFab) return false;
     if (fSea !== 'ALL' && r.season !== fSea) return false;
-    const stObj = (fBr !== 'ALL' && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats;
-    if (fTier === 'ALL_BLOCKS' && stObj.tier !== 'STRICT_BLOCK' && stObj.tier !== 'SHORTAGE_BLOCK') return false;
-    if (fTier === 'STRICT_BLOCK' && stObj.tier !== 'STRICT_BLOCK') return false;
-    if (fTier === 'SHORTAGE_BLOCK' && stObj.tier !== 'SHORTAGE_BLOCK') return false;
     return true;
   });
 
-  if (filtered.length === 0) { tb.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-slate-400 font-bold">لا توجد أصناف مطابقة للفلتر الحالي في هذا الأسبوع</td></tr>`; return; }
+  baseScopeRows.forEach(r => {
+    const stObj = (isSingleHall && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats;
+    if (stObj.tier === 'STRICT_BLOCK') strictCnt++;
+    else if (stObj.tier === 'SHORTAGE_BLOCK') shortCnt++;
+    else okCnt++;
+    sumStock += (stObj.stock || 0);
+    sumW6 += (stObj.w6 || 0);
+  });
+
+  if (el('blkSumStrictCnt')) el('blkSumStrictCnt').textContent = strictCnt;
+  if (el('blkSumShortCnt')) el('blkSumShortCnt').textContent = shortCnt;
+  if (el('blkSumOkCnt')) el('blkSumOkCnt').textContent = okCnt;
+  if (el('blkSumHallStock')) el('blkSumHallStock').textContent = Math.round(sumStock);
+  if (el('blkSumHallW6')) el('blkSumHallW6').textContent = Math.round(sumW6);
+
+  const filtered = baseScopeRows.filter(r => {
+    const stObj = (isSingleHall && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats;
+    if (fTier === 'ALL_BLOCKS' && stObj.tier !== 'STRICT_BLOCK' && stObj.tier !== 'SHORTAGE_BLOCK') return false;
+    if (fTier === 'STRICT_BLOCK' && stObj.tier !== 'STRICT_BLOCK') return false;
+    if (fTier === 'SHORTAGE_BLOCK' && stObj.tier !== 'SHORTAGE_BLOCK') return false;
+    if (fTier === 'OK_ONLY' && stObj.tier !== 'OK') return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tb.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-slate-400 font-bold">لا توجد أصناف مطابقة للفلتر الحالي في (${safeHtmlText(isSingleHall ? fBr : 'المجموع العام')})</td></tr>`;
+    return;
+  }
 
   tb.innerHTML = filtered.map((r, idx) => {
-    const stObj = (fBr !== 'ALL' && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats;
+    const stObj = (isSingleHall && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats;
     const w6 = stObj.w6, w5 = stObj.w5;
     const pctChange = w5 > 0 ? Math.round(((w6 - w5) / w5) * 100) : null;
     const winterHtml = `<div class="font-mono text-[11px] font-bold">شتاء6: <b>${safeHtmlText(w6)}</b> | شتاء5: <b>${safeHtmlText(w5)}</b></div>${pctChange !== null ? `<div class="text-[10px] font-black ${pctChange < 0 ? 'text-rose-600' : 'text-emerald-600'}" dir="ltr">${pctChange > 0 ? '+' + pctChange : pctChange}%</div>` : ''}`;
@@ -4147,8 +4283,23 @@ function renderBlockRadarTable() {
     if (stObj.tier === 'STRICT_BLOCK') tierBadge = `<span class="bg-rose-600 text-white px-2 py-0.5 rounded-full text-[10px] font-black">${safeHtmlText(stObj.label)}</span>`;
     else if (stObj.tier === 'SHORTAGE_BLOCK') tierBadge = `<span class="bg-sky-100 text-sky-900 border border-sky-300 px-2 py-0.5 rounded-full text-[10px] font-black">${safeHtmlText(stObj.label)}</span>`;
 
-    const strictChips = (r.strictBlockedBranches || []).map(b => `<span class="inline-block bg-rose-600 text-white px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="فرق +${b.diff}">${safeHtmlText(b.name)} (+${b.diff})</span>`).join('');
-    const shortChips = (r.shortageBlockedBranches || []).map(b => `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="نواقص | فرق ${b.diff}">${safeHtmlText(b.name)} (${b.diff > 0 ? '+' + b.diff : b.diff})</span>`).join('');
+    // عند اختيار صالة محددة، نعرض توجيه هذه الصالة فقط بدون بقية الفروع
+    let actionColHtml = '';
+    if (isSingleHall) {
+      if (stObj.tier === 'STRICT_BLOCK') {
+        actionColHtml = `<span class="inline-block bg-rose-50 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-lg text-[10.5px] font-black">⛔ ممنوع الإرسال لـ (${safeHtmlText(fBr)}) — فائض (+${safeHtmlText(stObj.diff)}) فوق الأعلى</span>`;
+      } else if (stObj.tier === 'SHORTAGE_BLOCK') {
+        actionColHtml = `<span class="inline-block bg-sky-50 text-sky-900 border border-sky-300 px-2.5 py-1 rounded-lg text-[10.5px] font-black">🔵 نواقص لـ (${safeHtmlText(fBr)}) — يُرسل النواقص فقط</span>`;
+      } else {
+        actionColHtml = `<span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg text-[10.5px] font-bold">✅ مسموح الإرسال لـ (${safeHtmlText(fBr)})</span>`;
+      }
+    } else {
+      const strictChips = (r.strictBlockedBranches || []).map(b => `<span class="inline-block bg-rose-600 text-white px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="فرق +${b.diff}">${safeHtmlText(b.name)} (+${b.diff})</span>`).join('');
+      const shortChips = (r.shortageBlockedBranches || []).map(b => `<span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 px-1.5 py-0.5 rounded text-[9.5px] font-bold m-0.5" title="نواقص | فرق ${b.diff}">${safeHtmlText(b.name)} (${b.diff > 0 ? '+' + b.diff : b.diff})</span>`).join('');
+      actionColHtml = (strictChips || shortChips) ? (strictChips + shortChips) : `<span class="text-slate-400 text-[11px]">لا يوجد فروع محظورة</span>`;
+    }
+
+    const limitsHtml = `<div class="font-mono text-[10.5px] text-slate-700">أدنى: <b>${safeHtmlText(stObj.min)}</b> | أعلى: <b>${safeHtmlText(stObj.max)}</b></div><div class="font-mono text-[11px] font-black text-indigo-700">مخزون: ${safeHtmlText(stObj.stock)}</div>`;
 
     return `<tr class="${stObj.tier === 'STRICT_BLOCK' ? 'row-wrong' : (stObj.tier === 'SHORTAGE_BLOCK' ? 'bg-sky-50/40' : '')}">
       <td class="text-center text-slate-400">${idx + 1}</td>
@@ -4156,10 +4307,10 @@ function renderBlockRadarTable() {
       <td class="font-black text-slate-900">${safeHtmlText(r.itemName)}</td>
       <td class="text-center"><span class="bg-slate-100 px-2 py-0.5 rounded font-bold">${safeHtmlText(r.fabric || '-')}</span></td>
       <td class="text-center"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold">${safeHtmlText(r.season || '-')}</span></td>
-      <td class="text-center font-bold text-[11px]">${safeHtmlText(r.mainWhStats?.label || '-')}</td>
-      <td class="text-center space-y-1">${tierBadge}<div class="text-[10px] text-slate-500 font-mono">مخزون: ${safeHtmlText(stObj.stock)} | أعلى: ${safeHtmlText(stObj.max)} | فرق: ${stObj.diff > 0 ? '+' + stObj.diff : stObj.diff}</div></td>
+      <td class="text-center">${limitsHtml}</td>
+      <td class="text-center space-y-1">${tierBadge}<div class="text-[10px] text-slate-500 font-mono">الفرق: ${stObj.diff > 0 ? '+' + stObj.diff : stObj.diff}</div></td>
       <td class="text-center">${winterHtml}</td>
-      <td>${(strictChips || shortChips) ? (strictChips + shortChips) : `<span class="text-slate-400 text-[11px]">لا يوجد فروع محظورة</span>`}</td>
+      <td>${actionColHtml}</td>
     </tr>`;
   }).join('');
 }
