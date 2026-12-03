@@ -3853,7 +3853,7 @@ function captureEmployeeLastSeenLocation(userObj) {
 }
 window.addEventListener('beforeunload', () => { if (currentUser && !currentUser.isAdmin) currentUser = null; });
 
-// ================= 23. محرك قواعد البلوك والنواقص (حصر التشييك بالفرع المختار والأسبوع الحالي) =================
+// ================= 23. محرك قواعد البلوك والنواقص (يقرأ الصالات من O1 أو O10 ويطابق عمود التدقيق بدقة) =================
 let selectedBlockTargetBranch = '';
 
 function normBranchKey(b) {
@@ -3873,45 +3873,66 @@ function inferItemCategoryType(code, itemName) {
   if (n.includes('رجالي') || c.startsWith('19') || c.startsWith('180')) return 'رجالي';
   return '';
 }
+
+// مطابقة الموسم مع إعطاء الأولوية للموسم الحالي (5_6 / 6 / كامل) ومنع التطابق العشوائي مع (قديم)
 function matchBlockSeason(itemSeason, ruleSeason) {
   const rSea = nw(ruleSeason), iSea = nw(itemSeason);
+  const isRuleOld = (rSea === 'قديم');
+  const isRuleCurrent = (rSea === '5_6' || rSea === '6' || rSea === '5' || rSea === '4_5_6' || rSea === 'كامل');
+
   if (!rSea || rSea === '-') return { matched: true, score: 10 };
-  if (rSea === 'كامل') return { matched: true, score: 18 };
-  if (!iSea || iSea === '-') return { matched: true, score: 12 };
-  if (iSea === rSea) return { matched: true, score: 45 };
+
+  if (!iSea || iSea === '-') {
+    if (isRuleCurrent) return { matched: true, score: 28 };
+    if (isRuleOld) return { matched: true, score: 5 };
+    return { matched: true, score: 15 };
+  }
+
+  if (iSea === rSea) return { matched: true, score: 55 };
+  if (rSea === 'كامل') return { matched: true, score: 30 };
+
   const iNum = extractSeasonNumber(iSea);
   if (iNum !== null) {
     if (rSea.includes('_')) {
       const nums = rSea.split('_').map(x => parseInt(x, 10)).filter(n => !isNaN(n));
-      return nums.includes(iNum) ? { matched: true, score: 35 } : { matched: false, score: 0 };
+      return nums.includes(iNum) ? { matched: true, score: 48 } : { matched: false, score: 0 };
     }
     const rNum = extractSeasonNumber(rSea);
-    if (rNum !== null) return iNum === rNum ? { matched: true, score: 45 } : { matched: false, score: 0 };
-    if (rSea === 'قديم') return iNum <= 4 ? { matched: true, score: 30 } : { matched: false, score: 0 };
+    if (rNum !== null) return iNum === rNum ? { matched: true, score: 55 } : { matched: false, score: 0 };
+    if (isRuleOld) return iNum <= 4 ? { matched: true, score: 40 } : { matched: false, score: 0 };
   }
-  return { matched: false, score: 0 };
-}
-function matchBlockFabric(itemMat, ruleMat) {
-  const rMat = nw(ruleMat), iMat = nw(itemMat);
-  if (!rMat || rMat === '-') return { matched: true, score: 10 };
-  if (rMat === 'عام') return { matched: true, score: 18 };
-  if (!iMat || iMat === '-') return { matched: true, score: 12 };
-  if (iMat === rMat) return { matched: true, score: 45 };
-  if (rMat.includes('خ') && rMat.includes('د') && (iMat.includes('خريف') || iMat.includes('داف') || iMat.includes('دائم'))) return { matched: true, score: 32 };
   return { matched: false, score: 0 };
 }
 
+function matchBlockFabric(itemMat, ruleMat) {
+  const rMat = nw(ruleMat), iMat = nw(itemMat);
+  if (!rMat || rMat === '-') return { matched: true, score: 10 };
+  if (rMat === 'عام') return { matched: true, score: 22 };
+  if (!iMat || iMat === '-') return { matched: true, score: 14 };
+  if (iMat === rMat) return { matched: true, score: 50 };
+  if (rMat.includes('خ') && rMat.includes('د') && (iMat.includes('خريف') || iMat.includes('داف') || iMat.includes('دائم'))) return { matched: true, score: 35 };
+  return { matched: false, score: 0 };
+}
+
+// قراءة قرار التدقيق المباشر تحت عمود الصالة أولاً (Need = نواقص، Block = بلوك، OK = مسموح)
 function classifyBlockTierFromDiff(diffVal, auditText = '') {
-  const d = Number(diffVal);
   const aud = nc(auditText);
-  if (aud === 'OK') return { tier: 'OK', label: 'OK (مسموح)', desc: 'مسموح التوزيع للصالة' };
-  if (aud === 'NEED') return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (Need)', desc: 'نواقص — الصالة بحاجة إلى توزيع نظامي' };
-  if (!isNaN(d)) {
-    if (d > 5) return { tier: 'STRICT_BLOCK', label: 'بلوك كامل (أكبر من 5)', desc: 'بلوك كامل — يمنع التوزيع إلا باستثناء (الفرق أكبر من 5)' };
-    if (d >= 1 && d <= 5) return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (1-5)', desc: 'نواقص — يُسمح بتوزيع النواقص فقط (الفرق 1 إلى 5)' };
-    if (d <= 0 && aud === 'BLOCK') return { tier: 'STRICT_BLOCK', label: 'بلوك', desc: 'بلوك — إيقاف التوزيع حسب التدقيق' };
+  if (aud === 'NEED') return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (Need)', desc: 'نواقص — الصالة بحاجة إلى توزيع نظامي (Need)' };
+  if (aud === 'OK') return { tier: 'OK', label: 'OK (مسموح)', desc: 'مسموح التوزيع للصالة (OK)' };
+  if (aud === 'BLOCK') {
+    const d = Number(diffVal);
+    if (!isNaN(d) && d >= 1 && d <= 5) {
+      return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (1-5)', desc: 'نواقص — يُسمح بتوزيع النواقص فقط (الفرق 1 إلى 5)' };
+    }
+    return { tier: 'STRICT_BLOCK', label: 'بلوك (Block)', desc: 'بلوك — إيقاف التوزيع حسب التدقيق' };
   }
-  if (aud === 'BLOCK') return { tier: 'STRICT_BLOCK', label: 'بلوك', desc: 'بلوك — إيقاف التوزيع حسب التدقيق' };
+
+  const d = Number(diffVal);
+  if (!isNaN(d)) {
+    if (d > 5) return { tier: 'STRICT_BLOCK', label: 'بلوك كامل (أكبر من 5)', desc: 'بلوك كامل — يمنع التوزيع إلا باستثناء' };
+    if (d >= 1 && d <= 5) return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (1-5)', desc: 'نواقص — يُسمح بتوزيع النواقص فقط (الفرق 1 إلى 5)' };
+    if (d < 0) return { tier: 'SHORTAGE_BLOCK', label: 'نواقص (Need)', desc: 'نواقص — الصالة بحاجة إلى توزيع نظامي' };
+  }
   return { tier: 'OK', label: 'OK (مسموح)', desc: 'لا مانع من الإرسال' };
 }
 
@@ -3943,7 +3964,6 @@ function getCurrentWeekBlockRules() {
   });
 }
 
-// تحديد الفرع المعتمد حصراً لفحص البلوك أثناء مطابقة الطلبية
 function getActiveBlockTargetBranch() {
   if (!Array.isArray(blockBranchHeaders) || blockBranchHeaders.length === 0) return '';
   if (selectedBlockTargetBranch) {
@@ -3978,7 +3998,6 @@ function updateActiveBlockBranchPillUI() {
   }
 }
 
-// عند اختيار فرع داخل نافذة البلوك، يتم حصر مطابقة الطلبية والسحب مع بلوك هذا الفرع فوراً
 function onSelectBlockTargetBranch(val) {
   if (!val || val === 'ALL') {
     selectedBlockTargetBranch = '';
@@ -4002,8 +4021,21 @@ function parseBlockWorkbook(workbook, fileName = '') {
   const sheet = workbook.Sheets[targetSheetName];
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
+  // اكتشاف صف العناوين تلقائياً سواء بدأ من O1 (الصف 0) أو O10 (الصف 9)
+  let headerRowIdx = -1;
+  for (let r = 0; r < Math.min(20, rows.length); r++) {
+    const row = rows[r] || [];
+    const kVal = nw(row[10]); // العمود K = البيان
+    const gVal = nw(row[6]);  // العمود G = الاصناف
+    if (kVal === 'البيان' || gVal === 'الاصناف' || gVal === 'الأصناف') {
+      headerRowIdx = r;
+      break;
+    }
+  }
+  if (headerRowIdx === -1) headerRowIdx = 0;
+
   let weekVal = '';
-  for (let r = 0; r < Math.min(9, rows.length); r++) {
+  for (let r = 0; r < headerRowIdx; r++) {
     const row = rows[r] || [];
     for (let c = 0; c < row.length - 1; c++) {
       if (nw(row[c]).startsWith('اسبوع')) {
@@ -4019,16 +4051,18 @@ function parseBlockWorkbook(workbook, fileName = '') {
   }
   if (!weekVal) weekVal = String(getCurrentISOWeek());
 
-  const headerRow = rows[9] || [];
+  // قراءة أسماء الصالات ابتداءً من العمود O (الفهرس 14) وما بعده
+  const headerRow = rows[headerRowIdx] || [];
   const branches = [];
   for (let c = 14; c < headerRow.length; c++) {
-    const rawH = String(headerRow[c] || '').replace(/\r?\n/g, ' ').trim();
+    const rawH = String(headerRow[c] || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
     if (rawH) branches.push({ colIndex: c, name: rawH, norm: normBranchKey(rawH) });
   }
 
+  const dataStartIdx = headerRowIdx + 1;
   let lastCat = '', lastItem = '', lastFab = '', lastSea = '';
   const normalizedRows = rows.map((row, idx) => {
-    if (idx < 10 || !row) return row;
+    if (idx < dataStartIdx || !row) return row;
     const bayan = nw(row[10]);
     if (row[5]) lastCat = String(row[5]).trim();
     if (row[6]) lastItem = String(row[6]).trim();
@@ -4045,7 +4079,7 @@ function parseBlockWorkbook(workbook, fileName = '') {
   });
 
   const parsedRules = [];
-  for (let r = 10; r < normalizedRows.length; r++) {
+  for (let r = dataStartIdx; r < normalizedRows.length; r++) {
     const row = normalizedRows[r];
     if (!row || row.length < 14) continue;
     if (nw(row[10]) !== 'تدقيق') continue;
@@ -4057,9 +4091,9 @@ function parseBlockWorkbook(workbook, fileName = '') {
     if (!itemName) continue;
 
     let rMin = null, rMax = null, rStock = null, rDiff = null, rW6 = null, rW5 = null;
-    for (let k = Math.max(10, r - 4); k <= Math.min(normalizedRows.length - 1, r + 2); k++) {
+    for (let k = Math.max(dataStartIdx, r - 4); k <= Math.min(normalizedRows.length - 1, r + 2); k++) {
       const cand = normalizedRows[k];
-      if (!cand || nw(cand[6]) !== nw(itemName) || nw(cand[5]) !== nw(categoryType)) continue;
+      if (!cand || nw(cand[6]) !== nw(itemName) || nw(cand[5]) !== nw(categoryType) || nw(cand[9]) !== nw(season)) continue;
       const b = nw(cand[10]);
       if (b === 'ادني') rMin = cand;
       else if (b === 'اعلي') rMax = cand;
@@ -4075,7 +4109,7 @@ function parseBlockWorkbook(workbook, fileName = '') {
       const stkV = rStock ? parseNumCell(rStock[colIdx]) : 0;
       const rawDiffCell = rDiff ? rDiff[colIdx] : '';
       let diffV = 0;
-      if (rawDiffCell !== '' && rawDiffCell !== null && rawDiffCell !== undefined) {
+      if (rawDiffCell !== '' && rawDiffCell !== null && rawDiffCell !== undefined && !String(rawDiffCell).startsWith('#')) {
         diffV = parseNumCell(rawDiffCell);
       } else if (stkV > maxV) {
         diffV = stkV - maxV;
@@ -4085,6 +4119,7 @@ function parseBlockWorkbook(workbook, fileName = '') {
       const w6V = rW6 ? parseNumCell(rW6[colIdx]) : 0;
       const w5V = rW5 ? parseNumCell(rW5[colIdx]) : 0;
       let audStr = String(auditCell || '').trim();
+      if (audStr.startsWith('#')) audStr = '';
       if (!audStr) {
         if (diffV > 0) audStr = 'Block';
         else if (diffV < 0) audStr = 'Need';
@@ -4208,7 +4243,7 @@ async function handleBlockFileUpload(event) {
     blockBranchHeaders = parsed.branches;
     blockFileMetaInfo = parsed.meta;
     updateBlockHeaderBadge(); populateBlockRadarFilters(true); renderBlockRadarTable(); recalculateAndRender(true);
-    showPasteToast("تم تحميل ملف البلوك ⛔✓", `بيانات الأسبوع (${parsed.meta.weekLabel}) — اختر الفرع لحصر التشييك به`);
+    showPasteToast("تم تحميل ملف البلوك ⛔✓", `تمت قراءة (${parsed.branches.length}) صالة بدءاً من العمود O للأسبوع (${parsed.meta.weekLabel})`);
   } catch (err) { console.error(err); alert("تعذر قراءة ملف البلوك: " + (err?.message || err)); }
   event.target.value = '';
 }
