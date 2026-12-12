@@ -4,11 +4,11 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js');});}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظومة التشييك والمطابقة — Pro ERP — Ahmad</title>
+<title>منظومة التشييك والمطابقة ومرتجعات النخب — Pro ERP</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap">
@@ -59,6 +59,9 @@ body.labels-locked .editable-label{cursor:inherit!important;outline:none!importa
 body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.no-perm-approve-wrong .perm-approve-wrong,body.no-perm-catalog .perm-catalog,body.no-perm-shortcuts .perm-shortcuts,body.no-perm-analytics .perm-analytics,body.no-perm-settings .perm-settings,body.no-perm-archive .perm-archive,body.no-perm-save-archive .perm-save-archive,body.no-perm-delete .perm-delete,body.no-perm-swaps .perm-swaps{display:none!important}
 @keyframes swapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 .swap-alert-btn{animation:swapPulse 2.2s infinite}
+.receipt-paper{width:100%;max-width:325px;margin:0 auto;padding:18px;background:#ffffff;color:#000000;border:2.5px dashed #0f172a!important;border-radius:12px;box-shadow:0 12px 28px -6px rgba(0,0,0,.12);line-height:1.5;font-size:13px}
+.receipt-dashed-line{border-bottom:1.5px dashed #1e293b;margin:10px 0}
+body.customer-guest-mode header,body.customer-guest-mode #pasteToast,body.customer-guest-mode .modal-backdrop:not(#customerPortalModal){display:none!important}
 @media screen{
   body.dark-mode{--bg-page:#0b0f19;--bg-card:#131b2c;--bg-subtle:#0f172a;--border:#23304a;--text-main:#f1f5f9;--text-muted:#94a3b8;background:var(--bg-page)!important;color:var(--text-main)!important}
   body.dark-mode .erp-card,body.dark-mode .bg-white,body.dark-mode .kpi-filter-card{background:#131b2c!important;border-color:#23304a!important;color:#f1f5f9!important}
@@ -81,10 +84,13 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
 .basic-print-summary{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11.5px}
 .basic-print-summary td{border:1px solid #000!important;padding:6px 8px;text-align:center;color:#000!important}
 @media print{
-  @page{size:A4 portrait;margin:8mm}
-  body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
-  .no-print,#mainAppWrapper,#passwordModal,#saveArchiveModal,#printOptionsModal,#statusDetailsModal,#unifiedToolsModal,#manualPasteModal,#whatsappBriefModal,#restoreRequestModal,#archivePreviewModal,#blockRadarModal,#multiHallOrdersModal,#weeklyStockModal,#pasteToast{display:none!important}
-  #dedicatedPrintArea{display:block!important;width:100%!important}
+  body.printing-thermal-receipt{background:#ffffff!important;margin:0!important;padding:0!important}
+  body.printing-thermal-receipt #mainAppWrapper,body.printing-thermal-receipt .modal-backdrop:not(#retReceiptModal),body.printing-thermal-receipt #pasteToast,body.printing-thermal-receipt .no-print{display:none!important}
+  body.printing-thermal-receipt #retReceiptModal{display:block!important;position:static!important;background:transparent!important;padding:0!important;margin:0!important}
+  body.printing-thermal-receipt #retReceiptPrintArea{box-shadow:none!important;border:2.5px dashed #000000!important;border-radius:8px!important;max-width:72mm!important;width:72mm!important;padding:4mm!important;margin:0 auto!important;font-size:12px!important;color:#000!important;background:#ffffff!important}
+  body:not(.printing-thermal-receipt){@page{size:A4 portrait;margin:8mm}background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
+  body:not(.printing-thermal-receipt) .no-print,body:not(.printing-thermal-receipt) #mainAppWrapper,body:not(.printing-thermal-receipt) .modal-backdrop,body:not(.printing-thermal-receipt) #pasteToast{display:none!important}
+  body:not(.printing-thermal-receipt) #dedicatedPrintArea{display:block!important;width:100%!important}
 }
 @media (max-width:768px){
   .pro-table{table-layout:auto!important;min-width:680px}
@@ -99,6 +105,9 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
 <input type="file" id="blockExcelFileInput" accept=".xlsx,.xls,.xlsb" class="hidden" onchange="handleBlockFileUpload(event)">
 <input type="file" id="multiHallOrdersFileInput" accept=".xlsx,.xls,.xlsb" class="hidden" onchange="handleMultiHallOrdersUpload(event)">
 <input type="file" id="weeklyStockFileInput" accept=".xlsx,.xls,.xlsb,.csv" class="hidden" onchange="handleWeeklyStockUpload(event)">
+<input type="file" id="ret-new-invoiceImage" accept="image/*" class="hidden" onchange="retHandleNewImageUpload(event)">
+<input type="file" id="ret-edit-invoiceImageInput" accept="image/*" class="hidden" onchange="retHandleEditImageUpload(event)">
+<datalist id="ret-showrooms-list"></datalist>
 
 <!-- 1. تسجيل الدخول -->
 <div id="passwordModal" class="modal-backdrop active fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 items-center justify-center p-4 no-print">
@@ -230,10 +239,11 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-6xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
       <div>
-        <h3 class="font-black text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-store text-indigo-600"></i><span>طلبات الصالات (ملف التوزيع متعدد الأوراق)</span></h3>
-        <p id="multiHallMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">ارفع ملف الإكسل الذي يحتوي على ورقة لكل صالة ليتم إنشاؤها تلقائياً</p>
+        <h3 class="font-black text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-store text-indigo-600"></i><span>طلبات الصالات ومتابعة تشييك الموظفين</span></h3>
+        <p id="multiHallMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">يُحدَّث تلقائياً بنسبة سحب ومطابقة كل صالة واسم الموظف الذي شيّكها</p>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" onclick="openMultiHallOrdersModal()" class="btn-soft !text-emerald-700" title="تحديث من السحابة"><i class="fa-solid fa-rotate"></i><span>تحديث الحالة</span></button>
         <button type="button" onclick="document.getElementById('multiHallOrdersFileInput').click()" class="perm-new-order btn-primary"><i class="fa-solid fa-file-excel"></i><span>رفع ملف الطلبات (.xlsx)</span></button>
         <button type="button" onclick="clearHallOrdersQueue()" class="perm-delete btn-soft !text-rose-600" title="مسح القائمة"><i class="fa-solid fa-trash-can"></i></button>
         <button type="button" onclick="hide('multiHallOrdersModal')" class="text-slate-400 hover:text-slate-700 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
@@ -248,24 +258,24 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
       </div>
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input type="text" id="multiHallSearchInput" oninput="renderMultiHallOrdersModal()" placeholder="ابحث باسم الصالة..." class="bg-white border border-slate-300 rounded-xl pr-8 pl-3 py-1.5 text-xs font-bold outline-none focus:border-indigo-500 w-56">
+        <input type="text" id="multiHallSearchInput" oninput="renderMultiHallOrdersModal()" placeholder="ابحث باسم الصالة أو الموظف..." class="bg-white border border-slate-300 rounded-xl pr-8 pl-3 py-1.5 text-xs font-bold outline-none focus:border-indigo-500 w-56">
       </div>
     </div>
     <div class="px-5 py-2.5 bg-white border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs shrink-0">
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">إجمالي الصالات: <b id="mhSumTotalHalls" class="text-indigo-700">0</b></div>
       <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-sky-900">إجمالي المطلوب: <b id="mhSumTotalReq">0</b></div>
       <div class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-blue-900">إجمالي المسحوب: <b id="mhSumTotalScn">0</b></div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-emerald-800">المؤرشف: <b id="mhSumChecked">0</b></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-emerald-800">المُنجَز: <b id="mhSumChecked">0</b></div>
     </div>
     <div id="multiHallCardsGrid" class="p-4 overflow-y-auto flex-1 bg-slate-50/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 content-start"></div>
     <div class="px-6 py-3 border-t border-slate-200 flex justify-between items-center shrink-0 bg-white">
-      <span class="text-[11px] font-semibold text-slate-500">يُحفظ سحب البالم لكل صالة تلقائياً عند التبديل بينها</span>
+      <span class="text-[11px] font-semibold text-slate-500">تظهر نسبة التشييك واسم الموظف تلقائياً من السحابة والأرشيف</span>
       <button type="button" onclick="hide('multiHallOrdersModal')" class="btn-soft">إغلاق</button>
     </div>
   </div>
 </div>
 
-<!-- 2D. نافذة مخزون الأسبوع (المخزن الرئيسي أولاً + باقي المستودعات عند الطلب) -->
+<!-- 2D. نافذة مخزون الأسبوع -->
 <div id="weeklyStockModal" onclick="if(event.target===this)hide('weeklyStockModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full overflow-hidden max-h-[90vh] flex flex-col">
     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
@@ -467,6 +477,106 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
   </div>
 </div>
 
+<!-- 10. إيصال مرتجعات النخب الحراري (80mm) -->
+<div id="retReceiptModal" onclick="if(event.target===this)retCloseReceiptModal()" class="modal-backdrop fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="relative z-10 w-full max-w-md bg-slate-100 rounded-3xl p-5 shadow-2xl border border-slate-300 space-y-4">
+    <div class="no-print flex items-center justify-between border-b border-slate-200 pb-3">
+      <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-scissors text-indigo-600"></i><span>إيصال مرتجعات النخب والتصليح (80mm)</span></h3>
+      <button type="button" onclick="retCloseReceiptModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-sm"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="ret-rcp-image-toggle-bar" class="no-print hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between">
+      <label for="ret-rcp-include-image-chk" class="text-xs font-bold text-indigo-950 cursor-pointer flex items-center gap-2"><i class="fa-solid fa-image text-indigo-600"></i><span>إظهار صورة الفاتورة داخل الإيصال عند الطباعة</span></label>
+      <input type="checkbox" id="ret-rcp-include-image-chk" onchange="retToggleReceiptImage(this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+    </div>
+    <div id="retReceiptPrintArea" class="receipt-paper">
+      <div class="text-center space-y-1">
+        <h2 class="text-[15px] font-black text-black">إيصال مرتجعات النخب والتصليح</h2>
+        <p class="text-[11px] font-bold text-slate-700">قسم المستودعات والحركة</p>
+        <div class="inline-block bg-slate-900 text-white font-black text-[13px] px-3.5 py-1 rounded-lg mt-1">رقم القطعة: <span id="ret-rcp-serial">#1</span></div>
+      </div>
+      <div class="receipt-dashed-line"></div>
+      <div class="space-y-1.5 text-[12px]">
+        <div class="flex justify-between gap-2"><span class="font-bold text-slate-700">نوع القطعة:</span><span id="ret-rcp-itemType" class="font-black text-black"></span></div>
+        <div class="flex justify-between gap-2"><span class="font-bold text-slate-700">اسم الصالة:</span><span id="ret-rcp-showroomName" class="font-black text-black"></span></div>
+        <div class="flex justify-between gap-2"><span class="font-bold text-slate-700">الزبون:</span><span id="ret-rcp-customerName" class="font-bold text-black"></span></div>
+        <div class="flex justify-between gap-2"><span class="font-bold text-slate-700">رقم الفاتورة:</span><span id="ret-rcp-invoiceNumber" class="font-black text-black"></span></div>
+        <div class="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-600 mt-1"><span class="font-bold text-slate-700 text-[11px]">المشكلة: </span><span id="ret-rcp-itemIssue" class="font-black text-black text-[11.5px]"></span></div>
+      </div>
+      <div class="receipt-dashed-line"></div>
+      <div class="space-y-1 text-[11.5px]">
+        <div class="flex justify-between"><span class="font-bold text-slate-700">تاريخ الاستلام الأول:</span><span id="ret-rcp-receivedDate" class="font-black text-black"></span></div>
+        <div class="flex justify-between"><span class="font-bold text-slate-700">تاريخ الإرسال النهائي:</span><span id="ret-rcp-sentToCustomerDate" class="font-black text-black"></span></div>
+      </div>
+      <div class="receipt-dashed-line"></div>
+      <div class="border-2 border-black rounded-xl px-3 py-1.5 text-center bg-slate-50">
+        <p class="text-[10.5px] font-bold text-slate-700">تكلفة التصليح (ل.س)</p>
+        <p id="ret-rcp-repairCost" class="text-[15px] font-black text-black mt-0.5"></p>
+      </div>
+      <div id="ret-rcp-image-section" class="hidden mt-2 pt-2 border-t border-dashed border-black text-center">
+        <img id="ret-rcp-image-el" src="" alt="صورة الفاتورة" class="max-h-36 mx-auto rounded border border-black object-contain">
+      </div>
+      <p id="ret-rcp-printTimestamp" class="text-center text-[10px] font-semibold text-slate-700 pt-2"></p>
+    </div>
+    <div class="no-print flex items-center gap-2.5">
+      <button type="button" onclick="retExecutePrintReceipt()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2"><i class="fa-solid fa-print"></i><span>طباعة الإيصال الآن</span></button>
+      <button type="button" onclick="retCloseReceiptModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold py-2.5 px-4 rounded-xl">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- 11. تكبير صورة الفاتورة للمرتجعات -->
+<div id="retImageLightboxModal" onclick="if(event.target===this)hide('retImageLightboxModal')" class="modal-backdrop fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
+  <div class="max-w-2xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+      <h3 id="ret-lightbox-title" class="text-xs sm:text-sm font-extrabold flex items-center gap-2"><i class="fa-solid fa-image text-indigo-400"></i><span>معاينة صورة الفاتورة</span></h3>
+      <div class="flex items-center gap-2">
+        <a id="ret-lightbox-download-btn" href="#" download="فاتورة_مرتجع.jpg" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-download"></i><span>تحميل</span></a>
+        <button type="button" onclick="hide('retImageLightboxModal')" class="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="p-4 bg-slate-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+      <img id="ret-lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[68vh] object-contain rounded-xl shadow-md border border-slate-300 bg-white">
+    </div>
+  </div>
+</div>
+
+<!-- 12. نافذة QR الاستعلام للزبون -->
+<div id="customerQrModal" onclick="if(event.target===this)hide('customerQrModal')" class="modal-backdrop fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <h3 class="font-black text-sm text-slate-900 flex items-center gap-2"><i class="fa-solid fa-qrcode text-indigo-600"></i><span>QR استعلام الزبون (محمي أونلاين)</span></h3>
+      <button type="button" onclick="hide('customerQrModal')" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="text-[11px] text-slate-500 leading-relaxed">يستعلم من السحابة عن هذه القطعة فقط عبر رمز التحقق الخاص بها دون كشف قاعدة البيانات أو هواتف الزبائن.</p>
+    <div id="qr-canvas-holder" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-2"></div>
+    <div class="space-y-1.5 text-right">
+      <label class="block text-[11px] font-bold text-slate-600">رابط الاستعلام للزبون:</label>
+      <input type="text" id="customer-share-link-input" readonly dir="ltr" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-800 outline-none">
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="copyCustomerShareLink()" class="btn-primary flex-1 justify-center"><i class="fa-solid fa-copy"></i><span>نسخ الرابط</span></button>
+      <button type="button" onclick="openCustomerGuestPreview()" class="btn-soft flex-1 justify-center !text-indigo-700"><i class="fa-solid fa-eye"></i><span>معاينة عرض الزبون</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 13. واجهة استعلام الزبون المعزولة (تظهر عند فتح رابط QR للزبون) -->
+<div id="customerPortalModal" class="modal-backdrop fixed inset-0 bg-slate-100 z-50 overflow-y-auto p-4 sm:p-8">
+  <div id="customer-portal-card" class="max-w-4xl w-full mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6 my-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl"><i class="fa-solid fa-scissors"></i></div>
+        <div>
+          <h2 class="font-black text-lg text-slate-900">متابعة حالة قطعة المرتجع / التصليح</h2>
+          <p class="text-xs text-slate-500">عرض استعلامي مخصص للزبون — محمي ومحدود</p>
+        </div>
+      </div>
+      <button type="button" id="btn-exit-customer-preview" onclick="exitCustomerPreviewMode()" class="btn-soft !text-rose-600"><i class="fa-solid fa-right-from-bracket"></i><span>العودة للمنظومة</span></button>
+    </div>
+    <div id="customer-portal-body" class="space-y-5"></div>
+  </div>
+</div>
+
 <!-- إشعار عائم -->
 <div id="pasteToast" style="display:none" class="fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 items-center gap-3 no-print">
   <i class="fa-solid fa-circle-check text-lg text-emerald-400"></i>
@@ -487,7 +597,7 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 data-label-id="lbl_app_main_title" class="editable-label font-black text-sm text-slate-900">منظومة تشييك ومطابقة البالم — Ahmad</h1>
+            <h1 data-label-id="lbl_app_main_title" class="editable-label font-black text-sm text-slate-900">منظومة تشييك ومطابقة البالم — Pro ERP</h1>
             <span id="roleStatusBadge" class="bg-indigo-50 text-indigo-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">مدير النظام</span>
             <span id="cloudSyncPill" class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1"><i class="fa-solid fa-cloud text-indigo-500"></i><span id="cloudSyncPillText">متصل</span></span>
           </div>
@@ -496,7 +606,7 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
             <span>•</span>
             <span><span data-label-id="lbl_order_ref_prefix" class="editable-label">الصالة: </span><strong contenteditable="true" id="orderRefTitle" oninput="recalculateAndRender(false)" onblur="recalculateAndRender(false)" class="text-slate-800 px-1 rounded hover:bg-slate-100">طلبية جديدة</strong></span>
             <span>•</span>
-            <span contenteditable="true" id="headerDateText" class="font-mono text-slate-600" dir="ltr">10/12/2026</span>
+            <span contenteditable="true" id="headerDateText" class="font-mono text-slate-600" dir="ltr">12/12/2026</span>
             <span id="reportHeaderTitle" data-label-id="lbl_report_header_title" class="editable-label hidden">تقرير التشييك والمطابقة </span>
           </div>
         </div>
@@ -527,7 +637,7 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
           <button type="button" onclick="event.stopPropagation();toggleMoreActionsMenu()" class="btn-soft" title="طباعة، واتساب، تراجع، مزامنة، GPS">
             <i class="fa-solid fa-ellipsis-vertical text-slate-600"></i><span>أدوات</span>
           </button>
-          <div id="moreActionsDropdownMenu" onclick="event.stopPropagation()" class="hidden absolute left-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50 text-xs font-bold text-slate-700">
+          <div id="moreActionsDropdownMenu" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-[999] text-xs font-bold text-slate-700">
             <button type="button" onclick="closeMoreActionsMenu();openPrintOptionsModal('CURRENT')" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-print text-sky-600 w-4"></i><span>طباعة التقرير / PDF</span></button>
             <button type="button" onclick="closeMoreActionsMenu();openWhatsAppBriefModal()" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-brands fa-whatsapp text-emerald-600 w-4"></i><span>ملخص الواتساب</span></button>
             <button type="button" onclick="closeMoreActionsMenu();undoLastReconciliation()" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-rotate-left text-amber-600 w-4"></i><span>تراجع عن خطوة</span></span><span id="undoCountBadge" class="bg-slate-100 px-1.5 rounded text-[10px] font-black">0</span></button>
@@ -543,10 +653,10 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
       </div>
     </div>
 
-    <!-- شريط التبويبات: لوحة التشييك + سحب البالم + الأرشيف فقط، والباقي في المزيد -->
+    <!-- شريط التبويبات: بدون overflow-x-auto حتى لا تُقصّ قائمة المزيد -->
     <div class="border-t border-slate-100">
       <div class="max-w-[99%] mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
-        <nav class="flex items-center gap-1.5">
+        <nav class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="switchTab('sheet1')" id="btn-sheet1" class="nav-tab active-tab">
             <i class="fa-solid fa-columns"></i><span>لوحة التشييك</span>
           </button>
@@ -561,13 +671,18 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
             <span id="archiveCountBadge" class="bg-slate-100 text-slate-600 px-1.5 rounded-full text-[10px]">0</span>
           </button>
 
+          <button type="button" onclick="switchTab('returns')" id="btn-returns" class="nav-tab">
+            <i class="fa-solid fa-scissors text-rose-600"></i><span>مرتجعات النخب</span>
+            <span id="returnsCountBadge" class="bg-rose-50 text-rose-700 border border-rose-200 px-1.5 rounded-full text-[10px] font-black">0</span>
+          </button>
+
           <div class="relative" id="navMoreDropdownWrapper">
             <button type="button" onclick="event.stopPropagation();toggleNavSubMenu('navMoreDropdownMenu')" id="btn-group-more" class="nav-tab">
               <i class="fa-solid fa-bars text-indigo-500"></i><span>المزيد</span>
               <span id="managerRequestsBadge" class="hidden bg-amber-500 text-white px-1.5 rounded-full text-[10px] font-black">0</span>
               <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
             </button>
-            <div id="navMoreDropdownMenu" onclick="event.stopPropagation()" class="nav-sub-dropdown hidden absolute right-0 mt-1 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50 text-xs font-bold text-slate-700">
+            <div id="navMoreDropdownMenu" onclick="event.stopPropagation()" class="nav-sub-dropdown hidden absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-[999] text-xs font-bold text-slate-700">
               <button type="button" onclick="closeAllNavSubMenus();switchTab('sheet3')" id="btn-sheet3" class="perm-catalog w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-stacked text-indigo-600 w-4"></i><span>قاعدة الأصناف</span></span><span id="itemsCountBadge" class="text-[10px] text-slate-400">0</span></button>
               <button type="button" onclick="closeAllNavSubMenus();switchTab('sheet4')" id="btn-sheet4" class="perm-shortcuts w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-shuffle text-teal-600 w-4"></i><span>المختصرات</span></span><span id="shortCountBadge" class="text-[10px] text-slate-400">0</span></button>
               <button type="button" onclick="closeAllNavSubMenus();switchTab('lookup')" id="btn-lookup" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-magnifying-glass text-sky-600 w-4"></i><span>فحص كود</span></button>
@@ -802,6 +917,195 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
         <div id="archiveReportViewer" class="hidden erp-card p-5"></div>
       </div>
 
+      <!-- التبويب المستقل: مرتجعات النخب والتصليح -->
+      <div id="tab-returns" class="tab-panel hidden no-print space-y-4">
+        <div class="erp-card p-4 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg"><i class="fa-solid fa-scissors"></i></div>
+            <div>
+              <h3 class="font-black text-base text-slate-900">منظومة مرتجعات النخب والتصليح</h3>
+              <p class="text-[11px] text-slate-500">إدارة استلام قطع الألبسة، حركة المورد، التسليم للزبون، QR الاستعلام المحمي، والفوترة الحرارية (80mm)</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold">الرقم القادم: <b id="ret-next-serial" class="text-indigo-700">#1</b></div>
+            <button type="button" onclick="retSwitchSubView('entry')" id="ret-subbtn-entry" class="btn-primary !py-1.5"><i class="fa-solid fa-pen-to-square"></i><span>الإدخال والاسترداد</span></button>
+            <button type="button" onclick="retSwitchSubView('records')" id="ret-subbtn-records" class="btn-soft !py-1.5"><i class="fa-solid fa-table-list"></i><span>سجل القطع</span></button>
+            <button type="button" onclick="retSwitchSubView('inquiry')" id="ret-subbtn-inquiry" class="btn-soft !py-1.5"><i class="fa-solid fa-magnifying-glass-chart"></i><span>الاستعلام البصري</span></button>
+            <button type="button" onclick="retExportExcel()" class="btn-soft !py-1.5 !text-emerald-700"><i class="fa-solid fa-file-excel"></i><span>تصدير Excel</span></button>
+            <button type="button" onclick="retResetAll()" class="btn-soft !py-1.5 !text-rose-600 perm-delete"><i class="fa-solid fa-trash-can"></i><span>تصفير</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-slate-500">إجمالي القطع</p><p id="ret-stat-total" class="text-xl font-black text-slate-900 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-amber-600">قيد الانتظار بالصالة</p><p id="ret-stat-pending" class="text-xl font-black text-amber-600 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-blue-600">في مرحلة المورد</p><p id="ret-stat-supplier" class="text-xl font-black text-blue-600 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-emerald-600">تم الإرسال للزبون</p><p id="ret-stat-delivered" class="text-xl font-black text-emerald-600 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5 col-span-2 sm:col-span-1"><p class="text-[11px] font-bold text-purple-700">إجمالي التكاليف</p><p id="ret-stat-cost" class="text-base font-black text-purple-700 mt-1">0 ل.س</p></div>
+        </div>
+
+        <!-- الفرع 1: الإدخال والاسترداد -->
+        <div id="ret-subpanel-entry" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-5 erp-card overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <div><h4 class="font-black text-sm">القسم الأول: بيانات جديدة</h4><p class="text-[10.5px] text-slate-300">تسجيل قطعة مرتجع نخب أو تصليح</p></div>
+              <span id="ret-new-serial-badge" class="bg-amber-400 text-slate-950 font-black text-sm px-3 py-1 rounded-xl">#1</span>
+            </div>
+            <form id="ret-new-form" onsubmit="retHandleCreate(event)" class="p-5 space-y-3.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-bold mb-1">نوع القطعة *</label><input type="text" id="ret-new-itemType" required placeholder="مثال: طقم، رجالي، بليزر..." class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+                <div><label class="block font-bold mb-1">اسم الصالة *</label><input type="text" id="ret-new-showroomName" list="ret-showrooms-list" required placeholder="اكتب أو اختر الصالة..." class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+              </div>
+              <div><label class="block font-bold mb-1">مشكلة القطعة *</label><textarea id="ret-new-itemIssue" rows="2" required placeholder="تفصيل المشكلة أو التعديل..." class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold outline-none focus:border-indigo-600"></textarea></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-bold mb-1">رقم الفاتورة *</label><input type="text" id="ret-new-invoiceNumber" required placeholder="INV-2045" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+                <div><label class="block font-bold mb-1">تاريخ المبيع *</label><input type="date" id="ret-new-saleDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-bold mb-1">اسم الزبون *</label><input type="text" id="ret-new-customerName" required placeholder="الاسم الثلاثي" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+                <div><label class="block font-bold mb-1">رقم الزبون *</label><input type="tel" id="ret-new-customerPhone" required placeholder="09XXXXXXXX" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-right outline-none focus:border-indigo-600"></div>
+              </div>
+              <div><label class="block font-bold mb-1">تاريخ استلام القطعة (الأول) *</label><input type="date" id="ret-new-receivedDate" required class="w-full border border-indigo-200 bg-indigo-50/40 rounded-xl px-3 py-2 font-bold outline-none focus:border-indigo-600"></div>
+              <div>
+                <div id="ret-new-image-dropzone" onclick="document.getElementById('ret-new-invoiceImage').click()" class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 rounded-2xl p-3 text-center cursor-pointer">
+                  <p class="font-bold text-slate-700"><i class="fa-solid fa-camera text-indigo-600 ml-1"></i> إرفاق صورة الفاتورة / القطعة (اختياري)</p>
+                </div>
+                <div id="ret-new-image-preview-box" class="hidden mt-2 p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5"><img id="ret-new-image-preview-el" src="" onclick="retOpenLightbox(this.src,'صورة الفاتورة الجديدة')" class="w-12 h-12 object-cover rounded-lg border cursor-zoom-in"><span class="font-bold text-indigo-950">تم إرفاق الصورة</span></div>
+                  <button type="button" onclick="retClearNewImage()" class="text-rose-600 font-bold px-2 py-1"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="submit" class="btn-primary flex-1 justify-center py-2.5"><i class="fa-solid fa-floppy-disk"></i><span>حفظ وتسجيل القطعة الجديدة</span></button>
+                <button type="button" onclick="retResetNewForm()" class="btn-soft py-2.5"><i class="fa-solid fa-eraser"></i></button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 erp-card overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div><h4 class="font-black text-sm">القسم الثاني: استرداد وتحديث بيانات القطعة</h4><p class="text-[10.5px] text-slate-300">استرداد بالرقم التسلسلي أو الصالة وتحديث تواريخ المورد والتكلفة</p></div>
+              <span id="ret-retrieved-status-pill" class="hidden text-[11px] font-bold px-3 py-1 rounded-full bg-white/20"></span>
+            </div>
+            <div class="p-4 bg-slate-50 border-b border-slate-200 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-700">بحث سريع:</span>
+                <div class="inline-flex bg-slate-200 p-0.5 rounded-xl font-bold">
+                  <button type="button" id="ret-mode-serial" onclick="retSetMode('serial')" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs">حسب الرقم</button>
+                  <button type="button" id="ret-mode-showroom" onclick="retSetMode('showroom')" class="px-3 py-1 rounded-lg text-slate-600">حسب الصالة</button>
+                </div>
+              </div>
+              <div id="ret-retrieval-serial-box" class="space-y-2">
+                <div class="flex gap-2">
+                  <input type="number" id="ret-retrieve-serial-input" min="1" oninput="retHandleSerialTyping(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();retRetrieveSerial();}" placeholder="رقم القطعة التسلسلي (مثال: 1)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 font-bold outline-none focus:border-emerald-600">
+                  <button type="button" onclick="retRetrieveSerial()" class="btn-primary !bg-emerald-600 !border-emerald-700"><i class="fa-solid fa-download"></i><span>استرداد</span></button>
+                </div>
+                <div id="ret-quick-serials-bar" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div id="ret-retrieval-showroom-box" class="hidden space-y-2">
+                <div class="flex flex-wrap gap-2">
+                  <input type="text" id="ret-retrieve-showroom-input" list="ret-showrooms-list" oninput="retFilterShowroom(this.value)" placeholder="اسم الصالة..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none">
+                  <select id="ret-retrieve-showroom-select" onchange="document.getElementById('ret-retrieve-showroom-input').value=this.value;retFilterShowroom(this.value);" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none"><option value="">-- كل الصالات --</option></select>
+                </div>
+                <div id="ret-showroom-matches" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto"></div>
+              </div>
+            </div>
+            <div id="ret-update-empty" class="p-10 text-center text-xs text-slate-400 font-bold">اختر رقماً تسلسلياً أو اضغط على رقم قطعة من الشريط أعلاه لتحميلها وتحديثها</div>
+            <form id="ret-update-form" onsubmit="retHandleUpdate(event)" class="hidden p-5 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl">
+                <div class="flex items-center gap-2.5"><span id="ret-edit-serial-display" class="bg-emerald-700 text-white font-black px-3 py-1 rounded-xl text-sm">#1</span><span id="ret-edit-subtitle-display" class="font-bold text-emerald-950"></span></div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="retOpenQrModalForLoaded()" class="btn-soft !py-1 !text-[11px] !text-indigo-700"><i class="fa-solid fa-qrcode"></i><span>QR الزبون</span></button>
+                  <button type="button" onclick="retOpenInquiryForLoaded()" class="btn-soft !py-1 !text-[11px]"><i class="fa-solid fa-eye"></i><span>عرض بصري</span></button>
+                  <button type="button" onclick="retCloseUpdateForm()" class="btn-soft !py-1 !text-[11px] !text-rose-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+              </div>
+              <input type="hidden" id="ret-edit-serial">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-100 p-3.5 rounded-2xl border border-slate-200">
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">نوع القطعة</label><input type="text" id="ret-edit-itemType" readonly class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold cursor-not-allowed"></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">اسم الصالة</label><input type="text" id="ret-edit-showroomName" readonly class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold cursor-not-allowed"></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">رقم الفاتورة</label><input type="text" id="ret-edit-invoiceNumber" readonly class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold cursor-not-allowed"></div>
+                <div class="sm:col-span-3"><label class="block text-[11px] font-bold text-slate-500 mb-1">مشكلة القطعة</label><input type="text" id="ret-edit-itemIssue" readonly class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold cursor-not-allowed"></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">اسم الزبون</label><input type="text" id="ret-edit-customerName" readonly class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold cursor-not-allowed"></div>
+                <div><label class="block text-[11px] font-bold text-slate-500 mb-1">رقم الزبون</label><input type="text" id="ret-edit-customerPhone" readonly dir="ltr" class="w-full px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold text-right cursor-not-allowed"></div>
+                <div id="ret-edit-image-container" class="flex items-end"></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200">
+                <div><label class="block font-extrabold mb-1">تاريخ الإرسال للمورد</label><input type="date" id="ret-edit-sentToSupplierDate" class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
+                <div><label class="block font-extrabold mb-1">تاريخ الاستلام من المورد</label><input type="date" id="ret-edit-receivedFromSupplierDate" class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
+                <div><label class="block font-extrabold mb-1">تاريخ إرسالها للزبون (النهائي)</label><input type="date" id="ret-edit-sentToCustomerDate" class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
+                <div><label class="block font-extrabold mb-1">التكلفة (ل.س)</label><input type="number" id="ret-edit-repairCost" min="0" step="any" placeholder="0" class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 font-black text-emerald-900 outline-none"></div>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="submit" class="btn-primary !bg-emerald-600 !border-emerald-700 flex-1 justify-center py-2.5"><i class="fa-solid fa-check-double"></i><span>حفظ التحديثات</span></button>
+                <button type="button" onclick="retSaveAndPrint()" class="btn-soft flex-1 justify-center py-2.5 !bg-slate-900 !text-white"><i class="fa-solid fa-print text-amber-400"></i><span>حفظ وطباعة إيصال صغير</span></button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- الفرع 2: سجل القطع -->
+        <div id="ret-subpanel-records" class="hidden erp-card p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <input type="text" id="ret-table-search" oninput="retRenderTable()" placeholder="بحث برقم القطعة، الصالة، الزبون، الفاتورة..." class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none w-72">
+            <select id="ret-table-status" onchange="retRenderTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+              <option value="all">كل الحالات</option>
+              <option value="received">قيد الانتظار بالصالة</option>
+              <option value="sent_supplier">مرسلة للمورد</option>
+              <option value="received_supplier">مستلمة من المورد</option>
+              <option value="delivered">تم إرسالها للزبون</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="pro-table w-full">
+              <thead><tr><th class="w-14 text-center">الرقم</th><th class="w-16 text-center">صورة</th><th>القطعة والمشكلة</th><th>الصالة</th><th>الزبون والفاتورة</th><th class="w-24 text-center">الاستلام</th><th class="w-28 text-center">المورد</th><th class="w-24 text-center">التسليم</th><th class="w-24 text-center">التكلفة</th><th class="w-32 text-center">الحالة</th><th class="w-40 text-center">إجراءات</th></tr></thead>
+              <tbody id="ret-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- الفرع 3: الاستعلام البصري -->
+        <div id="ret-subpanel-inquiry" class="hidden space-y-4">
+          <div class="erp-card p-5 bg-slate-900 text-white space-y-3 text-center">
+            <h4 class="font-black text-base">الاستعلام البصري عن قطعة مرتجع / تصليح</h4>
+            <div class="flex max-w-md mx-auto gap-2">
+              <input type="number" id="ret-inquiry-input" min="1" oninput="retRunInquiry(this.value)" placeholder="أدخل الرقم التسلسلي (مثال: 1)..." class="flex-1 bg-white text-slate-900 rounded-xl px-3.5 py-2 text-xs font-black outline-none">
+              <button type="button" onclick="retRunInquiry(document.getElementById('ret-inquiry-input').value)" class="btn-primary">استعلام</button>
+            </div>
+            <div id="ret-inquiry-chips" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
+          </div>
+          <div id="ret-inquiry-empty" class="erp-card p-8 text-center text-xs font-bold text-slate-400">أدخل الرقم التسلسلي لعرض المخطط الزمني وتفاصيل القطعة</div>
+          <div id="ret-inquiry-result" class="hidden space-y-4">
+            <div class="erp-card p-4 flex flex-wrap justify-between items-center gap-2">
+              <div class="flex items-center gap-3">
+                <span id="ret-inq-serial" class="bg-indigo-600 text-white font-black text-base px-3 py-1 rounded-xl">#1</span>
+                <div><b id="ret-inq-itemType" class="text-sm"></b><div class="text-[11px] text-slate-500">الصالة: <b id="ret-inq-showroom"></b> • الفاتورة: <b id="ret-inq-invoice"></b></div></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="ret-inq-status-badge" class="px-3 py-1 rounded-full text-xs font-black"></span>
+                <button type="button" onclick="retOpenQrModalForInquiry()" class="btn-soft !py-1.5 !text-indigo-700"><i class="fa-solid fa-qrcode"></i><span>توليد QR للزبون</span></button>
+                <button type="button" onclick="retPrintCurrentInquiry()" class="btn-primary !py-1.5"><i class="fa-solid fa-print"></i><span>طباعة إيصال</span></button>
+                <button type="button" onclick="retEditCurrentInquiry()" class="btn-soft !py-1.5"><i class="fa-solid fa-pen-to-square"></i><span>تعديل</span></button>
+              </div>
+            </div>
+            <div class="erp-card p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <h5 class="text-sm font-black text-slate-800 flex items-center gap-2"><i class="fa-solid fa-route text-indigo-600"></i><span>المخطط الزمني لحركة القطعة ومراحل التصليح</span></h5>
+                <span id="ret-inq-progress-text" class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">المرحلة 1 من 4</span>
+              </div>
+              <div id="ret-inq-timeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="erp-card p-4 space-y-1.5"><b class="text-rose-600 block">المشكلة والتكلفة</b><p id="ret-inq-issue" class="font-bold"></p><p id="ret-inq-cost" class="text-base font-black text-indigo-700 pt-1"></p></div>
+              <div class="erp-card p-4 space-y-1"><b class="text-indigo-600 block">الصالة والبيع</b><div>تاريخ المبيع: <b id="ret-inq-saleDate"></b></div><div>الاستلام الأول: <b id="ret-inq-receivedDate"></b></div></div>
+              <div class="erp-card p-4 space-y-1"><b class="text-emerald-700 block">الزبون والتسليم</b><div>الزبون: <b id="ret-inq-customerName"></b> (<span id="ret-inq-customerPhone" dir="ltr"></span>)</div><div>من المورد: <b id="ret-inq-recSupplier"></b> | للزبون: <b id="ret-inq-sentCustomer"></b></div></div>
+            </div>
+            <div id="ret-inq-image-box" class="erp-card p-4"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- التبويب 7: الطلبات -->
       <div id="tab-requests" class="tab-panel hidden perm-admin-only no-print space-y-4">
         <div class="erp-card p-5 space-y-4">
@@ -953,8 +1257,14 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
           </div>
         </div>
         <div id="setSubPanel_cloud" class="set-sub-panel hidden erp-card p-5 space-y-4">
-          <input type="url" id="cloudBackupUrlInput" dir="ltr" onchange="saveCloudUrlSetting(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono outline-none">
-          <div class="flex flex-wrap gap-2"><button type="button" onclick="syncToExternalCloud(false)" class="btn-primary">رفع يدوي للسحابة</button><button type="button" onclick="restoreFromExternalCloud(false)" class="btn-soft !text-amber-700">استعادة من السحابة</button><button type="button" onclick="connectLocalHardDriveFile()" id="btnAutoDiskSync" class="btn-soft perm-admin-only"><i id="diskSyncIcon" class="fa-solid fa-hard-drive text-slate-500"></i><span id="diskSyncStatusText">ربط ملف القرص الصلب</span></button><button type="button" onclick="exportExternalJsonBackup()" class="btn-soft !text-emerald-700">تحميل JSON</button><label class="btn-soft !text-sky-700 cursor-pointer">استعادة JSON<input type="file" accept=".json" class="hidden" onchange="importExternalJsonBackup(event)"></label></div>
+          <input type="url" id="cloudBackupUrlInput" dir="ltr" onchange="saveCloudUrlSetting(this.value)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono outline-none">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="syncToExternalCloud(false)" class="btn-primary">رفع يدوي للسحابة</button>
+            <button type="button" onclick="restoreFromExternalCloud(false)" class="btn-soft !text-amber-700">استعادة من السحابة</button>
+            <button type="button" onclick="connectLocalHardDriveFile()" id="btnAutoDiskSync" class="btn-soft perm-admin-only"><i id="diskSyncIcon" class="fa-solid fa-hard-drive text-slate-500"></i><span id="diskSyncStatusText">ربط ملف القرص الصلب</span></button>
+            <button type="button" onclick="exportExternalJsonBackup()" class="btn-soft !text-emerald-700">تحميل JSON</button>
+            <label class="btn-soft !text-sky-700 cursor-pointer">استعادة JSON<input type="file" accept=".json" class="hidden" onchange="importExternalJsonBackup(event)"></label>
+          </div>
         </div>
         <div id="setSubPanel_prefs" class="set-sub-panel hidden erp-card p-5 space-y-3 text-xs">
           <div class="flex justify-between items-center"><span>مظهر الواجهة</span><button type="button" onclick="toggleThemeMode()" id="btnThemeToggle" class="btn-soft"><i id="themeIcon" class="fa-solid fa-moon"></i><span id="themeStatusText">الوضع الداكن</span></button></div>
@@ -971,16 +1281,35 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
 window.INITIAL_APP_STATE={dbVersion:56,labelsLocked:true,customLabels:{},catalogList:[],shortcutList:[],orderData:[],palmData:[],archiveList:[],restoreRequestsList:[],blockRulesList:[],blockBranchHeaders:[],blockFileMetaInfo:{fileName:"",dateLabel:"",weekLabel:""},hallOrdersQueue:[],hallOrdersFileMeta:{fileName:"",loadedAt:"",totalHalls:0},logo:"",settings:{password:"400",pasteMode:"append",soundEnabled:true,theme:"light",cloudWebhookUrl:"https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec",usersList:[{id:"USR_ADMIN",name:"المدير العام",password:"400",isAdmin:true,perms:{canNewOrder:true,canApproveWrong:true,canSwap:true,canSaveArchive:true,canViewArchive:true,canViewAllWeeks:true,canDelete:true,canViewCatalog:true,canViewShortcuts:true,canViewAnalytics:true,canViewSettings:true}}]}};
 </script>
 <script>
-const el = id => document.getElementById(id), hide = id => { const e = el(id); if (e) e.classList.remove('active'); }, show = id => { const e = el(id); if (e) e.classList.add('active'); };
+const el = id => document.getElementById(id), hide = id => { const e = el(id); if (e) { e.classList.remove('active'); e.style.display = 'none'; } }, show = id => { const e = el(id); if (e) { e.classList.add('active'); e.style.display = 'flex'; } };
 function showModalById(id) { show(id); }
 function hideModalById(id) { hide(id); }
 function isModalOpen(id) { const e = el(id); return e ? e.classList.contains('active') : false; }
 function escAttr(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 function safeHtmlText(v) { return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-function toggleMoreActionsMenu() { const m = el('moreActionsDropdownMenu'); if (m) m.classList.toggle('hidden'); }
-function closeMoreActionsMenu(ev) { const m = el('moreActionsDropdownMenu'), w = el('moreActionsDropdownWrapper'); if (!m || (ev && w && w.contains(ev.target))) return; m.classList.add('hidden'); }
-function toggleNavSubMenu(id) { const target = el(id), wasHidden = target?.classList.contains('hidden'); closeAllNavSubMenus(); if (target && wasHidden) target.classList.remove('hidden'); }
-function closeAllNavSubMenus() { document.querySelectorAll('.nav-sub-dropdown').forEach(m => m.classList.add('hidden')); }
+
+function toggleMoreActionsMenu() {
+  const m = el('moreActionsDropdownMenu');
+  if (!m) return;
+  const isOpen = !m.classList.contains('hidden');
+  closeMoreActionsMenu();
+  if (!isOpen) { m.classList.remove('hidden'); m.style.display = 'block'; }
+}
+function closeMoreActionsMenu(ev) {
+  const m = el('moreActionsDropdownMenu'), w = el('moreActionsDropdownWrapper');
+  if (!m || (ev && w && w.contains(ev.target))) return;
+  m.classList.add('hidden'); m.style.display = 'none';
+}
+function toggleNavSubMenu(id) {
+  const target = el(id);
+  if (!target) return;
+  const wasHidden = target.classList.contains('hidden');
+  closeAllNavSubMenus();
+  if (wasHidden) { target.classList.remove('hidden'); target.style.display = 'block'; }
+}
+function closeAllNavSubMenus() {
+  document.querySelectorAll('.nav-sub-dropdown').forEach(m => { m.classList.add('hidden'); m.style.display = 'none'; });
+}
 
 let catalogList = [], shortcutList = [], orderData = [], palmData = [], archiveList = [], restoreRequestsList = [], currentSessionSwapLog = [];
 let blockRulesList = [], blockBranchHeaders = [], blockFileMetaInfo = { fileName: '', dateLabel: '', weekLabel: '' };
@@ -996,7 +1325,7 @@ let currentStoryRollupFilter = 'ALL', currentRadarFilter = 'ALL', activeUnifiedT
 let activeRequestsSubTab = 'approvals', pendingRestoreTargetArchId = null;
 let selectedOrderIndices = new Set(), selectedWrongCodes = new Set(), selectedPalmIndices = new Set(), visibleOrderIndices = [];
 let openWeekKeys = new Set(), selectedArchiveWeekFilter = '', selectedArchiveId = null, activeEditingArchiveId = null;
-let localFileHandle = null, autoDiskSaveTimer = null, autoCloudSaveTimer = null, isArchiveSaveInProgress = false, selectedBlockTargetBranch = '';
+let localFileHandle = null, autoDiskSaveTimer = null, autoCloudSaveTimer = null, staffQueueSyncTimer = null, returnsCloudSyncTimer = null, isArchiveSaveInProgress = false, selectedBlockTargetBranch = '';
 
 const DEFAULT_USERS_LIST = [{ id: "USR_ADMIN", name: "المدير العام", password: "400", isAdmin: true, perms: { canNewOrder: true, canApproveWrong: true, canSwap: true, canSaveArchive: true, canViewArchive: true, canViewAllWeeks: true, canDelete: true, canViewCatalog: true, canViewShortcuts: true, canViewAnalytics: true, canViewSettings: true } }];
 let currentUser = DEFAULT_USERS_LIST[0];
@@ -1007,6 +1336,9 @@ const DEFAULT_CLOUD_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyKAx
 let appSettings = { password: "400", pasteMode: "append", soundEnabled: true, theme: "light", cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, usersList: JSON.parse(JSON.stringify(DEFAULT_USERS_LIST)) };
 let currentDbVersion = 56;
 const ROW_HEIGHT = 36, VISIBLE_BUFFER = 35, DB_NAME = "AhmadDB", DB_STORE = "Store", ADMIN_MASTER_SECRET_CODE = "400#999";
+
+const RET_STORAGE_KEY = 'returns_system_clean_v2';
+let retRecords = [], retRetrievalMode = 'serial', retLoadedSerial = null, retInquirySerial = null, retNewImageDataUrl = '', isCustomerGuestMode = false;
 
 function ensureUsersListInitialized() {
   if (!Array.isArray(appSettings.usersList) || appSettings.usersList.length === 0) appSettings.usersList = JSON.parse(JSON.stringify(DEFAULT_USERS_LIST));
@@ -1245,6 +1577,7 @@ async function saveWeeklyStockToIDB(payload) { try { const db = await openIndexe
 async function loadWeeklyStockFromIDB() { try { const db = await openIndexedDB(); return new Promise(res => { const r = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get("weeklyStock"); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
 async function emergencyResetHang() { const st = await loadFromIndexedDB(); if (st) { st.orderData = []; st.palmData = []; st.activeEditingArchiveId = null; await saveToIndexedDB(st); } orderData = []; palmData = []; activeEditingArchiveId = null; activeHallQueueId = null; currentSessionSwapLog = []; clearAllSelections(); alert("تم تصفير الطلبية المعلقة بنجاح!"); }
 function getTodayFormatted() { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+function getTodayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function getCurrentISOWeek() { const d = new Date(), dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), dn = dt.getUTCDay() || 7; dt.setUTCDate(dt.getUTCDate() + 4 - dn); const ys = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1)); return Math.ceil((((dt - ys) / 86400000) + 1) / 7); }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -1259,8 +1592,19 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (svd && svd.labelsLocked !== undefined) isLabelsLocked = svd.labelsLocked;
   if (svd && svd.customLabels) customLabelsMap = svd.customLabels;
   applyThemeUI(); setupEditableLabelsSystem();
+
+  const params = new URLSearchParams(window.location.search);
+  const trackSerial = params.get('track');
+  const trackKey = params.get('key');
+  if (trackSerial && trackKey) {
+    hide('passwordModal');
+    await activateCustomerCloudTrackView(trackSerial, trackKey, true);
+    return;
+  }
+
   try {
-    const res = await fetch(DEFAULT_CLOUD_WEBHOOK_URL), cloudData = await res.json();
+    const cloudUrl = (appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim();
+    const res = await fetch(cloudUrl), cloudData = await res.json();
     if (cloudData?.settings?.usersList && Array.isArray(cloudData.settings.usersList)) { appSettings.usersList = cloudData.settings.usersList; ensureUsersListInitialized(); }
   } catch (e) {}
 });
@@ -1304,6 +1648,7 @@ async function initApp() {
     weeklyStockMap = new Map(savedWs.entries);
     weeklyStockMeta = savedWs.meta || { fileName: '', loadedAt: '', totalSkus: weeklyStockMap.size, mainTotal: 0 };
   }
+  retLoadStorage();
   orderData = []; palmData = []; activeEditingArchiveId = null; activeHallQueueId = null; currentSessionSwapLog = []; clearAllSelections();
   if (el('orderRefTitle')) el('orderRefTitle').innerText = 'طلبية جديدة';
   if (el('headerDateText')) el('headerDateText').innerText = getTodayFormatted();
@@ -1314,6 +1659,7 @@ async function initApp() {
   ensureUsersListInitialized(); applyRolePermissionsUI(); applyThemeUI(); updateSoundToggleUI(); updateUndoUI(); updateSessionSwapBadgeUI();
   updateBlockHeaderBadge(); updateMultiHallBadgeUI(); updateWeeklyStockUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts();
   populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); recalculateAndRender(false);
+  retRefreshUI();
   await saveToIndexedDB(getFullDatabasePayload(false));
   if (currentUser?.isAdmin) await checkSavedDiskHandleOnStartup();
   await restoreFromExternalCloud(true);
@@ -1333,9 +1679,8 @@ function copySingleWrongCode(code) { const c = nc(code); if (!c) return; copyTex
 function copyAllWrongCodesToClipboard() {
   const wl = lastCalculatedSummary?.wI || [];
   if (wl.length === 0) { alert("لا توجد أكواد خاطئة لنسخها!"); return; }
-  const txt = wl.map(w => `${nc(w.raw)}\t${w.qty}`).join('\r\n');
-  copyTextSilently(txt);
-  showPasteToast("تم نسخ الأكواد الخاطئة 📋", `نُسخ ${wl.length} كود مع الكميات`);
+  copyTextSilently(wl.map(w => `${nc(w.raw)}\t${w.qty}`).join('\r\n'));
+  showPasteToast("تم نسخ الأكواد الخاطئة 📋", `نُسخ ${wl.length} كود`);
 }
 function openManualPasteModal(mode) {
   if ((mode === 'order' || mode === 'palm') && !hasPerm('canNewOrder')) { alert("ليس لديك صلاحية!"); return; }
@@ -1641,49 +1986,30 @@ function applyRuleStageApprovals() {
   deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); populateRuleStageCandidates(); playScanSound('MATCH');
 }
 
-// ================= مخزون الأسبوع المصحح: المخزن الرئيسي أولاً + باقي المستودعات عند الطلب =================
 const OTHER_WH_NAMES_ORDERED = ['حجوزات', 'معلقات', 'مرتجعات', 'حجز مبيعات', 'جملة', 'تصوير', 'المدير', 'مدرسي', 'لوازم', 'صالة أونلاين'];
 function rebuildWeeklyStockSecondaryIndexes() {
-  weeklyStockByShortMap.clear();
-  weeklyStockByNoSeasonMap.clear();
+  weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear();
   if (!weeklyStockMap || weeklyStockMap.size === 0) return;
   weeklyStockMap.forEach((item, barcode) => {
     const entry = { code: barcode, ...item };
     if (item.sc && item.sc !== '-') {
       const cleanSc = nc(item.sc);
-      if (cleanSc) {
-        weeklyStockByShortMap.set(cleanSc, entry);
-        const noZeroSc = cleanSc.replace(/^0+/, '');
-        if (noZeroSc && !weeklyStockByShortMap.has(noZeroSc)) weeklyStockByShortMap.set(noZeroSc, entry);
-      }
+      if (cleanSc) { weeklyStockByShortMap.set(cleanSc, entry); const noZeroSc = cleanSc.replace(/^0+/, ''); if (noZeroSc && !weeklyStockByShortMap.has(noZeroSc)) weeklyStockByShortMap.set(noZeroSc, entry); }
     }
     const nsk = gNSK(barcode);
-    if (nsk && !weeklyStockByNoSeasonMap.has(nsk)) {
-      weeklyStockByNoSeasonMap.set(nsk, entry);
-    }
+    if (nsk && !weeklyStockByNoSeasonMap.has(nsk)) weeklyStockByNoSeasonMap.set(nsk, entry);
   });
 }
 function getWeeklyStockForCode(code) {
   if (!weeklyStockMap || weeklyStockMap.size === 0) return null;
-  const c = nc(code);
-  if (!c) return null;
+  const c = nc(code); if (!c) return null;
   if (weeklyStockMap.has(c)) return weeklyStockMap.get(c);
   if (weeklyStockByShortMap.has(c)) return weeklyStockByShortMap.get(c);
-  const noZeroC = c.replace(/^0+/, '');
-  if (noZeroC && weeklyStockByShortMap.has(noZeroC)) return weeklyStockByShortMap.get(noZeroC);
+  const noZeroC = c.replace(/^0+/, ''); if (noZeroC && weeklyStockByShortMap.has(noZeroC)) return weeklyStockByShortMap.get(noZeroC);
   const info = bCI(c);
   if (info.mC && weeklyStockMap.has(info.mC)) return weeklyStockMap.get(info.mC);
-  if (info.aS) {
-    const cleanAs = nc(info.aS);
-    if (weeklyStockByShortMap.has(cleanAs)) return weeklyStockByShortMap.get(cleanAs);
-  }
-  if (info.aM && info.aM.size > 0) {
-    for (const linkedCode of info.aM) {
-      const lc = nc(linkedCode);
-      if (weeklyStockMap.has(lc)) return weeklyStockMap.get(lc);
-      if (weeklyStockByShortMap.has(lc)) return weeklyStockByShortMap.get(lc);
-    }
-  }
+  if (info.aS && weeklyStockByShortMap.has(nc(info.aS))) return weeklyStockByShortMap.get(nc(info.aS));
+  if (info.aM && info.aM.size > 0) { for (const lc of info.aM) { const nlc = nc(lc); if (weeklyStockMap.has(nlc)) return weeklyStockMap.get(nlc); if (weeklyStockByShortMap.has(nlc)) return weeklyStockByShortMap.get(nlc); } }
   const nsk = gNSK(info.mC || c);
   if (nsk && weeklyStockByNoSeasonMap.has(nsk)) return weeklyStockByNoSeasonMap.get(nsk);
   return null;
@@ -1697,15 +2023,13 @@ function updateWeeklyStockUI() {
   if (el('wsSumMainTotal')) el('wsSumMainTotal').textContent = (weeklyStockMeta.mainTotal || 0).toLocaleString();
   if (el('wsSumLoadedAt')) el('wsSumLoadedAt').textContent = weeklyStockMeta.loadedAt || '-';
   const sub = el('weeklyStockMetaSubtitle');
-  if (sub) sub.innerHTML = cnt > 0 ? `محمّل: <b>${safeHtmlText(weeklyStockMeta.fileName)}</b> (${cnt.toLocaleString()} كود | رصيد الرئيسي: <b>${(weeklyStockMeta.mainTotal || 0).toLocaleString()}</b>) — يظهر المخزن الرئيسي فقط وباقي المستودعات عند الطلب` : 'ارفع ملف المخزون الأسبوعي (.xlsx / .xlsb) قبل بدء التشييك لعرض رصيد المخزن الرئيسي فقط';
+  if (sub) sub.innerHTML = cnt > 0 ? `محمّل: <b>${safeHtmlText(weeklyStockMeta.fileName)}</b> (${cnt.toLocaleString()} كود | رصيد الرئيسي: <b>${(weeklyStockMeta.mainTotal || 0).toLocaleString()}</b>)` : 'ارفع ملف المخزون الأسبوعي (.xlsx / .xlsb) قبل بدء التشييك لعرض رصيد المخزن الرئيسي فقط';
 }
 function openWeeklyStockModal() {
   showOtherWarehousesInModal = false;
   if (el('btnToggleModalOtherWh')) el('btnToggleModalOtherWh').innerHTML = `<i class="fa-solid fa-layer-group"></i><span>إظهار باقي المستودعات</span>`;
   el('wsOtherWhColHeader')?.classList.add('hidden');
-  updateWeeklyStockUI();
-  renderWeeklyStockModalTable();
-  show('weeklyStockModal');
+  updateWeeklyStockUI(); renderWeeklyStockModalTable(); show('weeklyStockModal');
 }
 function toggleWeeklyStockModalOtherWh() {
   showOtherWarehousesInModal = !showOtherWarehousesInModal;
@@ -1717,161 +2041,66 @@ function toggleWeeklyStockModalOtherWh() {
 function renderWeeklyStockModalTable() {
   const tb = el('weeklyStockModalTbody'); if (!tb) return;
   const colSpan = showOtherWarehousesInModal ? 6 : 5;
-  if (weeklyStockMap.size === 0) {
-    tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-12 text-slate-400 font-bold">لم يتم رفع ملف مخزون الأسبوع بعد — اضغط (رفع ملف المخزون) بالأعلى</td></tr>`;
-    return;
-  }
-  const q = nw(el('weeklyStockSearchInput')?.value || '');
-  const matched = [];
-  for (const [code, item] of weeklyStockMap.entries()) {
-    if (!q || nw(`${code} ${item.sc || ''} ${item.name || ''}`).includes(q)) {
-      matched.push({ code, ...item });
-      if (matched.length >= 120) break;
-    }
-  }
-  if (matched.length === 0) {
-    tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-10 text-slate-400 font-bold">لا توجد نتائج مطابقة للبحث</td></tr>`;
-    return;
-  }
+  if (weeklyStockMap.size === 0) { tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-12 text-slate-400 font-bold">لم يتم رفع ملف مخزون الأسبوع بعد</td></tr>`; return; }
+  const q = nw(el('weeklyStockSearchInput')?.value || ''), matched = [];
+  for (const [code, item] of weeklyStockMap.entries()) { if (!q || nw(`${code} ${item.sc || ''} ${item.name || ''}`).includes(q)) { matched.push({ code, ...item }); if (matched.length >= 120) break; } }
+  if (matched.length === 0) { tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-10 text-slate-400 font-bold">لا توجد نتائج مطابقة للبحث</td></tr>`; return; }
   tb.innerHTML = matched.map((it, idx) => {
     const otherEntries = Object.entries(it.others || {}).filter(([, v]) => v !== 0);
-    const otherCell = showOtherWarehousesInModal
-      ? `<td>${otherEntries.length > 0 ? otherEntries.map(([k, v]) => `<span class="inline-block bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10.5px] font-bold m-0.5">${safeHtmlText(k)}: <b>${v}</b></span>`).join('') : '<span class="text-slate-400 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>'}</td>`
-      : '';
-    return `<tr>
-      <td class="text-center text-slate-400">${idx + 1}</td>
-      <td class="font-mono font-bold text-indigo-700 select-text">${safeHtmlText(it.code)}</td>
-      <td class="text-center font-mono text-xs select-text">${safeHtmlText(it.sc || '-')}</td>
-      <td class="font-semibold">${safeHtmlText(it.name || '-')}</td>
-      <td class="text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-black ${it.main > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${it.main}</span></td>
-      ${otherCell}
-    </tr>`;
+    const otherCell = showOtherWarehousesInModal ? `<td>${otherEntries.length > 0 ? otherEntries.map(([k, v]) => `<span class="inline-block bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10.5px] font-bold m-0.5">${safeHtmlText(k)}: <b>${v}</b></span>`).join('') : '<span class="text-slate-400 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>'}</td>` : '';
+    return `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700 select-text">${safeHtmlText(it.code)}</td><td class="text-center font-mono text-xs select-text">${safeHtmlText(it.sc || '-')}</td><td class="font-semibold">${safeHtmlText(it.name || '-')}</td><td class="text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-black ${it.main > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${it.main}</span></td>${otherCell}</tr>`;
   }).join('');
 }
 async function handleWeeklyStockUpload(event) {
   const file = event.target.files?.[0]; if (!file) return;
   try {
-    if (typeof XLSX === 'undefined') { alert("مكتبة قراءة الإكسل غير محمّلة — تأكد من الاتصال بالإنترنت وأعد المحاولة."); event.target.value = ''; return; }
+    if (typeof XLSX === 'undefined') { alert("مكتبة قراءة الإكسل غير محمّلة."); event.target.value = ''; return; }
     showPasteToast("جاري قراءة ملف المخزون ⏳", file.name);
     await new Promise(r => setTimeout(r, 40));
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+    const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
     const targetSheet = wb.SheetNames.find(n => nw(n).includes('مخزون عدد')) || wb.SheetNames[0];
-    const ws = wb.Sheets[targetSheet];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheet], { header: 1, defval: '', raw: true });
     let headerRowIdx = -1;
-    for (let r = 0; r < Math.min(20, rows.length); r++) {
-      const row = rows[r] || [];
-      const hasBar = row.some(cell => nw(cell) === 'باركود' || nw(cell) === 'BARCODE');
-      const hasMain = row.some(cell => nw(cell) === 'رئيسي');
-      if (hasBar && hasMain) { headerRowIdx = r; break; }
-    }
-    if (headerRowIdx === -1) {
-      alert("لم يتم العثور على صف العناوين (باركود + رئيسي) في ورقة المخزون!");
-      event.target.value = ''; return;
-    }
-
+    for (let r = 0; r < Math.min(20, rows.length); r++) { const row = rows[r] || []; if (row.some(cell => nw(cell) === 'باركود' || nw(cell) === 'BARCODE') && row.some(cell => nw(cell) === 'رئيسي')) { headerRowIdx = r; break; } }
+    if (headerRowIdx === -1) { alert("لم يتم العثور على صف العناوين (باركود + رئيسي)!"); event.target.value = ''; return; }
     const hdr = rows[headerRowIdx].map(c => String(c || '').replace(/[\u200E\u200F]/g, '').trim());
     const idxOf = (label) => hdr.findIndex(h => nw(h) === nw(label));
-    const colBarcode = idxOf('باركود');
-    const colMain = idxOf('رئيسي');
-    if (colBarcode === -1 || colMain === -1) {
-      alert("تعذر تحديد عمود (باركود) أو عمود (رئيسي)!");
-      event.target.value = ''; return;
-    }
-
+    const colBarcode = idxOf('باركود'), colMain = idxOf('رئيسي');
+    if (colBarcode === -1 || colMain === -1) { alert("تعذر تحديد عمود (باركود) أو عمود (رئيسي)!"); event.target.value = ''; return; }
     const colShort = idxOf('كود مختصر'), colName = idxOf('اسم الصنف'), colStory = idxOf('قصة'), colSize = idxOf('قياس'), colColor = idxOf('اللون'), colColorNum = idxOf('رقم اللون'), colMold = idxOf('قالب'), colDrop = idxOf('دروب'), colMat = idxOf('الخامة'), colSeason = idxOf('الموسم');
-
-    const otherCols = [];
-    OTHER_WH_NAMES_ORDERED.forEach(whName => {
-      const ci = idxOf(whName);
-      if (ci !== -1) otherCols.push({ name: whName, idx: ci });
-    });
-
-    const newMap = new Map();
-    let mainSum = 0, addedCat = 0, addedShort = 0;
+    const otherCols = []; OTHER_WH_NAMES_ORDERED.forEach(whName => { const ci = idxOf(whName); if (ci !== -1) otherCols.push({ name: whName, idx: ci }); });
+    const newMap = new Map(); let mainSum = 0, addedCat = 0, addedShort = 0;
     const enrichCat = Boolean(el('weeklyStockEnrichCatalogCheck')?.checked);
-    const catExisting = new Set(catalogList.map(c => nc(c.code)));
-    const shortExisting = new Set(shortcutList.map(s => `${nc(s.shortCode)}__${nc(s.mainCode)}`));
-
+    const catExisting = new Set(catalogList.map(c => nc(c.code))), shortExisting = new Set(shortcutList.map(s => `${nc(s.shortCode)}__${nc(s.mainCode)}`));
     for (let r = headerRowIdx + 1; r < rows.length; r++) {
       const row = rows[r]; if (!row || row.length === 0) continue;
-      const barcode = nc(row[colBarcode]);
-      if (!barcode || barcode === 'باركود' || barcode.length < 4) continue;
-
-      const sc = colShort !== -1 ? nc(row[colShort]) : '';
-      const name = colName !== -1 ? String(row[colName] || '').trim() : '';
-      const rawMainVal = row[colMain];
-      const mainQty = (typeof rawMainVal === 'number') ? rawMainVal : parseNumCell(rawMainVal);
+      const barcode = nc(row[colBarcode]); if (!barcode || barcode === 'باركود' || barcode.length < 4) continue;
+      const sc = colShort !== -1 ? nc(row[colShort]) : '', name = colName !== -1 ? String(row[colName] || '').trim() : '';
+      const rawMainVal = row[colMain], mainQty = (typeof rawMainVal === 'number') ? rawMainVal : parseNumCell(rawMainVal);
       mainSum += mainQty;
-
-      const othersObj = {};
-      otherCols.forEach(oc => {
-        const rawV = row[oc.idx];
-        const val = (typeof rawV === 'number') ? rawV : parseNumCell(rawV);
-        if (val !== 0) othersObj[oc.name] = val;
-      });
-
+      const othersObj = {}; otherCols.forEach(oc => { const rawV = row[oc.idx], val = (typeof rawV === 'number') ? rawV : parseNumCell(rawV); if (val !== 0) othersObj[oc.name] = val; });
       newMap.set(barcode, { sc, name, main: mainQty, others: othersObj });
-
       if (enrichCat) {
-        if (!catExisting.has(barcode)) {
-          catExisting.add(barcode);
-          catalogList.push(nCat({
-            code: barcode,
-            name: name || '-',
-            story: colStory !== -1 ? String(row[colStory] || '-') : '-',
-            size: colSize !== -1 ? String(row[colSize] || '-') : '-',
-            color: colColor !== -1 ? String(row[colColor] || '-') : '-',
-            colorNum: colColorNum !== -1 ? String(row[colColorNum] || '-') : '-',
-            mold: colMold !== -1 ? String(row[colMold] || '-') : '-',
-            drop: colDrop !== -1 ? String(row[colDrop] || '-') : '-',
-            material: colMat !== -1 ? String(row[colMat] || '-') : '-',
-            season: colSeason !== -1 ? String(row[colSeason] || '-') : '-'
-          }));
-          addedCat++;
-        }
-        if (sc && sc !== '-' && !shortExisting.has(`${sc}__${barcode}`)) {
-          shortExisting.add(`${sc}__${barcode}`);
-          shortcutList.push({ shortCode: sc, mainCode: barcode, name: name || '' });
-          addedShort++;
-        }
+        if (!catExisting.has(barcode)) { catExisting.add(barcode); catalogList.push(nCat({ code: barcode, name: name || '-', story: colStory !== -1 ? String(row[colStory] || '-') : '-', size: colSize !== -1 ? String(row[colSize] || '-') : '-', color: colColor !== -1 ? String(row[colColor] || '-') : '-', colorNum: colColorNum !== -1 ? String(row[colColorNum] || '-') : '-', mold: colMold !== -1 ? String(row[colMold] || '-') : '-', drop: colDrop !== -1 ? String(row[colDrop] || '-') : '-', material: colMat !== -1 ? String(row[colMat] || '-') : '-', season: colSeason !== -1 ? String(row[colSeason] || '-') : '-' })); addedCat++; }
+        if (sc && sc !== '-' && !shortExisting.has(`${sc}__${barcode}`)) { shortExisting.add(`${sc}__${barcode}`); shortcutList.push({ shortCode: sc, mainCode: barcode, name: name || '' }); addedShort++; }
       }
     }
-
     weeklyStockMap = newMap;
-    weeklyStockMeta = {
-      fileName: file.name,
-      loadedAt: `${getTodayFormatted()} ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`,
-      totalSkus: newMap.size,
-      mainTotal: Math.round(mainSum)
-    };
-
+    weeklyStockMeta = { fileName: file.name, loadedAt: `${getTodayFormatted()} ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`, totalSkus: newMap.size, mainTotal: Math.round(mainSum) };
     rebuildWeeklyStockSecondaryIndexes();
     await saveWeeklyStockToIDB({ entries: Array.from(newMap.entries()), meta: weeklyStockMeta });
-    if (addedCat > 0 || addedShort > 0) {
-      rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts();
-      if (currentUser?.isAdmin) saveAppState(true);
-    }
+    if (addedCat > 0 || addedShort > 0) { rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); if (currentUser?.isAdmin) saveAppState(true); }
     updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false);
-    showPasteToast("تم تحميل مخزون الأسبوع ✓", `${newMap.size.toLocaleString()} كود | المخزن الرئيسي: ${Math.round(mainSum).toLocaleString()} قطعة`);
-  } catch (err) {
-    console.error(err);
-    alert("تعذر قراءة ملف المخزون: " + (err?.message || err));
-  }
+    showPasteToast("تم تحميل مخزون الأسبوع ✓", `${newMap.size.toLocaleString()} كود | الرئيسي: ${Math.round(mainSum).toLocaleString()}`);
+  } catch (err) { alert("تعذر قراءة ملف المخزون: " + (err?.message || err)); }
   event.target.value = '';
 }
 async function clearWeeklyStockData() {
-  if (!hasPerm('canDelete') || weeklyStockMap.size === 0) return;
-  if (!confirm("مسح بيانات مخزون الأسبوع المحفوظة؟")) return;
-  weeklyStockMap.clear();
-  weeklyStockByShortMap.clear();
-  weeklyStockByNoSeasonMap.clear();
+  if (!hasPerm('canDelete') || weeklyStockMap.size === 0 || !confirm("مسح بيانات مخزون الأسبوع المحفوظة؟")) return;
+  weeklyStockMap.clear(); weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear();
   weeklyStockMeta = { fileName: '', loadedAt: '', totalSkus: 0, mainTotal: 0 };
   await saveWeeklyStockToIDB({ entries: [], meta: weeklyStockMeta });
   updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false);
-  showPasteToast("تم المسح", "أُزيل مخزون الأسبوع");
 }
 
 function openStatusDetailsModal(idx) {
@@ -1880,23 +2109,13 @@ function openStatusDetailsModal(idx) {
   currentModalOrderIdx = idx; const bd = el('statusModalBody'), diff = res.diff, isAdmin = Boolean(currentUser?.isAdmin);
   const blk = checkItemBlockStatus({ itemName: res.name, fabric: res.mat, season: res.sC, targetHall: (el('orderRefTitle')?.innerText || '').trim(), itemCode: res.oC });
   let blockCardHtml = blk ? `<div class="border rounded-xl p-3 text-xs space-y-1 ${blk.isBlocked ? 'bg-rose-50 border-rose-300 text-rose-950' : (blk.isShortageCategory ? 'bg-sky-50 border-sky-300 text-sky-950' : 'bg-emerald-50 border-emerald-200')}"><div class="flex justify-between font-black"><span>حالة البلوك (${safeHtmlText(blk.scopeLabel)}): ${safeHtmlText(blk.ruleDescription)}</span><span>الفرق: ${blk.targetStats.diff}</span></div><div class="text-[11px]">أدنى: ${blk.targetStats.min} | أعلى: ${blk.targetStats.max} | مخزون الصالة: ${blk.targetStats.stock} | شتاء6: ${blk.targetStats.w6}</div></div>` : '';
-
   const ws = getWeeklyStockForCode(res.mC || res.oC);
   let wsCardHtml = '';
   if (ws) {
     const otherList = Object.entries(ws.others || {}).filter(([, v]) => v !== 0);
-    const otherHtml = otherList.length > 0
-      ? otherList.map(([k, v]) => `<span class="inline-block bg-white border border-slate-300 px-2 py-0.5 rounded text-[11px] font-bold m-0.5">${safeHtmlText(k)}: <b class="text-indigo-700">${v}</b></span>`).join('')
-      : `<span class="text-slate-500 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>`;
-    wsCardHtml = `<div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-3 text-xs space-y-2">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <span class="font-black text-emerald-950"><i class="fa-solid fa-warehouse text-emerald-600 ml-1"></i> المخزن الرئيسي: <b class="text-sm text-emerald-700">${ws.main}</b> قطعة</span>
-        <button type="button" onclick="const box=el('modalOtherWarehousesBox');box.classList.toggle('hidden');this.innerText=box.classList.contains('hidden')?'إظهار باقي المستودعات':'إخفاء باقي المستودعات';" class="btn-soft !py-1 !text-[11px] !text-indigo-700">إظهار باقي المستودعات</button>
-      </div>
-      <div id="modalOtherWarehousesBox" class="hidden pt-2 border-t border-emerald-200/80">${otherHtml}</div>
-    </div>`;
+    const otherHtml = otherList.length > 0 ? otherList.map(([k, v]) => `<span class="inline-block bg-white border border-slate-300 px-2 py-0.5 rounded text-[11px] font-bold m-0.5">${safeHtmlText(k)}: <b class="text-indigo-700">${v}</b></span>`).join('') : `<span class="text-slate-500 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>`;
+    wsCardHtml = `<div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-3 text-xs space-y-2"><div class="flex flex-wrap justify-between items-center gap-2"><span class="font-black text-emerald-950"><i class="fa-solid fa-warehouse text-emerald-600 ml-1"></i> المخزن الرئيسي: <b class="text-sm text-emerald-700">${ws.main}</b> قطعة</span><button type="button" onclick="const box=el('modalOtherWarehousesBox');box.classList.toggle('hidden');this.innerText=box.classList.contains('hidden')?'إظهار باقي المستودعات':'إخفاء باقي المستودعات';" class="btn-soft !py-1 !text-[11px] !text-indigo-700">إظهار باقي المستودعات</button></div><div id="modalOtherWarehousesBox" class="hidden pt-2 border-t border-emerald-200/80">${otherHtml}</div></div>`;
   }
-
   let bH = diff < 0 ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 font-bold">المطلوب (${res.req}) | المسحوب (${res.scn}) | الناقص (${Math.abs(diff)})</div>` : (diff > 0 ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 font-bold">المطلوب (${res.req}) | المسحوب (${res.scn}) | الزيادة (+${diff})</div>` : `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 font-bold">مطابق تماماً ✓</div>`);
   let sH = (res.mDL?.length > 0) ? res.mDL.map((d, i) => `<tr class="border-b"><td class="p-2 text-center">${i + 1}</td><td class="p-2 font-mono text-xs select-text">${safeHtmlText(d.pC)}${(isAdmin && d.origC) ? `<div class="text-[10px] text-purple-700">من: ${safeHtmlText(d.origC)}</div>` : ''}</td><td class="p-2 text-[11px]">${safeHtmlText(d.sT)}</td><td class="p-2 text-center font-black">${d.tQ}</td><td class="p-2 text-center">${(isAdmin && d.origC) ? `<button type="button" onclick="revertConvertedPalmEntry('${escAttr(res.oC)}','${escAttr(d.origC)}',${res.idx})" class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">إلغاء</button>` : '-'}</td></tr>`).join('') : `<tr><td colspan="5" class="p-4 text-center text-rose-600 font-bold">لم يتم السحب بعد</td></tr>`;
   bd.innerHTML = `${wsCardHtml}${blockCardHtml}${bH}<div class="border border-slate-200 rounded-xl overflow-hidden"><table class="pro-table w-full"><thead><tr><th class="w-8 text-center">#</th><th>المسحوب</th><th>المواصفات</th><th class="w-14 text-center">الكمية</th><th class="w-16 text-center">إجراء</th></tr></thead><tbody>${sH}</tbody></table></div><div class="bg-slate-50 border rounded-xl p-3"><label class="block text-[11px] font-bold mb-1">ملاحظة:</label><textarea id="modalOrderRowNoteInput" rows="2" class="w-full border rounded-lg p-2 text-xs">${isAdmin ? safeHtmlText(res.note || '') : ''}</textarea></div>`;
@@ -1925,7 +2144,6 @@ function recalculateAndRender(triggerSave = true) {
   const isAdmin = Boolean(currentUser?.isAdmin), canEditCell = isAdmin ? 'true' : 'false';
   const sQ = (el('orderSearchInput')?.value || '').trim().toLowerCase(), tb = el('orderCheckTbody'), currentHall = (el('orderRefTitle')?.innerText || '').trim();
   let oH = '', blockItemsCount = 0, blockQtySum = 0, shortageBlockItemsCount = 0, shortageBlockQtySum = 0; visibleOrderIndices = [];
-
   mR.forEach(r => {
     let rc = '', bH = '';
     if (r.sT === 'MATCH') { rc = 'row-match'; bH = `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg text-[10.5px] font-black">مطابق ✓</button>`; }
@@ -1933,16 +2151,13 @@ function recalculateAndRender(triggerSave = true) {
       rc = 'row-shortage'; bH = r.scn === 0 ? `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg text-[10.5px] font-black">غير مسحوب</button>` : `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-red-100 text-red-700 px-2 py-0.5 rounded-lg text-[10.5px] font-black">نقص (${Math.abs(r.diff)})</button>`;
       const sw = detectInstantCrossSwapForRow(r, mR, wI); if (sw) bH += `<button type="button" onclick="executeInstantCrossSwap(${r.idx},'${sw.sourceType}','${escAttr(sw.sourceCode)}',${sw.sourceOrderIdx},${sw.availQty},'${escAttr(sw.reason)}')" class="swap-alert-btn mt-1 block w-full bg-teal-600 text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-lg">${safeHtmlText(sw.label)}</button>`;
     } else if (r.sT === 'OVERAGE') { rc = 'row-overage'; bH = `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-lg text-[10.5px] font-black">زيادة (+${r.diff})</button>`; }
-
     const blk = checkItemBlockStatus({ itemName: r.name, fabric: r.mat, season: r.sC, targetHall: currentHall, itemCode: r.oC });
     const isRowBlocked = Boolean(blk && blk.isBlocked), isRowShortageCat = Boolean(blk && blk.isShortageCategory);
     let inlineStatusChip = '';
     if (isRowBlocked) { blockItemsCount++; blockQtySum += (parseFloat(r.req) || 0); inlineStatusChip = ` <span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 rounded mr-1">⛔ بلوك</span>`; bH += `<div onclick="openBlockRadarModal();el('blockSearchNameInput').value='${escAttr(blk.rule.itemName)}';renderBlockRadarTable();" class="mt-1 cursor-pointer bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded-md">${safeHtmlText(blk.badgeLabel)}</div>`; }
     else if (isRowShortageCat) { shortageBlockItemsCount++; shortageBlockQtySum += (parseFloat(r.req) || 0); inlineStatusChip = ` <span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 text-[9.5px] font-black px-1.5 rounded mr-1">نواقص</span>`; bH += `<div onclick="openBlockRadarModal();el('blockSearchNameInput').value='${escAttr(blk.rule.itemName)}';renderBlockRadarTable();" class="mt-1 cursor-pointer bg-sky-100 text-sky-900 border border-sky-300 text-[9.5px] font-black px-1.5 py-0.5 rounded-md">${safeHtmlText(blk.badgeLabel)}</div>`; }
-
     const ws = getWeeklyStockForCode(r.mC || r.oC);
-    const mainWhPill = ws ? ` <span onclick="openStatusDetailsModal(${r.idx})" class="cursor-pointer inline-block px-1.5 py-0.2 rounded text-[9.5px] font-black mr-1 ${ws.main > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}" title="رصيد المخزن الرئيسي (اضغط للتفاصيل)">رئيسي: ${ws.main}</span>` : '';
-
+    const mainWhPill = ws ? ` <span onclick="openStatusDetailsModal(${r.idx})" class="cursor-pointer inline-block px-1.5 py-0.2 rounded text-[9.5px] font-black mr-1 ${ws.main > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">رئيسي: ${ws.main}</span>` : '';
     if (isAdmin && r.note) bH += `<div onclick="openStatusDetailsModal(${r.idx})" class="text-[10px] bg-amber-50 text-amber-800 font-semibold border border-amber-200 px-1.5 py-0.5 rounded mt-1 cursor-pointer">${safeHtmlText(r.note)}</div>`;
     if (currentFilter === 'BLOCK' && !isRowBlocked) return;
     if (currentFilter === 'SHORTAGE_BLOCK' && !isRowShortageCat) return;
@@ -1981,17 +2196,18 @@ function deduplicateCatalogManual() { if (!currentUser?.isAdmin) return; const r
 function deduplicateShortcutsManual() { if (!currentUser?.isAdmin) return; const r = deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); showPasteToast("تم التنظيف", `أُزيل ${r} مكرر`); }
 function setTargetPaste(m, e) { targetPasteOverride = m; document.querySelectorAll('.paste-zone-active').forEach(z => z.classList.remove('paste-zone-active')); if (e) e.classList.add('paste-zone-active'); }
 document.addEventListener('paste', e => {
-  if (isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal')) return;
-  const aE = document.activeElement; if (aE && (aE.tagName === 'INPUT' || aE.tagName === 'TEXTAREA') || ['sheet5', 'archive', 'requests', 'hallsmap', 'lookup', 'analytics'].includes(activeTab)) return;
+  if (isCustomerGuestMode || isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal') || isModalOpen('retReceiptModal') || isModalOpen('retImageLightboxModal') || isModalOpen('customerQrModal')) return;
+  const aE = document.activeElement; if (aE && (aE.tagName === 'INPUT' || aE.tagName === 'TEXTAREA') || ['sheet5', 'archive', 'requests', 'hallsmap', 'lookup', 'analytics', 'returns'].includes(activeTab)) return;
   const ct = (e.clipboardData || window.clipboardData).getData('text'); if (!ct) return; const l = ct.split(/\r?\n/); if (l.length === 0) return;
   if (aE && aE.isContentEditable && !(l.length > 1 || ct.includes('\t'))) return; e.preventDefault();
   let md = { sheet1: targetPasteOverride || 'order', sheet2: 'palm', sheet3: 'catalog', sheet4: 'shortcuts' }[activeTab];
+  if (!md) return;
   if ((md === 'order' || md === 'palm') && !hasPerm('canNewOrder')) return; if (!currentUser?.isAdmin && (md === 'catalog' || md === 'shortcuts')) return;
   const st = ingestBulkLines(l, md, el('pasteBehaviorSelect').value === 'replace'); showPasteToast("تم اللصق", `معالجة ${st.added} سطر`);
 });
 function pCPR(p) {
-  if (p.length >= 10) { const f = nc(p[0]), l = nc(p[9]); if (l.length >= 8 && f.length <= 5) return { season: nc(p[0]) || "-", material: p[1] || "-", drop: nc(p[2]) || "-", mold: nc(p[3]) || "-", colorNum: nc(p[4]) || "-", color: p[5] || "-", size: nc(p[6]) || "-", story: p[7] || "-", name: p[8] || "-", code: l }; return { code: f, name: p[1] || "-", story: p[2] || "-", size: nc(p[3]) || "-", color: p[4] || "-", colorNum: nc(p[5]) || "-", mold: p[6] || "-", drop: p[7] || "-", material: p[8] || "-", season: p[9] || "-" }; }
-  if (p.length === 9) { const f = nc(p[0]), l = nc(p[8]); if (l.length >= 8 && f.length <= 5) { const d = dBar(l); return { season: nc(p[0]) || "-", material: p[1] || "-", drop: nc(p[2]) || "-", mold: nc(p[3]) || "-", colorNum: nc(p[4]) || "-", color: p[5] || "-", size: nc(p[6]) || "-", name: p[7] || "-", story: d?.st3 || p[7] || "-", code: l }; } const d = dBar(f); return { code: f, name: p[1] || "-", story: d?.st3 || p[1] || "-", size: nc(p[2]) || "-", color: p[3] || "-", colorNum: nc(p[4]) || "-", mold: p[5] || "-", drop: p[6] || "-", material: p[7] || "-", season: p[8] || "-" }; }
+  if (p.length >= 10) { const f = nc(p[0]), l = nc(p[9]); if (l.length >= 8 && f.length <= 5) return { season: nc(p[0]) || "-", material: p[1] || "-", drop: nc(p[2]) || "-", mold: nc(p[3]) || "-", colorNum: nc(p[4]) || "-", color: p[5] || "-", size: nc(p[6]) || "-", story: p[7] || "-", name: p[8] || "-", code: l }; return { code: f, name: p[1] || "-", story: p[2] || "-", size: nc(p[3]) || "-", color: p[4] || "-", colorNum: p[5] || "-", mold: p[6] || "-", drop: p[7] || "-", material: p[8] || "-", season: p[9] || "-" }; }
+  if (p.length === 9) { const f = nc(p[0]), l = nc(p[8]); if (l.length >= 8 && f.length <= 5) { const d = dBar(l); return { season: nc(p[0]) || "-", material: p[1] || "-", drop: nc(p[2]) || "-", mold: nc(p[3]) || "-", colorNum: nc(p[4]) || "-", color: p[5] || "-", size: nc(p[6]) || "-", name: p[7] || "-", story: d?.st3 || p[7] || "-", code: l }; } const d = dBar(f); return { code: f, name: p[1] || "-", story: d?.st3 || p[1] || "-", size: nc(p[2]) || "-", color: p[3] || "-", colorNum: p[4] || "-", mold: p[5] || "-", drop: p[6] || "-", material: p[7] || "-", season: p[8] || "-" }; }
   const c = nc(p[0]), d = dBar(c); return { code: c, name: p[1] || "-", story: p[2] || d?.st3 || "-", size: d?.sz2 || "-", color: "-", colorNum: d?.cn2 || "-", mold: d?.mld || "-", drop: d?.drp || "-", material: p[3] || p[2] || "-", season: d?.sea || "-" };
 }
 function ingestBulkLines(ls, md, rp) {
@@ -2026,23 +2242,13 @@ function runStandaloneCodeLookup(sel) {
   palmData.forEach(p => { const pI = bCI(p.scannedCode); if (chkMBP(inf, pI, 1) || chkMBP(inf, pI, 2)) sQ += (parseFloat(p.qty) || 0); });
   const blk = checkItemBlockStatus({ itemName: inf.name, fabric: inf.mat, season: inf.sC, targetHall: (el('orderRefTitle')?.innerText || '').trim(), itemCode: inf.rC });
   let blkHtml = blk ? `<div class="erp-card p-4 text-xs ${blk.isBlocked ? '!border-rose-300 !bg-rose-50 text-rose-950' : (blk.isShortageCategory ? '!border-sky-300 !bg-sky-50 text-sky-950' : '!border-emerald-200 !bg-emerald-50')}"><div class="font-black text-sm">${safeHtmlText(blk.ruleDescription)} — الصالة: ${safeHtmlText(blk.scopeLabel)} (الفرق: ${blk.targetStats.diff})</div><div class="mt-1">أدنى: ${blk.targetStats.min} | أعلى: ${blk.targetStats.max} | مخزون الصالة: ${blk.targetStats.stock} | شتاء6: ${blk.targetStats.w6}</div></div>` : '';
-
   const ws = getWeeklyStockForCode(inf.mC || inf.rC);
   let wsLookupHtml = '';
   if (ws) {
     const otherList = Object.entries(ws.others || {}).filter(([, val]) => val !== 0);
-    const otherBadges = otherList.length > 0
-      ? otherList.map(([k, val]) => `<span class="inline-block bg-white border border-slate-300 px-2.5 py-0.5 rounded-lg text-[11px] font-bold m-0.5">${safeHtmlText(k)}: <b class="text-indigo-700">${val}</b></span>`).join('')
-      : `<span class="text-slate-500 text-[11px]">لا يوجد رصيد في باقي المستودعات</span>`;
-    wsLookupHtml = `<div class="erp-card !border-emerald-200 !bg-emerald-50/60 p-4 text-xs space-y-2">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <span class="font-black text-emerald-950 text-sm"><i class="fa-solid fa-warehouse text-emerald-600 ml-1"></i> المخزن الرئيسي: <b class="text-emerald-700">${ws.main}</b> قطعة</span>
-        <button type="button" onclick="const bx=el('lookupOtherWhBox');bx.classList.toggle('hidden');this.innerText=bx.classList.contains('hidden')?'إظهار باقي المستودعات':'إخفاء باقي المستودعات';" class="btn-soft !py-1 !text-[11px] !text-indigo-700">إظهار باقي المستودعات</button>
-      </div>
-      <div id="lookupOtherWhBox" class="hidden pt-2 border-t border-emerald-200">${otherBadges}</div>
-    </div>`;
+    const otherBadges = otherList.length > 0 ? otherList.map(([k, val]) => `<span class="inline-block bg-white border border-slate-300 px-2.5 py-0.5 rounded-lg text-[11px] font-bold m-0.5">${safeHtmlText(k)}: <b class="text-indigo-700">${val}</b></span>`).join('') : `<span class="text-slate-500 text-[11px]">لا يوجد رصيد في باقي المستودعات</span>`;
+    wsLookupHtml = `<div class="erp-card !border-emerald-200 !bg-emerald-50/60 p-4 text-xs space-y-2"><div class="flex flex-wrap justify-between items-center gap-2"><span class="font-black text-emerald-950 text-sm"><i class="fa-solid fa-warehouse text-emerald-600 ml-1"></i> المخزن الرئيسي: <b class="text-emerald-700">${ws.main}</b> قطعة</span><button type="button" onclick="const bx=el('lookupOtherWhBox');bx.classList.toggle('hidden');this.innerText=bx.classList.contains('hidden')?'إظهار باقي المستودعات':'إخفاء باقي المستودعات';" class="btn-soft !py-1 !text-[11px] !text-indigo-700">إظهار باقي المستودعات</button></div><div id="lookupOtherWhBox" class="hidden pt-2 border-t border-emerald-200">${otherBadges}</div></div>`;
   }
-
   r.innerHTML = `${wsLookupHtml}${blkHtml}<div class="erp-card p-5 space-y-3"><div class="flex justify-between items-center border-b pb-2"><h4 class="font-black text-sm font-mono text-indigo-600 select-text">${safeHtmlText(inf.rC)}</h4><span class="text-xs font-bold">${safeHtmlText(inf.name)}</span></div><div class="grid grid-cols-4 md:grid-cols-8 gap-2 text-center text-[11px]"><div class="bg-slate-50 p-2 rounded-xl">أول 4<br><b>${safeHtmlText(inf.f4 || '-')}</b></div><div class="bg-slate-50 p-2 rounded-xl">القصة<br><b>${safeHtmlText(inf.sp.stN)}</b></div><div class="bg-slate-50 p-2 rounded-xl">القياس<br><b class="text-indigo-600">${safeHtmlText(inf.sp.szV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">اللون<br><b>${safeHtmlText(inf.sp.cName)}</b></div><div class="bg-slate-50 p-2 rounded-xl">رقم اللون<br><b>${safeHtmlText(inf.sp.cNum)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الموسم<br><b>${safeHtmlText(inf.sp.sV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الخامة<br><b>${safeHtmlText(inf.mat)}</b></div><div class="bg-slate-50 p-2 rounded-xl">مطلوب/مسحوب<br><b class="text-emerald-600">${rQ} / ${sQ}</b></div></div></div>`;
 }
 function switchTab(t) {
@@ -2054,71 +2260,455 @@ function switchTab(t) {
   enforceAdminOnlyVisibility();
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active-tab'));
   const directTabBtn = el('btn-' + t);
-  if (directTabBtn && directTabBtn.classList.contains('nav-tab')) {
-    directTabBtn.classList.add('active-tab');
-  } else if (['sheet3', 'sheet4', 'lookup', 'requests', 'sheet5', 'analytics', 'hallsmap'].includes(t)) {
-    el('btn-group-more')?.classList.add('active-tab');
-  }
+  if (directTabBtn && directTabBtn.classList.contains('nav-tab')) directTabBtn.classList.add('active-tab');
+  else if (['sheet3', 'sheet4', 'lookup', 'requests', 'sheet5', 'analytics', 'hallsmap'].includes(t)) el('btn-group-more')?.classList.add('active-tab');
   if (t === 'sheet2') filterAndRenderPalm(); if (t === 'sheet3') renderCatalogVirtual(); if (t === 'sheet4') renderShortcutsVirtual();
   if (t === 'lookup') { setTimeout(() => el('standaloneLookupInput')?.focus(), 50); runStandaloneCodeLookup(); }
   if (t === 'archive') { populateArchiveDatalistsAndDropdown(); renderArchiveView(); }
+  if (t === 'returns') { retRefreshUI(); }
   if (t === 'requests' && isAdmin) renderManagerRequestsCenter();
   if (t === 'analytics') renderQualityAnalyticsDashboard();
   if (t === 'hallsmap' && isAdmin) setTimeout(() => renderAdminHallsMap(), 80);
   if (t === 'sheet5') { renderUsersManagementTable(); switchSettingsSubTab(activeSettingsSubTab); }
 }
-function filterAndRenderPalm() {
-  Array.from(selectedPalmIndices).forEach(idx => { if (idx < 0 || idx >= palmData.length) selectedPalmIndices.delete(idx); });
-  const q = (el('palmSearch')?.value || '').trim().toLowerCase(); filteredPalmIndices = []; let s = 0;
-  palmData.forEach((p, i) => { if (!q || `${p.scannedCode} ${bCI(p.scannedCode).name}`.toLowerCase().includes(q)) { filteredPalmIndices.push(i); s += (parseFloat(p.qty) || 0); } });
-  if (el('palmSearchStats')) el('palmSearchStats').textContent = `النتائج: ${filteredPalmIndices.length} | الكمية: ${s}`;
-  renderPalmVirtual(); updateSelectionCountersUI();
+
+function generateReturnSecretKey() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase() + Math.floor(100 + Math.random() * 899);
 }
-function renderPalmVirtual() {
-  const b = el('palmScrollBox'), t = el('palmSheetTbody'), l = filteredPalmIndices.length;
-  if (l === 0) { t.innerHTML = `<tr><td colspan="10" class="text-center py-10 text-slate-400 font-semibold">جدول البالم فارغ حالياً</td></tr>`; return; }
-  const canEdit = hasPerm('canNewOrder') ? 'true' : 'false', st = Math.max(0, Math.floor((b ? b.scrollTop : 0) / ROW_HEIGHT) - 10), en = Math.min(l, st + VISIBLE_BUFFER);
-  let h = (st * ROW_HEIGHT) > 0 ? `<tr style="height:${st * ROW_HEIGHT}px"></tr>` : '';
-  for (let i = st; i < en; i++) { const r = filteredPalmIndices[i], p = palmData[r], io = bCI(p.scannedCode), isSel = selectedPalmIndices.has(r); h += `<tr style="height:36px" class="${isSel ? 'row-selected' : ''}"><td class="text-center perm-delete"><input type="checkbox" ${isSel ? 'checked' : ''} onchange="togglePalmRowSelect(${r},this.checked,this)" class="w-3.5 h-3.5 accent-indigo-600"></td><td class="text-center text-slate-400">${i + 1}</td><td contenteditable="${canEdit}" onblur="updatePalmRow(${r},'scannedCode',this.innerText)" class="font-bold font-mono select-text">${safeHtmlText(io.rC)}</td><td class="text-center">${io.aS ? `<span class="bg-purple-50 text-purple-700 px-1.5 rounded">${safeHtmlText(io.aS)}</span>` : '-'}</td><td class="font-mono text-slate-500 select-text">${safeHtmlText(io.mC)}</td><td class="font-semibold">${safeHtmlText(io.name)}</td><td class="text-[10.5px] text-slate-500">${safeHtmlText(io.sp.pT)}</td><td class="text-center text-slate-500">${safeHtmlText(io.mat)}</td><td contenteditable="${canEdit}" onblur="updatePalmRow(${r},'qty',this.innerText)" class="text-center font-black">${p.qty}</td><td class="text-center perm-delete"><button type="button" onclick="deleteSinglePalmRow(${r})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }
-  const bp = Math.max(0, (l - en) * ROW_HEIGHT); if (bp > 0) h += `<tr style="height:${bp}px"></tr>`; t.innerHTML = h;
+function retNormalizeRecords(arr) {
+  let changed = false;
+  const list = (Array.isArray(arr) ? arr : []).map(r => {
+    const copy = { ...r };
+    if (!copy.verifyKey) { copy.verifyKey = generateReturnSecretKey(); changed = true; }
+    if (!copy.updatedAtTs) { copy.updatedAtTs = Date.now(); changed = true; }
+    return copy;
+  });
+  return { list, changed };
 }
-function deleteSinglePalmRow(rIdx) { if (hasPerm('canDelete') && confirm('حذف السطر؟')) { saveUndoSnapshot('حذف بالم'); selectedPalmIndices.clear(); palmData.splice(rIdx, 1); recalculateAndRender(); } }
-function filterAndRenderCatalog() { const q = (el('catalogSearch')?.value || '').trim().toLowerCase(); filteredCatalogIndices = []; catalogList.forEach((c, i) => { if (!q || `${c.code} ${c.name} ${c.story} ${c.size} ${c.color}`.toLowerCase().includes(q)) filteredCatalogIndices.push(i); }); el('itemsCountBadge').textContent = catalogList.length; renderCatalogVirtual(); }
-function renderCatalogVirtual() {
-  const b = el('catalogScrollBox'), t = el('catalogTbody'), l = filteredCatalogIndices.length; if (l === 0) { t.innerHTML = `<tr><td colspan="12" class="text-center py-10 text-slate-400">قاعدة الأصناف فارغة</td></tr>`; return; }
-  const canEdit = currentUser?.isAdmin ? 'true' : 'false', st = Math.max(0, Math.floor((b ? b.scrollTop : 0) / ROW_HEIGHT) - 10), en = Math.min(l, st + VISIBLE_BUFFER);
-  let h = (st * ROW_HEIGHT) > 0 ? `<tr style="height:${st * ROW_HEIGHT}px"></tr>` : '';
-  for (let i = st; i < en; i++) { const r = filteredCatalogIndices[i], c = catalogList[r]; h += `<tr style="height:36px"><td class="text-center text-slate-400">${i + 1}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'code',this.innerText)" class="font-mono font-bold select-text">${safeHtmlText(c.code)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'name',this.innerText)" class="font-semibold">${safeHtmlText(c.name)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'story',this.innerText)" class="text-center">${safeHtmlText(c.story)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'size',this.innerText)" class="text-center font-bold text-indigo-600">${safeHtmlText(c.size)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'color',this.innerText)" class="text-center">${safeHtmlText(c.color)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'colorNum',this.innerText)" class="text-center font-mono">${safeHtmlText(c.colorNum)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'mold',this.innerText)" class="text-center">${safeHtmlText(c.mold)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'drop',this.innerText)" class="text-center">${safeHtmlText(c.drop)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'material',this.innerText)" class="text-center">${safeHtmlText(c.material)}</td><td contenteditable="${canEdit}" onblur="updateCatalogRow(${r},'season',this.innerText)" class="text-center">${safeHtmlText(c.season)}</td><td class="text-center perm-admin-only"><button type="button" onclick="if(confirm('حذف؟')){catalogList.splice(${r},1);rebuildLookups();filterAndRenderCatalog();recalculateAndRender();}" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }
-  const bp = Math.max(0, (l - en) * ROW_HEIGHT); if (bp > 0) h += `<tr style="height:${bp}px"></tr>`; t.innerHTML = h;
+function retLoadStorage() {
+  try {
+    const raw = localStorage.getItem(RET_STORAGE_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      const norm = retNormalizeRecords(parsed);
+      retRecords = norm.list;
+      if (norm.changed) retSaveStorage(false);
+    } else {
+      retRecords = [
+        { serial: 1, verifyKey: generateReturnSecretKey(), updatedAtTs: Date.now(), itemType: 'طقم رجالي رسمي كحلي', itemIssue: 'تعديل خياطة البطانة الداخلية وتبديل أزرار', showroomName: 'الصالة الرئيسية', saleDate: getTodayISO(), invoiceNumber: 'INV-101', customerName: 'محمد سامر العبدالله', customerPhone: '0944112233', receivedDate: getTodayISO(), sentToSupplierDate: getTodayISO(), receivedFromSupplierDate: '', sentToCustomerDate: '', repairCost: 45000, invoiceImage: '' }
+      ];
+      retSaveStorage(false);
+    }
+  } catch (e) { retRecords = []; }
+  retResetNewForm();
 }
-function updateCatalogRow(i, f, v) { if (currentUser?.isAdmin && catalogList[i]) { catalogList[i][f] = ['code', 'size', 'colorNum', 'mold', 'drop', 'season'].includes(f) ? (nc(v) || "-") : (v.trim() || "-"); rebuildLookups(); recalculateAndRender(); } }
-function filterAndRenderShortcuts() { const q = (el('shortcutSearch')?.value || '').trim().toLowerCase(); filteredShortcutIndices = []; shortcutList.forEach((s, i) => { if (!q || `${s.shortCode} ${s.mainCode} ${s.name}`.toLowerCase().includes(q)) filteredShortcutIndices.push(i); }); el('shortCountBadge').textContent = shortcutList.length; renderShortcutsVirtual(); }
-function renderShortcutsVirtual() {
-  const b = el('shortcutScrollBox'), t = el('shortcutsTbody'), l = filteredShortcutIndices.length; if (l === 0) { t.innerHTML = `<tr><td colspan="5" class="text-center py-10 text-slate-400">جدول المختصرات فارغ</td></tr>`; return; }
-  const canEdit = currentUser?.isAdmin ? 'true' : 'false', st = Math.max(0, Math.floor((b ? b.scrollTop : 0) / ROW_HEIGHT) - 10), en = Math.min(l, st + VISIBLE_BUFFER);
-  let h = (st * ROW_HEIGHT) > 0 ? `<tr style="height:${st * ROW_HEIGHT}px"></tr>` : '';
-  for (let i = st; i < en; i++) { const r = filteredShortcutIndices[i], s = shortcutList[r]; h += `<tr style="height:36px"><td class="text-center text-slate-400">${i + 1}</td><td contenteditable="${canEdit}" onblur="updateShortcutRow(${r},'shortCode',this.innerText)" class="font-mono font-bold select-text">${safeHtmlText(s.shortCode)}</td><td contenteditable="${canEdit}" onblur="updateShortcutRow(${r},'mainCode',this.innerText)" class="font-mono text-slate-500 select-text">${safeHtmlText(s.mainCode)}</td><td contenteditable="${canEdit}" onblur="updateShortcutRow(${r},'name',this.innerText)">${safeHtmlText(s.name || getItemName(s.mainCode))}</td><td class="text-center perm-admin-only"><button type="button" onclick="if(confirm('حذف؟')){shortcutList.splice(${r},1);rebuildLookups();filterAndRenderShortcuts();recalculateAndRender();}" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }
-  const bp = Math.max(0, (l - en) * ROW_HEIGHT); if (bp > 0) h += `<tr style="height:${bp}px"></tr>`; t.innerHTML = h;
+function retSaveStorage(triggerCloud = true) {
+  try { localStorage.setItem(RET_STORAGE_KEY, JSON.stringify(retRecords)); } catch (e) {}
+  if (triggerCloud) triggerReturnsCloudSync();
 }
-function updateShortcutRow(i, f, v) { if (currentUser?.isAdmin && shortcutList[i]) { shortcutList[i][f] = f === 'name' ? v.trim() : nc(v); rebuildLookups(); renderShortcutsVirtual(); recalculateAndRender(); } }
-function deleteOrderRowWithWarning(i) { if (hasPerm('canDelete') && confirm("حذف الصنف؟")) { saveUndoSnapshot("حذف صنف"); selectedOrderIndices.clear(); orderData.splice(i, 1); recalculateAndRender(); } }
-function quickScanBarcode() {
-  if (!hasPerm('canNewOrder')) { alert("ليس لديك صلاحية!"); return; }
-  const c = fsc(el('quickPalmInput').value), q = parseFloat(el('quickPalmQty').value) || 1;
-  if (c) { saveUndoSnapshot(`مسح ${c}`); const ex = palmData.find(p => nc(p.scannedCode) === c); if (ex) ex.qty = (parseFloat(ex.qty) || 0) + q; else palmData.unshift({ scannedCode: c, qty: q }); selectedPalmIndices.clear(); el('quickPalmInput').value = ''; el('quickPalmQty').value = 1; el('quickPalmInput').focus(); recalculateAndRender(); updateLiveScanTicker(c); }
+function triggerReturnsCloudSync() {
+  if (returnsCloudSyncTimer) clearTimeout(returnsCloudSyncTimer);
+  returnsCloudSyncTimer = setTimeout(() => { returnsCloudSyncTimer = null; syncReturnsOnlyToCloud(true); }, 1800);
 }
-function updateOrderRow(i, f, v) { if (currentUser?.isAdmin) { if (f === 'code') orderData[i].code = nc(v); if (f === 'reqQty') orderData[i].reqQty = parseFloat(v) || 0; recalculateAndRender(); } }
-function addOrderRow() { if (currentUser?.isAdmin) { orderData.push({ code: "NEW-CODE", reqQty: 1, note: "" }); recalculateAndRender(); } }
-function updatePalmRow(i, f, v) { if (hasPerm('canNewOrder')) { if (f === 'scannedCode') palmData[i].scannedCode = nc(v); if (f === 'qty') palmData[i].qty = parseFloat(v) || 0; recalculateAndRender(); } }
-function addPalmRow() { if (hasPerm('canNewOrder')) { palmData.push({ scannedCode: "NEW-SCAN", qty: 1 }); recalculateAndRender(); } }
-function addCatalogItem() { if (!currentUser?.isAdmin) return; const c = nc(prompt("الباركود:")), n = prompt("الاسم:"); if (!c || !n) return; const ob = nCat({ code: c, name: n, story: prompt("القصة:", "-"), size: prompt("المقاس:", "-"), color: prompt("اللون:", "-"), colorNum: prompt("رقم اللون:", "-") }); const ex = catalogList.findIndex(x => nc(x.code) === c); if (ex !== -1) catalogList[ex] = ob; else catalogList.unshift(ob); rebuildLookups(); filterAndRenderCatalog(); recalculateAndRender(); }
-function addShortcutItem() { if (!currentUser?.isAdmin) return; const s = nc(prompt("مختصر:")), m = nc(prompt("أساسي:")), n = prompt("اسم:", ""); if (!s || !m) return; shortcutList.unshift({ shortCode: s, mainCode: m, name: n ? n.trim() : "" }); deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); }
-function clearCurrentOrderAndPalm() { if (hasPerm('canDelete') && confirm("تصفير الطلبية والبالم؟")) { saveUndoSnapshot("تصفير"); activeEditingArchiveId = null; activeHallQueueId = null; currentSessionSwapLog = []; clearAllSelections(); orderData = []; palmData = []; updateEditingArchiveBannerUI(); updateSessionSwapBadgeUI(); updateMultiHallBadgeUI(); recalculateAndRender(); } }
-function clearCatalogWithWarning() { if (currentUser?.isAdmin && confirm("مسح قاعدة الأصناف؟")) { catalogList = []; rebuildLookups(); filterAndRenderCatalog(); recalculateAndRender(); } }
-function clearShortcutsWithWarning() { if (currentUser?.isAdmin && confirm("مسح المختصرات؟")) { shortcutList = []; rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); } }
-function setOrderFilter(f) { currentFilter = f; document.querySelectorAll('.kpi-filter-card').forEach(c => c.classList.remove('active-kpi')); if (el('kpiCard_' + f)) el('kpiCard_' + f).classList.add('active-kpi'); const lbs = { ALL: 'عرض: الكل', MISMATCH: 'الاختلافات', MATCH: 'المطابق فقط', SHORTAGE: 'النواقص فقط', OVERAGE: 'الزيادات فقط', BLOCK: 'البلوك فقط', SHORTAGE_BLOCK: 'نواقص (البلوك)' }; if (el('activeFilterIndicator')) el('activeFilterIndicator').textContent = lbs[f] || 'عرض: الكل'; recalculateAndRender(false); }
-function focusWrongPanel() { const pnl = el('wrongPanelContainer'); if (pnl) { pnl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); pnl.classList.add('ring-2', 'ring-rose-500'); setTimeout(() => pnl.classList.remove('ring-2', 'ring-rose-500'), 1100); } }
-function loadLogo(e) { if (!currentUser?.isAdmin) return; const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { if (el('logoImg')) { el('logoImg').src = ev.target.result; el('logoImg').classList.remove('hidden'); if (el('logoPlaceholder')) el('logoPlaceholder').classList.add('hidden'); } localStorage.setItem('company400_logo', ev.target.result); saveAppState(true); }; r.readAsDataURL(f); }
+async function syncReturnsOnlyToCloud(isSilent = false) {
+  const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim();
+  if (!url) return;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ returnsOnlyUpdate: true, timestamp: new Date().toISOString(), retRecords })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!isSilent) showPasteToast("تمت مزامنة المرتجعات للسحابة ✓", "");
+  } catch (e) {}
+}
+function retNextSerial() { return !retRecords.length ? 1 : retRecords.reduce((m, r) => Math.max(m, Number(r.serial) || 0), 0) + 1; }
+function retGetStatus(item) {
+  if (item.sentToCustomerDate) return { key: 'delivered', label: 'تم إرسالها للزبون', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-300', step: 4 };
+  if (item.receivedFromSupplierDate) return { key: 'received_supplier', label: 'مستلمة من المورد', cls: 'bg-indigo-100 text-indigo-800 border border-indigo-300', step: 3 };
+  if (item.sentToSupplierDate) return { key: 'sent_supplier', label: 'مرسلة للمورد', cls: 'bg-blue-100 text-blue-800 border border-blue-300', step: 2 };
+  return { key: 'received', label: 'قيد الانتظار بالصالة', cls: 'bg-amber-100 text-amber-800 border border-amber-300', step: 1 };
+}
+function retFormatCost(c) {
+  if (c === undefined || c === null || c === '') return 'غير محدد';
+  const n = Number(c); if (isNaN(n)) return `${c} ل.س`;
+  return n === 0 ? '0 ل.س' : `${n.toLocaleString('en-US')} ل.س`;
+}
+function retCompressImage(file, maxW = 750, q = 0.72) {
+  return new Promise((res, rej) => {
+    if (!file || !file.type.startsWith('image/')) { rej(new Error('الملف ليس صورة')); return; }
+    const rd = new FileReader();
+    rd.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        res(cv.toDataURL('image/jpeg', q));
+      };
+      img.onerror = () => rej(new Error('تعذر معالجة الصورة')); img.src = ev.target.result;
+    };
+    rd.onerror = () => rej(new Error('تعذر قراءة الصورة')); rd.readAsDataURL(file);
+  });
+}
+async function retHandleNewImageUpload(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  try {
+    retNewImageDataUrl = await retCompressImage(f);
+    if (el('ret-new-image-preview-el')) el('ret-new-image-preview-el').src = retNewImageDataUrl;
+    el('ret-new-image-dropzone')?.classList.add('hidden');
+    el('ret-new-image-preview-box')?.classList.remove('hidden');
+    showPasteToast("تم إرفاق صورة الفاتورة ✓", "");
+  } catch (err) { alert(err.message); }
+  ev.target.value = '';
+}
+function retClearNewImage() {
+  retNewImageDataUrl = '';
+  if (el('ret-new-invoiceImage')) el('ret-new-invoiceImage').value = '';
+  el('ret-new-image-preview-box')?.classList.add('hidden');
+  el('ret-new-image-dropzone')?.classList.remove('hidden');
+}
+async function retHandleEditImageUpload(ev) {
+  const f = ev.target.files?.[0]; if (!f || !retLoadedSerial) return;
+  try {
+    const compressed = await retCompressImage(f);
+    const idx = retRecords.findIndex(r => Number(r.serial) === Number(retLoadedSerial));
+    if (idx !== -1) { retRecords[idx].invoiceImage = compressed; retRecords[idx].updatedAtTs = Date.now(); retSaveStorage(true); retLoadToUpdate(retLoadedSerial, false); retRefreshUI(); showPasteToast("تم تحديث صورة الفاتورة ✓", ""); }
+  } catch (err) { alert(err.message); }
+  ev.target.value = '';
+}
+function retOpenLightbox(src, title = 'معاينة الصورة') {
+  if (!src) return;
+  if (el('ret-lightbox-img')) el('ret-lightbox-img').src = src;
+  if (el('ret-lightbox-title')) el('ret-lightbox-title').innerHTML = `<i class="fa-solid fa-image text-indigo-400"></i><span>${safeHtmlText(title)}</span>`;
+  if (el('ret-lightbox-download-btn')) el('ret-lightbox-download-btn').href = src;
+  show('retImageLightboxModal');
+}
+function retOpenLightboxBySerial(serial) {
+  const it = retRecords.find(r => Number(r.serial) === Number(serial));
+  if (it?.invoiceImage) retOpenLightbox(it.invoiceImage, `فاتورة القطعة #${it.serial} — ${it.itemType}`);
+}
+function retResetNewForm() {
+  el('ret-new-form')?.reset(); retClearNewImage();
+  const td = getTodayISO();
+  if (el('ret-new-saleDate')) el('ret-new-saleDate').value = td;
+  if (el('ret-new-receivedDate')) el('ret-new-receivedDate').value = td;
+  const ns = retNextSerial();
+  if (el('ret-new-serial-badge')) el('ret-new-serial-badge').textContent = `#${ns}`;
+  if (el('ret-next-serial')) el('ret-next-serial').textContent = `#${ns}`;
+}
+function retHandleCreate(ev) {
+  ev.preventDefault();
+  const ns = retNextSerial();
+  retRecords.push({
+    serial: ns,
+    verifyKey: generateReturnSecretKey(),
+    updatedAtTs: Date.now(),
+    itemType: el('ret-new-itemType').value.trim(),
+    showroomName: el('ret-new-showroomName').value.trim(),
+    itemIssue: el('ret-new-itemIssue').value.trim(),
+    invoiceNumber: el('ret-new-invoiceNumber').value.trim(),
+    saleDate: el('ret-new-saleDate').value,
+    customerName: el('ret-new-customerName').value.trim(),
+    customerPhone: el('ret-new-customerPhone').value.trim(),
+    receivedDate: el('ret-new-receivedDate').value,
+    invoiceImage: retNewImageDataUrl || '',
+    sentToSupplierDate: '', receivedFromSupplierDate: '', sentToCustomerDate: '', repairCost: ''
+  });
+  retSaveStorage(true); retResetNewForm(); retRefreshUI(); retLoadToUpdate(ns, false);
+  showPasteToast(`تم تسجيل القطعة #${ns} ✓`, "جاري المزامنة للسحابة");
+}
+function retSwitchSubView(sub) {
+  ['entry', 'records', 'inquiry'].forEach(k => {
+    const p = el(`ret-subpanel-${k}`), b = el(`ret-subbtn-${k}`);
+    if (p) p.classList.toggle('hidden', k !== sub);
+    if (b) b.className = k === sub ? 'btn-primary !py-1.5' : 'btn-soft !py-1.5';
+  });
+  if (sub === 'records') retRenderTable();
+  if (sub === 'inquiry') { retRenderInquiryChips(); if (retInquirySerial) retRunInquiry(retInquirySerial); }
+}
+function retSetMode(m) {
+  retRetrievalMode = m;
+  el('ret-mode-serial').className = m === 'serial' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs' : 'px-3 py-1 rounded-lg text-slate-600';
+  el('ret-mode-showroom').className = m === 'showroom' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs' : 'px-3 py-1 rounded-lg text-slate-600';
+  el('ret-retrieval-serial-box').classList.toggle('hidden', m !== 'serial');
+  el('ret-retrieval-showroom-box').classList.toggle('hidden', m !== 'showroom');
+  if (m === 'showroom') { retPopulateShowrooms(); retFilterShowroom(el('ret-retrieve-showroom-input')?.value || ''); }
+}
+function retHandleSerialTyping(v) { const n = Number(String(v || '').trim()); if (n > 0 && retRecords.some(r => Number(r.serial) === n)) retLoadToUpdate(n, false); }
+function retRetrieveSerial() {
+  const n = Number((el('ret-retrieve-serial-input')?.value || '').trim());
+  if (!n || !retRecords.some(r => Number(r.serial) === n)) { alert("لم يتم العثور على قطعة بهذا الرقم التسلسلي!"); return; }
+  retLoadToUpdate(n, false);
+}
+function retRenderQuickBar() {
+  const bar = el('ret-quick-serials-bar'); if (!bar) return;
+  if (!retRecords.length) { bar.innerHTML = `<span class="text-[11px] text-slate-400">لا توجد قطع مسجلة بعد</span>`; return; }
+  bar.innerHTML = retRecords.map(r => `<button type="button" onclick="retLoadToUpdate(${r.serial},false)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${Number(retLoadedSerial) === Number(r.serial) ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'}">#${r.serial} (${safeHtmlText(r.itemType.split(' ')[0])})</button>`).join('');
+}
+function retPopulateShowrooms() {
+  const uq = [...new Set(retRecords.map(r => (r.showroomName || '').trim()).filter(Boolean))];
+  if (el('ret-showrooms-list')) el('ret-showrooms-list').innerHTML = uq.map(s => `<option value="${escAttr(s)}">`).join('');
+  if (el('ret-retrieve-showroom-select')) el('ret-retrieve-showroom-select').innerHTML = `<option value="">-- كل الصالات (${uq.length}) --</option>` + uq.map(s => `<option value="${escAttr(s)}">${safeHtmlText(s)}</option>`).join('');
+}
+function retFilterShowroom(q) {
+  const c = el('ret-showroom-matches'); if (!c) return;
+  const wq = nw(q || ''), flt = retRecords.filter(r => !wq || nw(r.showroomName).includes(wq));
+  c.innerHTML = flt.length === 0 ? `<div class="col-span-2 text-center py-3 text-slate-400">لا توجد قطع مطابقة</div>` : flt.map(it => `<button type="button" onclick="retLoadToUpdate(${it.serial},false)" class="text-right p-2.5 rounded-xl border bg-white hover:bg-emerald-50 flex justify-between items-center gap-2"><div class="truncate"><b class="text-indigo-700">#${it.serial}</b> — <b class="text-slate-900">${safeHtmlText(it.itemType)}</b><div class="text-[10px] text-slate-500">${safeHtmlText(it.showroomName)} • ${safeHtmlText(it.customerName)}</div></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${retGetStatus(it).cls}">${safeHtmlText(retGetStatus(it).label.split(' ')[0])}</span></button>`).join('');
+}
+function retLoadToUpdate(serial, goEntry = false) {
+  const it = retRecords.find(r => Number(r.serial) === Number(serial)); if (!it) return;
+  retLoadedSerial = it.serial;
+  if (goEntry) { switchTab('returns'); retSwitchSubView('entry'); }
+  el('ret-update-empty')?.classList.add('hidden'); el('ret-update-form')?.classList.remove('hidden');
+  const st = retGetStatus(it);
+  if (el('ret-edit-serial-display')) el('ret-edit-serial-display').textContent = `#${it.serial}`;
+  if (el('ret-edit-subtitle-display')) el('ret-edit-subtitle-display').textContent = `${it.itemType} — ${it.showroomName}`;
+  if (el('ret-retrieved-status-pill')) { el('ret-retrieved-status-pill').classList.remove('hidden'); el('ret-retrieved-status-pill').textContent = st.label; }
+  el('ret-edit-serial').value = it.serial; el('ret-edit-itemType').value = it.itemType || ''; el('ret-edit-showroomName').value = it.showroomName || '';
+  el('ret-edit-invoiceNumber').value = it.invoiceNumber || ''; el('ret-edit-itemIssue').value = it.itemIssue || '';
+  el('ret-edit-customerName').value = it.customerName || ''; el('ret-edit-customerPhone').value = it.customerPhone || '';
+  el('ret-edit-sentToSupplierDate').value = it.sentToSupplierDate || ''; el('ret-edit-receivedFromSupplierDate').value = it.receivedFromSupplierDate || '';
+  el('ret-edit-sentToCustomerDate').value = it.sentToCustomerDate || ''; el('ret-edit-repairCost').value = it.repairCost ?? '';
+  if (el('ret-edit-image-container')) {
+    el('ret-edit-image-container').innerHTML = it.invoiceImage
+      ? `<div class="flex items-center gap-1.5 w-full"><button type="button" onclick="retOpenLightboxBySerial(${it.serial})" class="btn-primary !py-1.5 !text-[11px] flex-1 justify-center"><i class="fa-solid fa-image"></i><span>عرض الصورة</span></button><button type="button" onclick="document.getElementById('ret-edit-invoiceImageInput').click()" class="btn-soft !py-1.5"><i class="fa-solid fa-camera"></i></button></div>`
+      : `<button type="button" onclick="document.getElementById('ret-edit-invoiceImageInput').click()" class="btn-soft !py-1.5 !text-[11px] w-full justify-center"><i class="fa-solid fa-camera"></i><span>إرفاق صورة</span></button>`;
+  }
+  retRenderQuickBar();
+}
+function retCloseUpdateForm() { retLoadedSerial = null; el('ret-update-form')?.classList.add('hidden'); el('ret-update-empty')?.classList.remove('hidden'); el('ret-retrieved-status-pill')?.classList.add('hidden'); retRenderQuickBar(); }
+function retHandleUpdate(ev) {
+  if (ev) ev.preventDefault();
+  const s = Number(el('ret-edit-serial').value), idx = retRecords.findIndex(r => Number(r.serial) === s);
+  if (idx === -1) return false;
+  retRecords[idx] = { ...retRecords[idx], sentToSupplierDate: el('ret-edit-sentToSupplierDate').value, receivedFromSupplierDate: el('ret-edit-receivedFromSupplierDate').value, sentToCustomerDate: el('ret-edit-sentToCustomerDate').value, repairCost: el('ret-edit-repairCost').value, updatedAtTs: Date.now() };
+  retSaveStorage(true); retRefreshUI(); retLoadToUpdate(s, false);
+  showPasteToast(`تم تحديث القطعة #${s} ✓`, "تمت المزامنة للسحابة"); return true;
+}
+function retSaveAndPrint() { if (retHandleUpdate(null) && retLoadedSerial) retOpenReceiptModal(retLoadedSerial); }
+function retOpenInquiryForLoaded() { if (!retLoadedSerial) return; retSwitchSubView('inquiry'); if (el('ret-inquiry-input')) el('ret-inquiry-input').value = retLoadedSerial; retRunInquiry(retLoadedSerial); }
+function retRefreshUI() {
+  const ns = retNextSerial();
+  if (el('ret-new-serial-badge')) el('ret-new-serial-badge').textContent = `#${ns}`;
+  if (el('ret-next-serial')) el('ret-next-serial').textContent = `#${ns}`;
+  if (el('returnsCountBadge')) el('returnsCountBadge').textContent = retRecords.length;
+  let pen = 0, sup = 0, del = 0, cost = 0;
+  retRecords.forEach(r => {
+    const st = retGetStatus(r);
+    if (st.key === 'received') pen++; else if (st.key === 'sent_supplier' || st.key === 'received_supplier') sup++; else if (st.key === 'delivered') del++;
+    const c = parseFloat(r.repairCost); if (!isNaN(c) && c > 0) cost += c;
+  });
+  if (el('ret-stat-total')) el('ret-stat-total').textContent = retRecords.length;
+  if (el('ret-stat-pending')) el('ret-stat-pending').textContent = pen;
+  if (el('ret-stat-supplier')) el('ret-stat-supplier').textContent = sup;
+  if (el('ret-stat-delivered')) el('ret-stat-delivered').textContent = del;
+  if (el('ret-stat-cost')) el('ret-stat-cost').textContent = `${cost.toLocaleString('en-US')} ل.س`;
+  retPopulateShowrooms(); retRenderQuickBar(); retRenderTable(); retRenderInquiryChips();
+}
+function retRenderTable() {
+  const tb = el('ret-table-body'); if (!tb) return;
+  const q = nw(el('ret-table-search')?.value || ''), sf = el('ret-table-status')?.value || 'all';
+  const flt = retRecords.filter(it => (sf === 'all' || retGetStatus(it).key === sf) && (!q || nw(`${it.serial} ${it.itemType} ${it.itemIssue} ${it.showroomName} ${it.customerName} ${it.invoiceNumber} ${it.customerPhone}`).includes(q)));
+  if (!flt.length) { tb.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`; return; }
+  tb.innerHTML = flt.map(it => {
+    const st = retGetStatus(it);
+    const imgH = it.invoiceImage ? `<button type="button" onclick="retOpenLightboxBySerial(${it.serial})" class="w-9 h-9 rounded-lg overflow-hidden border mx-auto block"><img src="${it.invoiceImage}" class="w-full h-full object-cover"></button>` : `<span class="text-[10px] text-slate-400">-</span>`;
+    return `<tr><td class="text-center font-black text-indigo-700">#${it.serial}</td><td class="text-center">${imgH}</td><td><b>${safeHtmlText(it.itemType)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.itemIssue)}</div></td><td class="font-bold">${safeHtmlText(it.showroomName)}</td><td><b>${safeHtmlText(it.customerName)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.invoiceNumber)} • <span dir="ltr">${safeHtmlText(it.customerPhone)}</span></div></td><td class="text-center text-[11px]">${safeHtmlText(it.receivedDate || '-')}</td><td class="text-center text-[10.5px]">إ: ${safeHtmlText(it.sentToSupplierDate || '-')}<br>س: ${safeHtmlText(it.receivedFromSupplierDate || '-')}</td><td class="text-center text-[11px] font-bold text-emerald-700">${safeHtmlText(it.sentToCustomerDate || '-')}</td><td class="text-center font-black">${safeHtmlText(retFormatCost(it.repairCost))}</td><td class="text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${st.cls}">${safeHtmlText(st.label)}</span></td><td class="text-center"><button type="button" onclick="retOpenQrModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-indigo-700" title="QR الزبون"><i class="fa-solid fa-qrcode"></i></button> <button type="button" onclick="retLoadToUpdate(${it.serial},true)" class="btn-soft !py-1 !text-[10.5px] !text-emerald-700" title="استرداد"><i class="fa-solid fa-pen"></i></button> <button type="button" onclick="retOpenReceiptModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px]" title="طباعة إيصال"><i class="fa-solid fa-print"></i></button> <button type="button" onclick="retDeleteItem(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-rose-600 perm-delete" title="حذف"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+  }).join('');
+}
+function retDeleteItem(serial) {
+  if (!hasPerm('canDelete') || !confirm(`حذف القطعة #${serial}؟`)) return;
+  retRecords = retRecords.filter(r => Number(r.serial) !== Number(serial));
+  if (Number(retLoadedSerial) === Number(serial)) retCloseUpdateForm();
+  retSaveStorage(true); retRefreshUI(); showPasteToast("تم الحذف ✓", `#${serial}`);
+}
+function retExportExcel() {
+  if (!retRecords.length) { alert("لا توجد سجلات لتصديرها!"); return; }
+  const rows = [["الرقم التسلسلي", "نوع القطعة", "مشكلة القطعة", "اسم الصالة", "تاريخ المبيع", "رقم الفاتورة", "اسم الزبون", "رقم الزبون", "تاريخ الاستلام", "تاريخ الإرسال للمورد", "تاريخ الاستلام من المورد", "تاريخ الإرسال للزبون", "التكلفة", "الحالة"]];
+  retRecords.forEach(r => rows.push([r.serial, r.itemType, r.itemIssue, r.showroomName, r.saleDate, r.invoiceNumber, r.customerName, r.customerPhone, r.receivedDate, r.sentToSupplierDate || '-', r.receivedFromSupplierDate || '-', r.sentToCustomerDate || '-', retFormatCost(r.repairCost), retGetStatus(r).label]));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "مرتجعات_النخب");
+  XLSX.writeFile(wb, `Returns_Repairs_${getTodayISO()}.xlsx`);
+}
+function retResetAll() {
+  if (!hasPerm('canDelete') || !confirm("تصفير جميع سجلات مرتجعات النخب والتصليح؟")) return;
+  retRecords = []; retSaveStorage(true); retCloseUpdateForm(); retInquirySerial = null;
+  el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden');
+  retRefreshUI(); showPasteToast("تم التصفير ✓", "الرقم القادم #1");
+}
+function retRenderInquiryChips() {
+  const c = el('ret-inquiry-chips'); if (!c) return;
+  c.innerHTML = retRecords.map(r => `<button type="button" onclick="if(el('ret-inquiry-input'))el('ret-inquiry-input').value=${r.serial};retRunInquiry(${r.serial});" class="px-2.5 py-1 rounded-full text-xs font-bold ${Number(retInquirySerial) === Number(r.serial) ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white hover:bg-white/20'}">#${r.serial} — ${safeHtmlText(r.itemType.split(' ')[0])}</button>`).join('');
+}
+function retBuildTimelineHTML(it) {
+  const steps = [
+    { num: 1, t: 'استلام القطعة بالصالة', sub: 'تاريخ الاستلام الأول من الزبون', d: it.receivedDate, ok: Boolean(it.receivedDate), ic: 'fa-shirt' },
+    { num: 2, t: 'الإرسال إلى المورد / المشغل', sub: 'تحويل القطعة للخياطة والتصليح', d: it.sentToSupplierDate, ok: Boolean(it.sentToSupplierDate), ic: 'fa-scissors' },
+    { num: 3, t: 'الاستلام من المورد', sub: 'عودة القطعة بعد الفحص والتصليح', d: it.receivedFromSupplierDate, ok: Boolean(it.receivedFromSupplierDate), ic: 'fa-boxes-packing' },
+    { num: 4, t: 'الإرسال النهائي للزبون', sub: 'تسليم القطعة وإغلاق المطالبة', d: it.sentToCustomerDate, ok: Boolean(it.sentToCustomerDate), ic: 'fa-circle-check' }
+  ];
+  return steps.map(s => {
+    const cardCls = s.ok ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/70 border-slate-200';
+    const stepTagCls = s.ok ? 'bg-emerald-200/80 text-emerald-900' : 'bg-slate-200/80 text-slate-600';
+    const iconBoxCls = s.ok ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-200/90 text-slate-400';
+    const datePill = s.ok
+      ? `<span class="inline-flex items-center gap-1.5 text-xs font-black text-emerald-900 bg-white px-3 py-1 rounded-xl border border-emerald-300 shadow-2xs" dir="ltr"><i class="fa-regular fa-calendar-check text-emerald-600"></i>${safeHtmlText(s.d)}</span>`
+      : `<span class="inline-flex items-center text-[11px] font-bold text-slate-400 bg-white px-3 py-1 rounded-xl border border-slate-200">قيد الانتظار</span>`;
+    return `<div class="rounded-2xl p-4 border-2 transition-all flex flex-col justify-between gap-3 ${cardCls}"><div class="flex items-start justify-between gap-2"><span class="text-[11px] font-black px-2.5 py-0.5 rounded-lg ${stepTagCls}">خطوة ${s.num}</span><div class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 ${iconBoxCls}"><i class="fa-solid ${s.ic}"></i></div></div><div class="text-right"><div class="text-sm font-black text-slate-900">${s.t}</div><div class="text-[11px] text-slate-500 mt-0.5">${s.sub}</div></div><div class="text-right pt-0.5">${datePill}</div></div>`;
+  }).join('');
+}
+function retRunInquiry(val) {
+  const n = Number(String(val || '').trim()), it = retRecords.find(r => Number(r.serial) === n);
+  if (!it) { retInquirySerial = null; el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden'); return; }
+  retInquirySerial = it.serial; el('ret-inquiry-empty')?.classList.add('hidden'); el('ret-inquiry-result')?.classList.remove('hidden'); retRenderInquiryChips();
+  const st = retGetStatus(it);
+  el('ret-inq-serial').textContent = `#${it.serial}`; el('ret-inq-itemType').textContent = it.itemType;
+  el('ret-inq-showroom').textContent = it.showroomName; el('ret-inq-invoice').textContent = it.invoiceNumber;
+  el('ret-inq-status-badge').className = `px-3 py-1 rounded-full text-xs font-black ${st.cls}`; el('ret-inq-status-badge').textContent = st.label;
+  if (el('ret-inq-progress-text')) el('ret-inq-progress-text').textContent = `المرحلة ${st.step} من 4`;
+  el('ret-inq-issue').textContent = it.itemIssue; el('ret-inq-cost').textContent = retFormatCost(it.repairCost);
+  el('ret-inq-saleDate').textContent = it.saleDate || '-'; el('ret-inq-receivedDate').textContent = it.receivedDate || '-';
+  el('ret-inq-customerName').textContent = it.customerName || '-'; el('ret-inq-customerPhone').textContent = it.customerPhone || '-';
+  el('ret-inq-recSupplier').textContent = it.receivedFromSupplierDate || '-'; el('ret-inq-sentCustomer').textContent = it.sentToCustomerDate || '-';
+  el('ret-inq-timeline').innerHTML = retBuildTimelineHTML(it);
+  el('ret-inq-image-box').innerHTML = it.invoiceImage
+    ? `<div class="flex flex-wrap items-center gap-4"><img src="${it.invoiceImage}" onclick="retOpenLightboxBySerial(${it.serial})" class="w-28 h-28 object-cover rounded-xl border cursor-zoom-in"><div class="space-y-2 text-xs"><b class="block">صورة الفاتورة / القطعة المرفقة</b><button type="button" onclick="retOpenLightboxBySerial(${it.serial})" class="btn-primary !py-1.5">تكبير الصورة</button></div></div>`
+    : `<div class="text-xs text-slate-400 font-bold text-center py-2">لا توجد صورة مرفقة لهذه القطعة</div>`;
+}
+function retPrintCurrentInquiry() { if (retInquirySerial) retOpenReceiptModal(retInquirySerial); }
+function retEditCurrentInquiry() { if (retInquirySerial) retLoadToUpdate(retInquirySerial, true); }
+function retOpenReceiptModal(serial) {
+  const it = retRecords.find(r => Number(r.serial) === Number(serial)); if (!it) return;
+  el('ret-rcp-serial').textContent = `#${it.serial}`; el('ret-rcp-itemType').textContent = it.itemType || '-';
+  el('ret-rcp-showroomName').textContent = it.showroomName || '-'; el('ret-rcp-customerName').textContent = `${it.customerName || '-'} (${it.customerPhone || ''})`;
+  el('ret-rcp-invoiceNumber').textContent = it.invoiceNumber || '-'; el('ret-rcp-itemIssue').textContent = it.itemIssue || '-';
+  el('ret-rcp-receivedDate').textContent = it.receivedDate || '-'; el('ret-rcp-sentToCustomerDate').textContent = it.sentToCustomerDate || 'قيد التسليم';
+  el('ret-rcp-repairCost').textContent = retFormatCost(it.repairCost);
+  if (it.invoiceImage) { el('ret-rcp-image-toggle-bar')?.classList.remove('hidden'); el('ret-rcp-image-el').src = it.invoiceImage; el('ret-rcp-include-image-chk').checked = false; el('ret-rcp-image-section')?.classList.add('hidden'); }
+  else { el('ret-rcp-image-toggle-bar')?.classList.add('hidden'); el('ret-rcp-image-section')?.classList.add('hidden'); }
+  const now = new Date();
+  if (el('ret-rcp-printTimestamp')) el('ret-rcp-printTimestamp').textContent = `تاريخ الطباعة: ${now.toLocaleDateString('ar-SY')} — ${now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' })}`;
+  show('retReceiptModal');
+}
+function retToggleReceiptImage(sh) { el('ret-rcp-image-section')?.classList.toggle('hidden', !sh); }
+function retCloseReceiptModal() { hide('retReceiptModal'); }
+function retExecutePrintReceipt() {
+  document.body.classList.add('printing-thermal-receipt');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-thermal-receipt'), 500);
+}
+
+let activeCustomerQrTargetSerial = null;
+function iModulo(n, m) { return ((n % m) + m) % m; }
+function drawLocalQrMatrix(text, size = 180) {
+  const cells = 21, cellSize = Math.floor(size / cells), canvas = document.createElement('canvas');
+  canvas.width = cells * cellSize; canvas.height = cells * cellSize;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f172a';
+  const drawFinder = (ox, oy) => {
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+      const isBorder = x === 0 || x === 6 || y === 0 || y === 6, isCenter = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+      if (isBorder || isCenter) ctx.fillRect((ox + x) * cellSize, (oy + y) * cellSize, cellSize, cellSize);
+    }
+  };
+  drawFinder(0, 0); drawFinder(cells - 7, 0); drawFinder(0, cells - 7);
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+    const inFinder = (x < 8 && y < 8) || (x >= cells - 8 && y < 8) || (x < 8 && y >= cells - 8);
+    if (inFinder) continue;
+    const bit = ((hash >>> ((x * 7 + y * 13 + iModulo(x + y, 24)) % 24)) ^ (x * 31 + y * 17)) & 1;
+    if (bit === 1) ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+  }
+  return canvas;
+}
+function retOpenQrModal(serial) {
+  const it = retRecords.find(r => Number(r.serial) === Number(serial)); if (!it) return;
+  if (!it.verifyKey) { it.verifyKey = generateReturnSecretKey(); retSaveStorage(true); }
+  activeCustomerQrTargetSerial = it.serial;
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  const shareUrl = `${baseUrl}?track=${encodeURIComponent(it.serial)}&key=${encodeURIComponent(it.verifyKey)}`;
+  if (el('customer-share-link-input')) el('customer-share-link-input').value = shareUrl;
+  const holder = el('qr-canvas-holder');
+  if (holder) {
+    holder.innerHTML = '';
+    const cv = drawLocalQrMatrix(shareUrl, 176);
+    cv.className = 'rounded-xl border border-slate-300 shadow-xs';
+    holder.appendChild(cv);
+    const lbl = document.createElement('div');
+    lbl.className = 'text-[11px] font-black text-slate-800';
+    lbl.textContent = `قطعة #${it.serial} — ${it.itemType}`;
+    holder.appendChild(lbl);
+  }
+  show('customerQrModal');
+}
+function retOpenQrModalForLoaded() { if (retLoadedSerial) retOpenQrModal(retLoadedSerial); }
+function retOpenQrModalForInquiry() { if (retInquirySerial) retOpenQrModal(retInquirySerial); }
+function copyCustomerShareLink() {
+  const v = el('customer-share-link-input')?.value || '';
+  if (!v) return;
+  copyTextSilently(v);
+  showPasteToast("تم نسخ رابط الزبون ✓", "يستعلم عن هذه القطعة فقط بأمان");
+}
+function openCustomerGuestPreview() {
+  const it = retRecords.find(r => Number(r.serial) === Number(activeCustomerQrTargetSerial));
+  if (!it) return;
+  hide('customerQrModal');
+  activateCustomerCloudTrackView(it.serial, it.verifyKey, false);
+}
+async function activateCustomerCloudTrackView(serial, key, isExternalLink = true) {
+  const body = el('customer-portal-body');
+  if (!body) return;
+  isCustomerGuestMode = true;
+  document.body.classList.add('customer-guest-mode');
+  const exitBtn = el('btn-exit-customer-preview');
+  if (exitBtn) exitBtn.classList.toggle('hidden', isExternalLink);
+  body.innerHTML = `<div class="p-8 text-center text-slate-500 font-bold text-xs">جاري التحقق وجلب حالة القطعة من السحابة...</div>`;
+  show('customerPortalModal');
+
+  try {
+    const cloudUrl = (appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim();
+    const res = await fetch(`${cloudUrl}?action=track&serial=${encodeURIComponent(serial)}&key=${encodeURIComponent(key)}&t=${Date.now()}`);
+    const data = await res.json();
+    if (!data || !data.ok || !data.item) {
+      body.innerHTML = `<div class="p-8 text-center text-rose-700 font-black text-sm bg-rose-50 rounded-2xl border border-rose-200">${safeHtmlText(data?.error || 'تعذر التحقق من رمز الاستعلام')}</div>`;
+      return;
+    }
+    const item = data.item;
+    const fakeItem = { receivedDate: item.r, sentToSupplierDate: item.u, receivedFromSupplierDate: item.m, sentToCustomerDate: item.d };
+    body.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <span class="bg-indigo-600 text-white font-black text-sm px-3 py-1 rounded-xl ml-2">#${safeHtmlText(item.s)}</span>
+          <b class="text-base text-slate-900">${safeHtmlText(item.t)}</b>
+          <div class="text-xs text-slate-500 mt-1">الصالة: <b>${safeHtmlText(item.h)}</b></div>
+        </div>
+        <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black px-3.5 py-1.5 rounded-full">${safeHtmlText(item.st)}</span>
+      </div>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-slate-800"><i class="fa-solid fa-route text-indigo-600 ml-1"></i>المخطط الزمني لحركة القطعة ومراحل التصليح</h3>
+          <span class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">المرحلة ${safeHtmlText(item.step || 1)} من 4</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${retBuildTimelineHTML(fakeItem)}</div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-4"><span class="text-rose-600 font-bold block mb-1">المشكلة / التعديل:</span><b class="text-slate-900">${safeHtmlText(item.q)}</b></div>
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between"><div><span class="text-indigo-200 block">التكلفة المعتمدة</span><b class="text-lg font-black text-amber-400">${safeHtmlText(item.c)}</b></div><i class="fa-solid fa-receipt text-2xl text-amber-400"></i></div>
+      </div>
+    `;
+  } catch (err) {
+    body.innerHTML = `<div class="p-8 text-center text-rose-700 font-black text-sm bg-rose-50 rounded-2xl border border-rose-200">تعذر الاتصال بالخادم السحابي حالياً</div>`;
+  }
+}
+function exitCustomerPreviewMode() {
+  isCustomerGuestMode = false;
+  document.body.classList.remove('customer-guest-mode');
+  hide('customerPortalModal');
+}
 
 function getAccessibleArchiveList() { if (currentUser?.isAdmin || hasPerm('canViewAllWeeks')) return archiveList; const cw = String(getCurrentISOWeek()); return archiveList.filter(a => String(a.weekNum || '').trim() === cw); }
 function sortWeekKeysDesc(arr) { return arr.sort((a, b) => { const na = parseInt(a, 10), nb = parseInt(b, 10); return (!isNaN(na) && !isNaN(nb) && na !== nb) ? nb - na : String(b).localeCompare(String(a), 'ar'); }); }
@@ -2148,7 +2738,7 @@ function openSaveArchiveModal() {
   show('saveArchiveModal');
 }
 function closeSaveArchiveModal() { hide('saveArchiveModal'); }
-function buildArchiveEditDiffSummary(oldArch, newOrder, newPalm, newSwaps) {
+function buildArchiveEditDiffSummary(oldArch, newOrder) {
   const ch = [], om = new Map((oldArch.orderData || []).map(o => [nc(o.code), parseFloat(o.reqQty) || 0])), nm = new Map((newOrder || []).map(o => [nc(o.code), parseFloat(o.reqQty) || 0]));
   nm.forEach((nq, c) => { if (!om.has(c)) ch.push(`إضافة (${c}) بكمية (${nq})`); else if (om.get(c) !== nq) ch.push(`تعديل (${c}) من (${om.get(c)}) إلى (${nq})`); });
   om.forEach((oq, c) => { if (!nm.has(c)) ch.push(`حذف (${c})`); });
@@ -2160,19 +2750,23 @@ async function confirmSaveToArchive(forceNewCopy = false) {
   if (!hall || !wk) { alert("أدخل اسم الصالة ورقم الأسبوع!"); return; }
   const btn = el('btnConfirmArchivePrimary'); if (btn) btn.disabled = true; isArchiveSaveInProgress = true;
   if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; }
+  if (staffQueueSyncTimer) { clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = null; }
   try {
     const isAdmin = Boolean(currentUser?.isAdmin), localOrderCopy = JSON.parse(JSON.stringify(orderData)), localPalmCopy = JSON.parse(JSON.stringify(palmData)), localSwapCopy = JSON.parse(JSON.stringify(currentSessionSwapLog));
     const localKpisCopy = lastCalculatedSummary?.kpis || computeMatchingEngine(localOrderCopy, localPalmCopy).kpis, editTargetId = (!forceNewCopy && activeEditingArchiveId) ? activeEditingArchiveId : null;
     if (!Array.isArray(archiveList)) archiveList = []; const existingIdx = editTargetId ? archiveList.findIndex(x => x.id === editTargetId) : -1;
     const newId = existingIdx !== -1 ? archiveList[existingIdx].id : ('ARCH_' + Date.now());
     const payload = { id: newId, hallName: hall, weekNum: wk, date: dt || getTodayFormatted(), notes: nt, orderData: localOrderCopy, palmData: localPalmCopy, swapLog: localSwapCopy, kpis: localKpisCopy, createdBy: (existingIdx !== -1 && archiveList[existingIdx].createdBy) ? archiveList[existingIdx].createdBy : (currentUser?.name || 'غير محدد'), lastEditedBy: currentUser?.name || 'غير محدد', updatedAtTs: Date.now(), approvalStatus: isAdmin ? 'APPROVED' : 'PENDING', approvedBy: isAdmin ? (currentUser?.name || 'المدير') : '', restoreApprovedForUser: '' };
-    if (existingIdx !== -1) { const oldArch = archiveList[existingIdx], al = Array.isArray(oldArch.editAuditLog) ? [...oldArch.editAuditLog] : []; if (!isAdmin) { al.push({ editedBy: currentUser?.name || 'موظف', editedAt: getTodayFormatted(), details: buildArchiveEditDiffSummary(oldArch, localOrderCopy, localPalmCopy, localSwapCopy) }); payload.editAuditLog = al; } archiveList[existingIdx] = { ...archiveList[existingIdx], ...payload }; }
+    if (existingIdx !== -1) { const oldArch = archiveList[existingIdx], al = Array.isArray(oldArch.editAuditLog) ? [...oldArch.editAuditLog] : []; if (!isAdmin) { al.push({ editedBy: currentUser?.name || 'موظف', editedAt: getTodayFormatted(), details: buildArchiveEditDiffSummary(oldArch, localOrderCopy) }); payload.editAuditLog = al; } archiveList[existingIdx] = { ...archiveList[existingIdx], ...payload }; }
     else archiveList.unshift(payload);
 
     if (activeHallQueueId) {
       const qItem = hallOrdersQueue.find(h => h.id === activeHallQueueId);
-      if (qItem) { qItem.orderData = localOrderCopy; qItem.palmData = localPalmCopy; qItem.swapLog = localSwapCopy; qItem.status = 'ARCHIVED'; qItem.archivedId = newId; qItem.updatedAt = Date.now(); }
+      if (qItem) { qItem.orderData = localOrderCopy; qItem.palmData = localPalmCopy; qItem.swapLog = localSwapCopy; qItem.status = 'ARCHIVED'; qItem.archivedId = newId; qItem.checkedBy = currentUser?.name || qItem.checkedBy || ''; qItem.updatedAt = Date.now(); }
       activeHallQueueId = null; updateMultiHallBadgeUI();
+    } else {
+      const qMatch = hallOrdersQueue.find(h => normBranchKey(h.hallName) === normBranchKey(hall));
+      if (qMatch) { qMatch.orderData = localOrderCopy; qMatch.palmData = localPalmCopy; qMatch.swapLog = localSwapCopy; qMatch.status = 'ARCHIVED'; qMatch.archivedId = newId; qMatch.checkedBy = currentUser?.name || qMatch.checkedBy || ''; qMatch.updatedAt = Date.now(); updateMultiHallBadgeUI(); }
     }
 
     await saveToIndexedDB(getFullDatabasePayload(false));
@@ -2229,8 +2823,7 @@ function renderArchiveView() {
     const itemsH = list.map(a => {
       const reqVal = Number(a.kpis?.tRP ?? computeMatchingEngine(a.orderData || [], a.palmData || []).kpis.tRP) || 0;
       const sentVal = Number(a.kpis?.tSP ?? computeMatchingEngine(a.orderData || [], a.palmData || []).kpis.tSP) || 0;
-      weekOrderTotal += reqVal;
-      weekSentTotal += sentVal;
+      weekOrderTotal += reqVal; weekSentTotal += sentVal;
       const st = a.approvalStatus || 'APPROVED', badge = st === 'PENDING' ? `<span class="bg-amber-100 text-amber-900 text-[10px] px-2 py-0.5 rounded-full font-black">⏳ معلق</span>` : (st === 'REJECTED' ? `<span class="bg-rose-100 text-rose-800 text-[10px] px-2 py-0.5 rounded-full font-black">✕ مرفوض</span>` : `<span class="bg-emerald-50 text-emerald-700 text-[10px] px-2 py-0.5 rounded-full font-bold">✓ معتمد</span>`);
       let btns = `<button type="button" onclick="printArchivedDispatchInvoice('${escAttr(a.id)}')" class="btn-soft !text-indigo-700"><i class="fa-solid fa-print"></i></button><button type="button" onclick="previewArchiveReport('${escAttr(a.id)}')" class="btn-soft">معاينة</button>`;
       if (isAdmin) btns += `<button type="button" onclick="restoreArchiveToCurrent('${escAttr(a.id)}')" class="btn-primary">تعديل</button><button type="button" onclick="deleteArchiveItem('${escAttr(a.id)}')" class="btn-soft !text-rose-600"><i class="fa-solid fa-trash-can"></i></button>`;
@@ -2261,7 +2854,6 @@ function deleteArchiveItem(id) { if (currentUser?.isAdmin && confirm("حذف ا�
 
 function switchAnalyticsSubTab(sub) { activeAnalyticsSubTab = sub || 'overview'; document.querySelectorAll('.an-sub-panel').forEach(p => p.classList.add('hidden')); const tp = el('anSubPanel_' + activeAnalyticsSubTab); if (tp && cachedAnalyticsData?.totalOrders > 0) tp.classList.remove('hidden'); document.querySelectorAll('.an-sub-btn').forEach(b => { b.className = 'an-sub-btn btn-soft'; }); if (el('anSubBtn_' + activeAnalyticsSubTab)) el('anSubBtn_' + activeAnalyticsSubTab).className = 'an-sub-btn btn-primary'; if (activeAnalyticsSubTab === 'overview' && cachedAnalyticsData?.totalOrders > 0) setTimeout(() => renderAnalyticsCharts(cachedAnalyticsData), 40); if (activeAnalyticsSubTab === 'items' && cachedAnalyticsData?.totalOrders > 0) renderAnalyticsClassifiedItemsTable(); }
 function switchAnalyticsItemClass(cls) { activeAnalyticsItemClass = cls || 'best_selling'; document.querySelectorAll('.item-cls-btn').forEach(b => { b.className = 'item-cls-btn btn-soft'; }); if (el('itemClsBtn_' + activeAnalyticsItemClass)) el('itemClsBtn_' + activeAnalyticsItemClass).className = 'item-cls-btn btn-primary'; renderAnalyticsClassifiedItemsTable(); }
-function jumpToArchivedReportFromAnalytics(id) { if (id) { switchTab('archive'); setTimeout(() => previewArchiveReport(id), 80); } }
 function renderQualityAnalyticsDashboard() {
   const appList = archiveList.filter(a => a.approvalStatus === 'APPROVED' || !a.approvalStatus), hs = el('analyticsHallFilter'), selH = hs ? hs.value : 'ALL';
   if (hs) { const halls = Array.from(new Set(appList.map(a => (a.hallName || '').trim()).filter(Boolean))); hs.innerHTML = `<option value="ALL">كافة الصالات (${appList.length})</option>` + halls.map(h => `<option value="${escAttr(h)}" ${selH === h ? 'selected' : ''}>${safeHtmlText(h)}</option>`).join(''); }
@@ -2308,12 +2900,35 @@ function renderAnalyticsCharts(data) {
   const c4 = el('chartHallsVolume')?.getContext('2d'); if (c4) { const th = data.hallsList.slice(0, 8); analyticsCharts.halls = new Chart(c4, { type: 'bar', data: { labels: th.map(h => h.hall), datasets: [{ label: 'المطلوب', data: th.map(h => h.totalReq), backgroundColor: '#4f46e5' }, { label: 'المسحوب', data: th.map(h => h.totalScn), backgroundColor: '#14b8a6' }] }, options: { responsive: true, maintainAspectRatio: false } }); }
 }
 function exportAnalyticsToExcel() { if (!cachedAnalyticsData || cachedAnalyticsData.totalOrders === 0) return; const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["الصالة", "الطلبيات", "المطلوب", "المسحوب", "الدقة %"], ...cachedAnalyticsData.hallsList.map(h => [h.hall, h.ordersCount, h.totalReq, h.totalScn, h.pct])]), "الصالات"); XLSX.writeFile(wb, `Ahmad_Analytics.xlsx`); }
-function quickAddUnknownCodeToCatalog(code) { if (!currentUser?.isAdmin) return; const c = nc(code), n = prompt(`اسم الصنف (${c}):`); if (!n) return; catalogList.unshift(nCat({ code: c, name: n.trim() })); rebuildLookups(); filterAndRenderCatalog(); recalculateAndRender(); }
 
 function mergeArchiveListsSafely(localArr, remoteArr) { const map = new Map(); (Array.isArray(remoteArr) ? remoteArr : []).forEach(i => { if (i?.id) map.set(i.id, i); }); (Array.isArray(localArr) ? localArr : []).forEach(i => { if (!i?.id) return; if (!map.has(i.id) || (i.updatedAtTs || 0) >= (map.get(i.id).updatedAtTs || 0)) map.set(i.id, i); }); return Array.from(map.values()); }
+function mergeHallQueuesSafely(localQ, remoteQ) {
+  const map = new Map();
+  (Array.isArray(localQ) ? localQ : []).forEach(h => { if (h?.id) map.set(h.id, h); });
+  (Array.isArray(remoteQ) ? remoteQ : []).forEach(rh => {
+    if (!rh?.id) return;
+    const lh = map.get(rh.id);
+    if (!lh || (rh.updatedAt || 0) > (lh.updatedAt || 0) || (rh.status === 'ARCHIVED' && lh.status !== 'ARCHIVED')) map.set(rh.id, rh);
+  });
+  return Array.from(map.values());
+}
+function mergeReturnsListsSafely(localArr, remoteArr) {
+  const map = new Map();
+  (Array.isArray(remoteArr) ? remoteArr : []).forEach(r => { if (r?.serial) map.set(Number(r.serial), { ...r }); });
+  (Array.isArray(localArr) ? localArr : []).forEach(lr => {
+    if (!lr?.serial) return;
+    const key = Number(lr.serial), ex = map.get(key);
+    if (!ex || (lr.updatedAtTs || 0) >= (ex.updatedAtTs || 0)) {
+      map.set(key, { ...lr, verifyKey: lr.verifyKey || ex?.verifyKey || generateReturnSecretKey() });
+    } else if (!ex.verifyKey && lr.verifyKey) {
+      ex.verifyKey = lr.verifyKey;
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => Number(a.serial) - Number(b.serial));
+}
 function getFullDatabasePayload(light = false) {
-  if (light) return { lightStaffUpdate: true, timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations };
-  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 56) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
+  if (light) return { lightStaffUpdate: true, timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations, hallOrdersQueue, retRecords };
+  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 56) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, retRecords, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
 }
 async function applyImportedDatabasePayload(data, isSilent = false) {
   if (!data || (isArchiveSaveInProgress && isSilent)) return;
@@ -2322,14 +2937,19 @@ async function applyImportedDatabasePayload(data, isSilent = false) {
   if (Array.isArray(data.archiveList)) archiveList = isSilent ? mergeArchiveListsSafely(archiveList, data.archiveList) : data.archiveList;
   if (Array.isArray(data.restoreRequestsList)) restoreRequestsList = data.restoreRequestsList;
   if (Array.isArray(data.blockRulesList)) { blockRulesList = data.blockRulesList; blockBranchHeaders = Array.isArray(data.blockBranchHeaders) ? data.blockBranchHeaders : []; blockFileMetaInfo = data.blockFileMetaInfo || { fileName: '', dateLabel: '', weekLabel: '' }; }
-  if (Array.isArray(data.hallOrdersQueue) && (!isSilent || hallOrdersQueue.length === 0)) { hallOrdersQueue = data.hallOrdersQueue; hallOrdersFileMeta = data.hallOrdersFileMeta || { fileName: '', loadedAt: '', totalHalls: 0 }; }
+  if (Array.isArray(data.hallOrdersQueue) && data.hallOrdersQueue.length > 0) { hallOrdersQueue = (isSilent && hallOrdersQueue.length > 0) ? mergeHallQueuesSafely(hallOrdersQueue, data.hallOrdersQueue) : data.hallOrdersQueue; if (data.hallOrdersFileMeta) hallOrdersFileMeta = data.hallOrdersFileMeta; }
   if (Array.isArray(data.hallLocationsList)) hallLocationsList = data.hallLocationsList;
   if (data.staffLiveLocations) staffLiveLocations = { ...staffLiveLocations, ...data.staffLiveLocations };
+  if (Array.isArray(data.retRecords)) {
+    retRecords = isSilent ? mergeReturnsListsSafely(retRecords, data.retRecords) : retNormalizeRecords(data.retRecords).list;
+    retSaveStorage(false);
+  }
   if (!isSilent) { orderData = []; palmData = []; activeEditingArchiveId = null; activeHallQueueId = null; }
   if (data.customLabels) customLabelsMap = data.customLabels;
   if (data.settings) { appSettings = { ...appSettings, ...data.settings, cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL }; ensureUsersListInitialized(); }
   await saveToIndexedDB(getFullDatabasePayload(false));
-  applyRolePermissionsUI(); applyThemeUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); updateBlockHeaderBadge(); updateMultiHallBadgeUI();
+  applyRolePermissionsUI(); applyThemeUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); updateBlockHeaderBadge(); updateMultiHallBadgeUI(); retRefreshUI();
+  if (isModalOpen('multiHallOrdersModal')) renderMultiHallOrdersModal(currentMultiHallFilter);
   if (activeTab === 'requests' && currentUser?.isAdmin) renderManagerRequestsCenter(); if (activeTab === 'archive') renderArchiveView(); recalculateAndRender(false);
 }
 function triggerAutoCloudSave() { if (!currentUser?.isAdmin || isArchiveSaveInProgress) return; if (autoCloudSaveTimer) clearTimeout(autoCloudSaveTimer); setCloudStatusPill("يرفع...", "text-amber-600"); autoCloudSaveTimer = setTimeout(() => { autoCloudSaveTimer = null; syncToExternalCloud(true); }, 2500); }
@@ -2340,7 +2960,7 @@ async function syncToExternalCloud(isSilent = false, allowStaff = false, light =
 }
 async function restoreFromExternalCloud(isSilent = false) {
   if (isArchiveSaveInProgress && isSilent) return; const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return;
-  try { const res = await fetch(url + "?t=" + Date.now()), json = await res.json(); if (json && (Array.isArray(json.catalogList) || Array.isArray(json.archiveList) || Array.isArray(json.blockRulesList))) { await applyImportedDatabasePayload(json, isSilent); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); } } catch (e) { setCloudStatusPill("محلي", "text-amber-600"); }
+  try { const res = await fetch(url + "?t=" + Date.now()), json = await res.json(); if (json && (Array.isArray(json.catalogList) || Array.isArray(json.archiveList) || Array.isArray(json.blockRulesList) || Array.isArray(json.hallOrdersQueue) || Array.isArray(json.retRecords))) { await applyImportedDatabasePayload(json, isSilent); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); } } catch (e) { setCloudStatusPill("محلي", "text-amber-600"); }
 }
 async function manualCloudPullNow() { showPasteToast("جاري التحديث ⏳", ""); await restoreFromExternalCloud(true); updatePendingApprovalsUI(); showPasteToast("تم التحديث ✓", ""); }
 function exportExternalJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getFullDatabasePayload(false), null, 2)], { type: 'application/json' })); a.download = `Ahmad_Backup.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
@@ -2400,10 +3020,10 @@ function exportResultsToExcel() {
 }
 
 let periodicCloudPullTimer = null;
-function startPeriodicCloudAutoSync() { if (periodicCloudPullTimer) clearInterval(periodicCloudPullTimer); periodicCloudPullTimer = setInterval(async () => { if (!document.hidden && !autoCloudSaveTimer && !isArchiveSaveInProgress && !isModalOpen('passwordModal')) await restoreFromExternalCloud(true); }, 75000); }
+function startPeriodicCloudAutoSync() { if (periodicCloudPullTimer) clearInterval(periodicCloudPullTimer); periodicCloudPullTimer = setInterval(async () => { if (!document.hidden && !autoCloudSaveTimer && !returnsCloudSyncTimer && !isArchiveSaveInProgress && !isModalOpen('passwordModal')) await restoreFromExternalCloud(true); }, 60000); }
 const _origInitApp = initApp; initApp = async function () { await _origInitApp(); startPeriodicCloudAutoSync(); };
 
-let hallLocationsList = [], staffLiveLocations = {}, adminLeafletMap = null, adminMapMarkersLayer = null, mapSearchMarker = null, selectedMapHallId = null;
+let hallLocationsList = [], staffLiveLocations = {}, adminLeafletMap = null, adminMapMarkersLayer = null, selectedMapHallId = null;
 function renderAdminHallsMap() {
   if (!currentUser?.isAdmin || typeof L === 'undefined') return; const box = el('adminHallsMapContainer'); if (!box) return;
   if (!adminLeafletMap) { adminLeafletMap = L.map('adminHallsMapContainer').setView([35.5317, 35.7901], 8); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(adminLeafletMap); adminMapMarkersLayer = L.layerGroup().addTo(adminLeafletMap); adminLeafletMap.on('click', e => { if (el('mapHallCoordsInput')) el('mapHallCoordsInput').value = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`; }); }
@@ -2519,8 +3139,13 @@ function syncActiveHallToQueue() {
   if (!activeHallQueueId) return; const h = hallOrdersQueue.find(x => x.id === activeHallQueueId); if (!h) return;
   h.orderData = JSON.parse(JSON.stringify(orderData || [])); h.palmData = JSON.parse(JSON.stringify(palmData || [])); h.swapLog = JSON.parse(JSON.stringify(currentSessionSwapLog || []));
   h.totalItems = h.orderData.length; h.totalReq = h.orderData.reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0);
+  h.checkedBy = currentUser?.name || h.checkedBy || ''; h.updatedAt = Date.now();
   if (h.status !== 'ARCHIVED') h.status = h.palmData.length > 0 ? 'IN_PROGRESS' : 'PENDING';
   updateMultiHallBadgeUI();
+  if (currentUser && !currentUser.isAdmin && !isArchiveSaveInProgress) {
+    if (staffQueueSyncTimer) clearTimeout(staffQueueSyncTimer);
+    staffQueueSyncTimer = setTimeout(() => { staffQueueSyncTimer = null; syncToExternalCloud(true, true, true); }, 6000);
+  }
 }
 async function handleMultiHallOrdersUpload(e) {
   if (!hasPerm('canNewOrder')) return; const f = e.target.files?.[0]; if (!f) return;
@@ -2530,7 +3155,7 @@ async function handleMultiHallOrdersUpload(e) {
       const name = String(sn || '').trim(); if (!name) return;
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }), im = new Map();
       rows.forEach((r, ri) => { if (!r?.length) return; const c0 = nc(r[0]); if (!c0 || (ri === 0 && (c0.includes("باركود") || c0.includes("كود")))) return; let q = r.length >= 2 ? parseFloat(nd(String(r[1])).replace(/[^\d.-]/g, '')) : 1; if (isNaN(q) || q <= 0) q = 1; im.set(c0, (im.get(c0) || 0) + q); });
-      if (im.size > 0) { const arr = []; let reqSum = 0; im.forEach((q, c) => { reqSum += q; arr.push({ code: c, reqQty: q, note: '' }); }); parsed.push({ id: `HALLQ_${Date.now()}_${idx}`, hallName: name, orderData: arr, palmData: [], swapLog: [], totalItems: arr.length, totalReq: reqSum, status: 'PENDING' }); }
+      if (im.size > 0) { const arr = []; let reqSum = 0; im.forEach((q, c) => { reqSum += q; arr.push({ code: c, reqQty: q, note: '' }); }); parsed.push({ id: `HALLQ_${Date.now()}_${idx}`, hallName: name, orderData: arr, palmData: [], swapLog: [], totalItems: arr.length, totalReq: reqSum, status: 'PENDING', checkedBy: '', updatedAt: Date.now() }); }
     });
     if (parsed.length === 0) { alert("لا توجد بيانات صالحة!"); return; }
     if (hallOrdersQueue.length > 0 && !confirm(`استبدال القائمة الحالية بـ (${parsed.length}) صالة؟`)) return;
@@ -2538,7 +3163,23 @@ async function handleMultiHallOrdersUpload(e) {
     updateMultiHallBadgeUI(); populateArchiveDatalistsAndDropdown(); saveAppState(true); openMultiHallOrdersModal(); showPasteToast(`تم إنشاء (${parsed.length}) صالة ✓`, "");
   } catch (err) { alert("خطأ: " + err.message); } e.target.value = '';
 }
-function openMultiHallOrdersModal() { syncActiveHallToQueue(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal'); }
+async function openMultiHallOrdersModal() {
+  syncActiveHallToQueue(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal');
+  await restoreFromExternalCloud(true); renderMultiHallOrdersModal(currentMultiHallFilter);
+}
+function getHallEffectiveProgress(h) {
+  const curW = String(getCurrentISOWeek()).trim(), normH = normBranchKey(h.hallName);
+  const archMatch = (h.archivedId ? archiveList.find(a => a.id === h.archivedId) : null) || archiveList.find(a => String(a.weekNum || '').trim() === curW && normBranchKey(a.hallName) === normH);
+  let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0;
+  let status = h.status === 'ARCHIVED' ? 'ARCHIVED' : (scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING'), checkedBy = h.checkedBy || '', matchPct = null;
+  if (archMatch) {
+    status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy;
+    const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []);
+    scannedQty = comp.kpis.tSP; if (!reqQty) reqQty = comp.kpis.tRP; matchPct = comp.kpis.mP;
+  } else if (scannedQty > 0) { matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP; }
+  const pct = reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0;
+  return { status, scannedQty, reqQty, pct, matchPct, checkedBy };
+}
 function openHallFromQueue(id) {
   const t = hallOrdersQueue.find(h => h.id === id); if (!t) return; syncActiveHallToQueue();
   activeHallQueueId = t.id; activeEditingArchiveId = null; clearAllSelections();
@@ -2548,20 +3189,25 @@ function openHallFromQueue(id) {
   hide('multiHallOrdersModal'); switchTab('sheet1'); updateEditingArchiveBannerUI(); updateSessionSwapBadgeUI(); updateMultiHallBadgeUI(); recalculateAndRender(true);
   showPasteToast(`تم فتح (${t.hallName}) ✓`, `${t.totalItems} صنف`); setTimeout(() => el('quickPalmInput')?.focus(), 80);
 }
-function openNextPendingHallFromQueue() { syncActiveHallToQueue(); const ci = hallOrdersQueue.findIndex(h => h.id === activeHallQueueId), nh = hallOrdersQueue.slice(ci + 1).find(h => h.status !== 'ARCHIVED') || hallOrdersQueue.find(h => h.status !== 'ARCHIVED' && h.id !== activeHallQueueId); if (nh) openHallFromQueue(nh.id); else showPasteToast("تم إنجاز جميع الصالات 🎉", ""); }
+function openNextPendingHallFromQueue() { syncActiveHallToQueue(); const ci = hallOrdersQueue.findIndex(h => h.id === activeHallQueueId), nh = hallOrdersQueue.slice(ci + 1).find(h => getHallEffectiveProgress(h).status !== 'ARCHIVED') || hallOrdersQueue.find(h => getHallEffectiveProgress(h).status !== 'ARCHIVED' && h.id !== activeHallQueueId); if (nh) openHallFromQueue(nh.id); else showPasteToast("تم إنجاز جميع الصالات 🎉", ""); }
 function clearHallOrdersQueue() { if (hasPerm('canDelete') && hallOrdersQueue.length > 0 && confirm("مسح قائمة الصالات؟")) { hallOrdersQueue = []; activeHallQueueId = null; updateMultiHallBadgeUI(); renderMultiHallOrdersModal('ALL'); saveAppState(true); } }
 function renderMultiHallOrdersModal(mode) {
   if (mode) currentMultiHallFilter = mode; const grid = el('multiHallCardsGrid'); if (!grid) return; const q = nw(el('multiHallSearchInput')?.value || '');
   let cp = 0, cin = 0, ca = 0, sr = 0, ss = 0;
-  hallOrdersQueue.forEach(h => { const hs = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0); sr += h.totalReq; ss += hs; if (h.status === 'ARCHIVED') ca++; else if (hs > 0) cin++; else cp++; });
+  const enriched = hallOrdersQueue.map(h => { const prog = getHallEffectiveProgress(h); sr += prog.reqQty; ss += prog.scannedQty; if (prog.status === 'ARCHIVED') ca++; else if (prog.status === 'IN_PROGRESS') cin++; else cp++; return { h, prog }; });
   if (el('mhCntAll')) el('mhCntAll').textContent = hallOrdersQueue.length; if (el('mhCntPending')) el('mhCntPending').textContent = cp; if (el('mhCntProgress')) el('mhCntProgress').textContent = cin; if (el('mhCntArchived')) el('mhCntArchived').textContent = ca;
-  if (el('mhSumTotalHalls')) el('mhSumTotalHalls').textContent = hallOrdersQueue.length; if (el('mhSumTotalReq')) el('mhSumTotalReq').textContent = sr; if (el('mhSumTotalScn')) el('mhSumTotalScn').textContent = ss; if (el('mhSumChecked')) el('mhSumChecked').textContent = `${ca} / ${hallOrdersQueue.length}`;
+  if (el('mhSumTotalHalls')) el('mhSumTotalHalls').textContent = hallOrdersQueue.length; if (el('mhSumTotalReq')) el('mhSumTotalReq').textContent = sr.toLocaleString(); if (el('mhSumTotalScn')) el('mhSumTotalScn').textContent = ss.toLocaleString(); if (el('mhSumChecked')) el('mhSumChecked').textContent = `${ca + cin} / ${hallOrdersQueue.length} (${ca} مؤرشف)`;
   document.querySelectorAll('.mh-flt-btn').forEach(b => b.className = 'mh-flt-btn btn-soft'); if (el('mhFilterBtn_' + currentMultiHallFilter)) el('mhFilterBtn_' + currentMultiHallFilter).className = 'mh-flt-btn btn-primary';
-  const flt = hallOrdersQueue.filter(h => { const hs = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), st = h.status === 'ARCHIVED' ? 'ARCHIVED' : (hs > 0 ? 'IN_PROGRESS' : 'PENDING'); return (currentMultiHallFilter === 'ALL' || st === currentMultiHallFilter) && (!q || nw(h.hallName).includes(q)); });
-  grid.innerHTML = flt.length === 0 ? `<div class="col-span-full py-12 text-center text-xs font-bold text-slate-400">لا توجد صالات — ارفع ملف التوزيع بالأعلى</div>` : flt.map(h => {
-    const hs = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), pct = h.totalReq > 0 ? Math.min(100, Math.round((hs / h.totalReq) * 100)) : 0, isA = h.id === activeHallQueueId;
-    const badge = isA ? `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مفتوحة</span>` : (h.status === 'ARCHIVED' ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">مؤرشفة ✓</span>` : (hs > 0 ? `<span class="bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-full">${pct}%</span>` : `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">بانتظار التشييك</span>`));
-    return `<div class="border rounded-2xl p-3.5 bg-white shadow-sm flex flex-col justify-between gap-2.5 ${isA ? 'border-indigo-500 ring-2 ring-indigo-200' : ''}"><div class="space-y-1.5"><div class="flex justify-between items-start"><h4 class="font-black text-sm">${safeHtmlText(h.hallName)}</h4>${badge}</div><div class="grid grid-cols-3 gap-1 text-center text-[10.5px]"><div class="bg-slate-50 p-1 rounded">الأصناف<br><b>${h.totalItems}</b></div><div class="bg-sky-50 p-1 rounded">المطلوب<br><b>${h.totalReq}</b></div><div class="bg-blue-50 p-1 rounded">المسحوب<br><b>${hs}</b></div></div></div><button type="button" onclick="openHallFromQueue('${escAttr(h.id)}')" class="btn-primary w-full justify-center !py-1.5 !text-[11px]">فتح وإدخال البالم</button></div>`;
+  const flt = enriched.filter(({ h, prog }) => (currentMultiHallFilter === 'ALL' || prog.status === currentMultiHallFilter) && (!q || nw(`${h.hallName} ${prog.checkedBy}`).includes(q)));
+  grid.innerHTML = flt.length === 0 ? `<div class="col-span-full py-12 text-center text-xs font-bold text-slate-400">لا توجد صالات — ارفع ملف التوزيع بالأعلى</div>` : flt.map(({ h, prog }) => {
+    const isA = h.id === activeHallQueueId;
+    let badge = `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">بانتظار التشييك</span>`;
+    if (isA) badge = `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مفتوحة (${prog.pct}%)</span>`;
+    else if (prog.status === 'ARCHIVED') badge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">مؤرشفة ✓ ${prog.pct}%</span>`;
+    else if (prog.status === 'IN_PROGRESS') badge = `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full">قيد التشييك ${prog.pct}%</span>`;
+    const staffTag = prog.checkedBy ? `<div class="text-[10.5px] font-bold text-indigo-700 flex items-center justify-between bg-indigo-50/70 px-2 py-1 rounded-lg"><span><i class="fa-solid fa-user-check ml-1"></i>${safeHtmlText(prog.checkedBy)}</span>${prog.matchPct !== null ? `<span>دقة: <b>${prog.matchPct}%</b></span>` : ''}</div>` : '';
+    const barColor = prog.status === 'ARCHIVED' ? 'bg-emerald-500' : (prog.pct > 0 ? 'bg-amber-500' : 'bg-slate-200');
+    return `<div class="border rounded-2xl p-3.5 bg-white shadow-sm flex flex-col justify-between gap-2.5 ${isA ? 'border-indigo-500 ring-2 ring-indigo-200' : (prog.status === 'ARCHIVED' ? 'border-emerald-300' : '')}"><div class="space-y-2"><div class="flex justify-between items-start gap-1"><h4 class="font-black text-sm">${safeHtmlText(h.hallName)}</h4>${badge}</div><div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${prog.pct}%"></div></div>${staffTag}<div class="grid grid-cols-3 gap-1 text-center text-[10.5px]"><div class="bg-slate-50 p-1 rounded">الأصناف<br><b>${h.totalItems}</b></div><div class="bg-sky-50 p-1 rounded">المطلوب<br><b>${prog.reqQty}</b></div><div class="bg-blue-50 p-1 rounded">المسحوب<br><b>${prog.scannedQty}</b></div></div></div><button type="button" onclick="openHallFromQueue('${escAttr(h.id)}')" class="btn-primary w-full justify-center !py-1.5 !text-[11px]">${prog.status === 'ARCHIVED' ? 'فتح ومراجعة التشييك' : 'فتح وإدخال البالم'}</button></div>`;
   }).join('');
 }
 </script>
