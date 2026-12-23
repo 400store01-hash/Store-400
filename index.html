@@ -62,9 +62,8 @@ body.no-perm-admin .perm-admin-only,body.no-perm-new-order .perm-new-order,body.
 .receipt-paper{width:100%;max-width:325px;margin:0 auto;padding:18px;background:#ffffff;color:#000000;border:2.5px dashed #0f172a!important;border-radius:12px;box-shadow:0 12px 28px -6px rgba(0,0,0,.12);line-height:1.5;font-size:13px}
 .receipt-dashed-line{border-bottom:1.5px dashed #1e293b;margin:10px 0}
 body.customer-guest-mode header,body.customer-guest-mode #pasteToast,body.customer-guest-mode .modal-backdrop:not(#customerPortalModal){display:none!important}
-body.returns-records-only-mode header,body.returns-records-only-mode #pasteToast,body.returns-records-only-mode #tab-returns > :not(#ret-subpanel-records){display:none!important}
-body.returns-records-only-mode #tab-returns{display:block!important}
-body.returns-records-only-mode #ret-subpanel-records{display:block!important}
+body.returns-records-only-mode header,body.returns-records-only-mode #pasteToast,body.returns-records-only-mode #mainPrintContainer > :not(#tab-returns),body.returns-records-only-mode #tab-returns > :not(#ret-subpanel-records){display:none!important}
+body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-subpanel-records{display:block!important}
 @media screen{
   body.dark-mode{--bg-page:#0b0f19;--bg-card:#131b2c;--bg-subtle:#0f172a;--border:#23304a;--text-main:#f1f5f9;--text-muted:#94a3b8;background:var(--bg-page)!important;color:var(--text-main)!important}
   body.dark-mode .erp-card,body.dark-mode .bg-white,body.dark-mode .kpi-filter-card{background:#131b2c!important;border-color:#23304a!important;color:#f1f5f9!important}
@@ -87,11 +86,12 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
 .basic-print-summary{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11.5px}
 .basic-print-summary td{border:1px solid #000!important;padding:6px 8px;text-align:center;color:#000!important}
 @media print{
+  @page{size:A4 portrait;margin:8mm}
   body.printing-thermal-receipt{background:#ffffff!important;margin:0!important;padding:0!important}
   body.printing-thermal-receipt #mainAppWrapper,body.printing-thermal-receipt .modal-backdrop:not(#retReceiptModal),body.printing-thermal-receipt #pasteToast,body.printing-thermal-receipt .no-print{display:none!important}
   body.printing-thermal-receipt #retReceiptModal{display:block!important;position:static!important;background:transparent!important;padding:0!important;margin:0!important}
   body.printing-thermal-receipt #retReceiptPrintArea{box-shadow:none!important;border:2.5px dashed #000000!important;border-radius:8px!important;max-width:72mm!important;width:72mm!important;padding:4mm!important;margin:0 auto!important;font-size:12px!important;color:#000!important;background:#ffffff!important}
-  body:not(.printing-thermal-receipt){@page{size:A4 portrait;margin:8mm}background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
+  body:not(.printing-thermal-receipt){background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
   body:not(.printing-thermal-receipt) .no-print,body:not(.printing-thermal-receipt) #mainAppWrapper,body:not(.printing-thermal-receipt) .modal-backdrop,body:not(.printing-thermal-receipt) #pasteToast{display:none!important}
   body:not(.printing-thermal-receipt) #dedicatedPrintArea{display:block!important;width:100%!important}
 }
@@ -243,12 +243,12 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
       <div>
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-store text-indigo-600"></i><span>طلبات الصالات ومتابعة تشييك الموظفين</span></h3>
-        <p id="multiHallMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">يُحدَّث تلقائياً بنسبة سحب ومطابقة كل صالة واسم الموظف الذي شيّكها</p>
+        <p id="multiHallMetaSubtitle" class="text-[11px] text-slate-500 mt-0.5">يُحدَّث تلقائياً بنسبة سحب ومطابقة كل صالة واسم الموظف الذي شيّكها (حذف الملف لا يؤثر على الأرشيف)</p>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="openMultiHallOrdersModal()" class="btn-soft !text-emerald-700" title="تحديث من السحابة"><i class="fa-solid fa-rotate"></i><span>تحديث الحالة</span></button>
         <button type="button" onclick="document.getElementById('multiHallOrdersFileInput').click()" class="perm-new-order btn-primary"><i class="fa-solid fa-file-excel"></i><span>رفع ملف الطلبات (.xlsx)</span></button>
-        <button type="button" onclick="clearHallOrdersQueue()" class="perm-delete btn-soft !text-rose-600" title="مسح القائمة"><i class="fa-solid fa-trash-can"></i></button>
+        <button type="button" onclick="clearHallOrdersQueue()" class="perm-delete btn-soft !text-rose-600" title="مسح ملف الطلبيات دون التأثير على الأرشيف"><i class="fa-solid fa-trash-can"></i></button>
         <button type="button" onclick="hide('multiHallOrdersModal')" class="text-slate-400 hover:text-slate-700 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
@@ -418,7 +418,7 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">رقم الأسبوع *</label>
-          <input type="text" id="archWeekNum" list="weeksHistoryList" placeholder="مثال: 48" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold outline-none focus:border-indigo-600">
+          <input type="text" id="archWeekNum" list="weeksHistoryList" placeholder="مثال: 51" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold outline-none focus:border-indigo-600">
           <datalist id="weeksHistoryList"></datalist>
         </div>
         <div>
@@ -608,7 +608,7 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
             <span>•</span>
             <span><span data-label-id="lbl_order_ref_prefix" class="editable-label">الصالة: </span><strong contenteditable="true" id="orderRefTitle" oninput="recalculateAndRender(false)" onblur="recalculateAndRender(false)" class="text-slate-800 px-1 rounded hover:bg-slate-100">طلبية جديدة</strong></span>
             <span>•</span>
-            <span contenteditable="true" id="headerDateText" class="font-mono text-slate-600" dir="ltr">13/12/2026</span>
+            <span contenteditable="true" id="headerDateText" class="font-mono text-slate-600" dir="ltr">23/12/2026</span>
             <span id="reportHeaderTitle" data-label-id="lbl_report_header_title" class="editable-label hidden">تقرير التشييك والمطابقة </span>
           </div>
         </div>
@@ -934,6 +934,7 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
             <button type="button" onclick="retSwitchSubView('records')" id="ret-subbtn-records" class="btn-soft !py-1.5"><i class="fa-solid fa-table-list"></i><span>سجل القطع</span></button>
             <button type="button" onclick="retSwitchSubView('inquiry')" id="ret-subbtn-inquiry" class="btn-soft !py-1.5"><i class="fa-solid fa-magnifying-glass-chart"></i><span>الاستعلام البصري</span></button>
             <button type="button" onclick="retExportExcel()" class="btn-soft !py-1.5 !text-emerald-700"><i class="fa-solid fa-file-excel"></i><span>تصدير Excel</span></button>
+            <button type="button" onclick="retRenumberFromOne()" class="btn-soft !py-1.5 !text-indigo-700 perm-admin-only" title="إعادة ترقيم السجلات من #1 مع الحفاظ على البيانات"><i class="fa-solid fa-arrow-down-1-9"></i><span>إعادة الترقيم</span></button>
             <button type="button" onclick="retResetAll()" class="btn-soft !py-1.5 !text-rose-600 perm-delete"><i class="fa-solid fa-trash-can"></i><span>تصفير</span></button>
           </div>
         </div>
@@ -1285,7 +1286,7 @@ body.returns-records-only-mode #ret-subpanel-records{display:block!important}
 </div>
 
 <script id="embeddedStateScript">
-window.INITIAL_APP_STATE={dbVersion:56,labelsLocked:true,customLabels:{},catalogList:[],shortcutList:[],orderData:[],palmData:[],archiveList:[],restoreRequestsList:[],blockRulesList:[],blockBranchHeaders:[],blockFileMetaInfo:{fileName:"",dateLabel:"",weekLabel:""},hallOrdersQueue:[],hallOrdersFileMeta:{fileName:"",loadedAt:"",totalHalls:0},logo:"",settings:{password:"400",pasteMode:"append",soundEnabled:true,theme:"light",cloudWebhookUrl:"https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec",usersList:[{id:"USR_ADMIN",name:"المدير العام",password:"400",isAdmin:true,perms:{canNewOrder:true,canApproveWrong:true,canSwap:true,canSaveArchive:true,canViewArchive:true,canViewArchiveOnly:false,canViewAllWeeks:true,canDelete:true,canViewCatalog:true,canViewShortcuts:true,canViewAnalytics:true,canViewSettings:true,canEditCurrentWeekArchive:true,canTrackReturnsStatus:true,canEditReturns:true}}]}};
+window.INITIAL_APP_STATE={dbVersion:58,labelsLocked:true,customLabels:{},catalogList:[],shortcutList:[],orderData:[],palmData:[],archiveList:[],restoreRequestsList:[],blockRulesList:[],blockBranchHeaders:[],blockFileMetaInfo:{fileName:"",dateLabel:"",weekLabel:""},hallOrdersQueue:[],hallOrdersFileMeta:{fileName:"",loadedAt:"",totalHalls:0,weekNum:"",batchId:0},logo:"",settings:{password:"400",pasteMode:"append",soundEnabled:true,theme:"light",cloudWebhookUrl:"https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec",usersList:[{id:"USR_ADMIN",name:"المدير العام",password:"400",isAdmin:true,perms:{canNewOrder:true,canApproveWrong:true,canSwap:true,canSaveArchive:true,canViewArchive:true,canViewArchiveOnly:false,canViewAllWeeks:true,canDelete:true,canViewCatalog:true,canViewShortcuts:true,canViewAnalytics:true,canViewSettings:true,canEditCurrentWeekArchive:true,canTrackReturnsStatus:true,canEditReturns:true}}]}};
 </script>
 <script>
 const el = id => document.getElementById(id), hide = id => { const e = el(id); if (e) { e.classList.remove('active'); e.style.display = 'none'; } }, show = id => { const e = el(id); if (e) { e.classList.add('active'); e.style.display = 'flex'; } };
@@ -1302,7 +1303,7 @@ function closeAllNavSubMenus() { document.querySelectorAll('.nav-sub-dropdown').
 
 let catalogList = [], shortcutList = [], orderData = [], palmData = [], archiveList = [], restoreRequestsList = [], currentSessionSwapLog = [];
 let blockRulesList = [], blockBranchHeaders = [], blockFileMetaInfo = { fileName: '', dateLabel: '', weekLabel: '' };
-let hallOrdersQueue = [], hallOrdersFileMeta = { fileName: '', loadedAt: '', totalHalls: 0 }, activeHallQueueId = null, currentMultiHallFilter = 'ALL';
+let hallOrdersQueue = [], hallOrdersFileMeta = { fileName: '', loadedAt: '', totalHalls: 0, weekNum: '', batchId: 0 }, activeHallQueueId = null, currentMultiHallFilter = 'ALL';
 let weeklyStockMap = new Map(), weeklyStockByShortMap = new Map(), weeklyStockByNoSeasonMap = new Map();
 let weeklyStockMeta = { fileName: '', loadedAt: '', totalSkus: 0, mainTotal: 0 }, showOtherWarehousesInModal = false;
 let catByExactCodeMap = new Map(), shortCodeToMainsMap = new Map(), mainCodeToShortMap = new Map(), shortCodeToNameMap = new Map();
@@ -1324,7 +1325,7 @@ let currentPrintContext = 'CURRENT', currentManualPasteMode = 'order', filteredP
 let currentFilter = 'ALL', activeTab = 'sheet1', targetPasteOverride = 'order';
 const DEFAULT_CLOUD_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec";
 let appSettings = { password: "400", pasteMode: "append", soundEnabled: true, theme: "light", cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, usersList: JSON.parse(JSON.stringify(DEFAULT_USERS_LIST)) };
-let currentDbVersion = 56;
+let currentDbVersion = 58;
 const ROW_HEIGHT = 36, VISIBLE_BUFFER = 35, DB_NAME = "AhmadDB", DB_STORE = "Store", ADMIN_MASTER_SECRET_CODE = "400#999";
 const RET_STORAGE_KEY = 'returns_system_clean_v2';
 let retRecords = [], retRetrievalMode = 'serial', retLoadedSerial = null, retInquirySerial = null, retNewImageDataUrl = '', isCustomerGuestMode = false;
@@ -1387,14 +1388,14 @@ function applyRolePermissionsUI() {
   if (archSub) archSub.textContent = (!isA && !hasPerm('canViewAllWeeks')) ? `صلاحيتك تعرض تقارير الأسبوع الحالي فقط (الأسبوع ${getCurrentISOWeek()})` : `يعرض إجمالي الطلبية الأسبوعية والكمية المرسلة لكل أسبوع وصالة`;
   if ((activeTab === 'requests' && !isA) || (activeTab === 'hallsmap' && !isA) || (activeTab === 'sheet5' && !hasPerm('canViewSettings')) || (activeTab === 'archive' && !hasPerm('canViewArchive')) || (activeTab === 'analytics' && !hasPerm('canViewAnalytics')) || (activeTab === 'sheet3' && !hasPerm('canViewCatalog')) || (activeTab === 'sheet4' && !hasPerm('canViewShortcuts'))) switchTab('sheet1');
 
-  const isRecordsOnlyTracker = Boolean(currentUser && !isA && !hasPerm('canNewOrder') && !hasPerm('canEditReturns') && hasPerm('canTrackReturnsStatus'));
+  const isRecordsOnlyTracker = Boolean(currentUser && !isA && !hasPerm('canNewOrder') && !hasPerm('canEditReturns') && !Boolean(currentUser.perms?.canViewArchiveOnly) && hasPerm('canTrackReturnsStatus'));
   isReturnsRecordsOnlyStaff = isRecordsOnlyTracker;
   document.body.classList.toggle('returns-records-only-mode', isRecordsOnlyTracker);
   if (el('btn-records-only-logout')) el('btn-records-only-logout').classList.toggle('hidden', !isRecordsOnlyTracker);
   if (isRecordsOnlyTracker) {
     switchTab('returns');
     retSwitchSubView('records');
-  } else if (!isA && !hasPerm('canNewOrder') && (hasPerm('canTrackReturnsStatus') || hasPerm('canEditReturns'))) {
+  } else if (!isA && !hasPerm('canNewOrder') && !Boolean(currentUser.perms?.canViewArchiveOnly) && (hasPerm('canTrackReturnsStatus') || hasPerm('canEditReturns'))) {
     if (activeTab === 'sheet1') switchTab('returns');
   }
 
@@ -1586,7 +1587,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (trackSerial && trackKey) { hide('passwordModal'); await activateCustomerCloudTrackView(trackSerial, trackKey, true); return; }
   try {
     const cloudUrl = (appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim();
-    const res = await fetch(cloudUrl), cloudData = await res.json();
+    const res = await fetch(`${cloudUrl}?t=${Date.now()}`), cloudData = await res.json();
     if (cloudData?.settings?.usersList && Array.isArray(cloudData.settings.usersList)) { appSettings.usersList = cloudData.settings.usersList; ensureUsersListInitialized(); }
   } catch (e) {}
 });
@@ -1609,7 +1610,7 @@ async function initApp() {
   const emb = window.INITIAL_APP_STATE || {}, svd = await loadFromIndexedDB();
   let st = (emb?.catalogList?.length > 0 && (!svd || !svd.dbVersion || emb.dbVersion > svd.dbVersion)) ? emb : (svd || emb);
   if (st) {
-    currentDbVersion = st.dbVersion || 56;
+    currentDbVersion = st.dbVersion || 58;
     if (st.labelsLocked !== undefined) isLabelsLocked = st.labelsLocked;
     if (st.customLabels) customLabelsMap = st.customLabels;
     catalogList = Array.isArray(st.catalogList) ? st.catalogList : [];
@@ -1620,7 +1621,9 @@ async function initApp() {
     blockBranchHeaders = Array.isArray(st.blockBranchHeaders) ? st.blockBranchHeaders : [];
     blockFileMetaInfo = st.blockFileMetaInfo || { fileName: '', dateLabel: '', weekLabel: '' };
     hallOrdersQueue = Array.isArray(st.hallOrdersQueue) ? st.hallOrdersQueue : [];
-    hallOrdersFileMeta = st.hallOrdersFileMeta || { fileName: '', loadedAt: '', totalHalls: 0 };
+    hallOrdersFileMeta = st.hallOrdersFileMeta || { fileName: '', loadedAt: '', totalHalls: 0, weekNum: '', batchId: 0 };
+    if (hallOrdersFileMeta.batchId === undefined) hallOrdersFileMeta.batchId = 0;
+    if (hallOrdersFileMeta.weekNum === undefined) hallOrdersFileMeta.weekNum = '';
     if (st.settings) { const pu = appSettings.usersList; appSettings = { ...appSettings, ...st.settings }; if (!Array.isArray(appSettings.usersList) || appSettings.usersList.length === 0) appSettings.usersList = pu; }
     const lg = st.logo || localStorage.getItem('company400_logo');
     if (lg && el('logoImg')) { el('logoImg').src = lg; el('logoImg').classList.remove('hidden'); if (el('logoPlaceholder')) el('logoPlaceholder').classList.add('hidden'); }
@@ -1912,34 +1915,82 @@ function applyRuleStageApprovals() {
   list.forEach(it => { const cs = nc(it.oC), cm = nc(it.sC), nt = `${it.shortRuleNote} (${cm}) عدد (${it.scannedQty})`; if (saveSc) shortcutList.unshift({ shortCode: cs, mainCode: cm, name: it.oN }); transferPalmScanToTargetOrderCode(cm, cs, it.scannedQty); if (orderData[it.tI]) orderData[it.tI].note = orderData[it.tI].note ? `${orderData[it.tI].note} | ${nt}` : nt; recordSessionSwap('مطابقة المشابه', cs, cm, it.scannedQty, it.shortRuleNote); });
   deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); populateRuleStageCandidates(); playScanSound('MATCH');
 }
-
 const OTHER_WH_NAMES_ORDERED = ['حجوزات', 'معلقات', 'مرتجعات', 'حجز مبيعات', 'جملة', 'تصوير', 'المدير', 'مدرسي', 'لوازم', 'صالة أونلاين'];
 function rebuildWeeklyStockSecondaryIndexes() {
-  weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear(); if (!weeklyStockMap || weeklyStockMap.size === 0) return;
-  weeklyStockMap.forEach((item, barcode) => { const entry = { code: barcode, ...item }; if (item.sc && item.sc !== '-') { const cleanSc = nc(item.sc); if (cleanSc) { weeklyStockByShortMap.set(cleanSc, entry); const noZeroSc = cleanSc.replace(/^0+/, ''); if (noZeroSc && !weeklyStockByShortMap.has(noZeroSc)) weeklyStockByShortMap.set(noZeroSc, entry); } } const nsk = gNSK(barcode); if (nsk && !weeklyStockByNoSeasonMap.has(nsk)) weeklyStockByNoSeasonMap.set(nsk, entry); });
+  weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear();
+  if (!weeklyStockMap || weeklyStockMap.size === 0) return;
+  weeklyStockMap.forEach((item, barcode) => {
+    const entry = { code: barcode, ...item };
+    if (item.sc && item.sc !== '-') {
+      const cleanSc = nc(item.sc);
+      if (cleanSc) {
+        weeklyStockByShortMap.set(cleanSc, entry);
+        const noZeroSc = cleanSc.replace(/^0+/, '');
+        if (noZeroSc && !weeklyStockByShortMap.has(noZeroSc)) weeklyStockByShortMap.set(noZeroSc, entry);
+      }
+    }
+    const nsk = gNSK(barcode);
+    if (nsk && !weeklyStockByNoSeasonMap.has(nsk)) weeklyStockByNoSeasonMap.set(nsk, entry);
+  });
 }
 function getWeeklyStockForCode(code) {
-  if (!weeklyStockMap || weeklyStockMap.size === 0) return null; const c = nc(code); if (!c) return null;
-  if (weeklyStockMap.has(c)) return weeklyStockMap.get(c); if (weeklyStockByShortMap.has(c)) return weeklyStockByShortMap.get(c);
-  const noZeroC = c.replace(/^0+/, ''); if (noZeroC && weeklyStockByShortMap.has(noZeroC)) return weeklyStockByShortMap.get(noZeroC);
-  const info = bCI(c); if (info.mC && weeklyStockMap.has(info.mC)) return weeklyStockMap.get(info.mC); if (info.aS && weeklyStockByShortMap.has(nc(info.aS))) return weeklyStockByShortMap.get(nc(info.aS));
-  if (info.aM && info.aM.size > 0) { for (const lc of info.aM) { const nlc = nc(lc); if (weeklyStockMap.has(nlc)) return weeklyStockMap.get(nlc); if (weeklyStockByShortMap.has(nlc)) return weeklyStockByShortMap.get(nlc); } }
-  const nsk = gNSK(info.mC || c); return (nsk && weeklyStockByNoSeasonMap.has(nsk)) ? weeklyStockByNoSeasonMap.get(nsk) : null;
+  if (!weeklyStockMap || weeklyStockMap.size === 0) return null;
+  const c = nc(code); if (!c) return null;
+  if (weeklyStockMap.has(c)) return weeklyStockMap.get(c);
+  if (weeklyStockByShortMap.has(c)) return weeklyStockByShortMap.get(c);
+  const noZeroC = c.replace(/^0+/, '');
+  if (noZeroC && weeklyStockByShortMap.has(noZeroC)) return weeklyStockByShortMap.get(noZeroC);
+  const info = bCI(c);
+  if (info.mC && weeklyStockMap.has(info.mC)) return weeklyStockMap.get(info.mC);
+  if (info.aS && weeklyStockByShortMap.has(nc(info.aS))) return weeklyStockByShortMap.get(nc(info.aS));
+  if (info.aM && info.aM.size > 0) {
+    for (const lc of info.aM) {
+      const nlc = nc(lc);
+      if (weeklyStockMap.has(nlc)) return weeklyStockMap.get(nlc);
+      if (weeklyStockByShortMap.has(nlc)) return weeklyStockByShortMap.get(nlc);
+    }
+  }
+  const nsk = gNSK(info.mC || c);
+  return (nsk && weeklyStockByNoSeasonMap.has(nsk)) ? weeklyStockByNoSeasonMap.get(nsk) : null;
 }
 function updateWeeklyStockUI() {
-  rebuildWeeklyStockSecondaryIndexes(); const cnt = weeklyStockMap.size;
-  if (el('weeklyStockCountBadge')) el('weeklyStockCountBadge').textContent = cnt.toLocaleString(); if (el('wsSumFileName')) el('wsSumFileName').textContent = weeklyStockMeta.fileName || '-'; if (el('wsSumSkuCount')) el('wsSumSkuCount').textContent = cnt.toLocaleString(); if (el('wsSumMainTotal')) el('wsSumMainTotal').textContent = (weeklyStockMeta.mainTotal || 0).toLocaleString(); if (el('wsSumLoadedAt')) el('wsSumLoadedAt').textContent = weeklyStockMeta.loadedAt || '-';
-  const sub = el('weeklyStockMetaSubtitle'); if (sub) sub.innerHTML = cnt > 0 ? `محمّل: <b>${safeHtmlText(weeklyStockMeta.fileName)}</b> (${cnt.toLocaleString()} كود | رصيد الرئيسي: <b>${(weeklyStockMeta.mainTotal || 0).toLocaleString()}</b>)` : 'ارفع ملف المخزون الأسبوعي (.xlsx / .xlsb) قبل بدء التشييك لعرض رصيد المخزن الرئيسي فقط';
+  rebuildWeeklyStockSecondaryIndexes();
+  const cnt = weeklyStockMap.size;
+  if (el('weeklyStockCountBadge')) el('weeklyStockCountBadge').textContent = cnt.toLocaleString();
+  if (el('wsSumFileName')) el('wsSumFileName').textContent = weeklyStockMeta.fileName || '-';
+  if (el('wsSumSkuCount')) el('wsSumSkuCount').textContent = cnt.toLocaleString();
+  if (el('wsSumMainTotal')) el('wsSumMainTotal').textContent = (weeklyStockMeta.mainTotal || 0).toLocaleString();
+  if (el('wsSumLoadedAt')) el('wsSumLoadedAt').textContent = weeklyStockMeta.loadedAt || '-';
+  const sub = el('weeklyStockMetaSubtitle');
+  if (sub) sub.innerHTML = cnt > 0 ? `محمّل: <b>${safeHtmlText(weeklyStockMeta.fileName)}</b> (${cnt.toLocaleString()} كود | رصيد الرئيسي: <b>${(weeklyStockMeta.mainTotal || 0).toLocaleString()}</b>)` : 'ارفع ملف المخزون الأسبوعي (.xlsx / .xlsb) قبل بدء التشييك لعرض رصيد المخزن الرئيسي فقط';
 }
-function openWeeklyStockModal() { showOtherWarehousesInModal = false; if (el('btnToggleModalOtherWh')) el('btnToggleModalOtherWh').innerHTML = `<i class="fa-solid fa-layer-group"></i><span>إظهار باقي المستودعات</span>`; el('wsOtherWhColHeader')?.classList.add('hidden'); updateWeeklyStockUI(); renderWeeklyStockModalTable(); show('weeklyStockModal'); }
-function toggleWeeklyStockModalOtherWh() { showOtherWarehousesInModal = !showOtherWarehousesInModal; const btn = el('btnToggleModalOtherWh'), hdr = el('wsOtherWhColHeader'); if (btn) btn.innerHTML = showOtherWarehousesInModal ? `<i class="fa-solid fa-eye-slash"></i><span>إخفاء باقي المستودعات</span>` : `<i class="fa-solid fa-layer-group"></i><span>إظهار باقي المستودعات</span>`; if (hdr) hdr.classList.toggle('hidden', !showOtherWarehousesInModal); renderWeeklyStockModalTable(); }
+function openWeeklyStockModal() {
+  showOtherWarehousesInModal = false;
+  if (el('btnToggleModalOtherWh')) el('btnToggleModalOtherWh').innerHTML = `<i class="fa-solid fa-layer-group"></i><span>إظهار باقي المستودعات</span>`;
+  el('wsOtherWhColHeader')?.classList.add('hidden');
+  updateWeeklyStockUI(); renderWeeklyStockModalTable(); show('weeklyStockModal');
+}
+function toggleWeeklyStockModalOtherWh() {
+  showOtherWarehousesInModal = !showOtherWarehousesInModal;
+  const btn = el('btnToggleModalOtherWh'), hdr = el('wsOtherWhColHeader');
+  if (btn) btn.innerHTML = showOtherWarehousesInModal ? `<i class="fa-solid fa-eye-slash"></i><span>إخفاء باقي المستودعات</span>` : `<i class="fa-solid fa-layer-group"></i><span>إظهار باقي المستودعات</span>`;
+  if (hdr) hdr.classList.toggle('hidden', !showOtherWarehousesInModal);
+  renderWeeklyStockModalTable();
+}
 function renderWeeklyStockModalTable() {
-  const tb = el('weeklyStockModalTbody'); if (!tb) return; const colSpan = showOtherWarehousesInModal ? 6 : 5;
+  const tb = el('weeklyStockModalTbody'); if (!tb) return;
+  const colSpan = showOtherWarehousesInModal ? 6 : 5;
   if (weeklyStockMap.size === 0) { tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-12 text-slate-400 font-bold">لم يتم رفع ملف مخزون الأسبوع بعد</td></tr>`; return; }
   const q = nw(el('weeklyStockSearchInput')?.value || ''), matched = [];
-  for (const [code, item] of weeklyStockMap.entries()) { if (!q || nw(`${code} ${item.sc || ''} ${item.name || ''}`).includes(q)) { matched.push({ code, ...item }); if (matched.length >= 120) break; } }
+  for (const [code, item] of weeklyStockMap.entries()) {
+    if (!q || nw(`${code} ${item.sc || ''} ${item.name || ''}`).includes(q)) { matched.push({ code, ...item }); if (matched.length >= 120) break; }
+  }
   if (matched.length === 0) { tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-10 text-slate-400 font-bold">لا توجد نتائج مطابقة للبحث</td></tr>`; return; }
-  tb.innerHTML = matched.map((it, idx) => { const otherEntries = Object.entries(it.others || {}).filter(([, v]) => v !== 0); const otherCell = showOtherWarehousesInModal ? `<td>${otherEntries.length > 0 ? otherEntries.map(([k, v]) => `<span class="inline-block bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10.5px] font-bold m-0.5">${safeHtmlText(k)}: <b>${v}</b></span>`).join('') : '<span class="text-slate-400 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>'}</td>` : ''; return `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700 select-text">${safeHtmlText(it.code)}</td><td class="text-center font-mono text-xs select-text">${safeHtmlText(it.sc || '-')}</td><td class="font-semibold">${safeHtmlText(it.name || '-')}</td><td class="text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-black ${it.main > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${it.main}</span></td>${otherCell}</tr>`; }).join('');
+  tb.innerHTML = matched.map((it, idx) => {
+    const otherEntries = Object.entries(it.others || {}).filter(([, v]) => v !== 0);
+    const otherCell = showOtherWarehousesInModal ? `<td>${otherEntries.length > 0 ? otherEntries.map(([k, v]) => `<span class="inline-block bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-[10.5px] font-bold m-0.5">${safeHtmlText(k)}: <b>${v}</b></span>`).join('') : '<span class="text-slate-400 text-[11px]">لا يوجد رصيد في المستودعات الأخرى</span>'}</td>` : '';
+    return `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700 select-text">${safeHtmlText(it.code)}</td><td class="text-center font-mono text-xs select-text">${safeHtmlText(it.sc || '-')}</td><td class="font-semibold">${safeHtmlText(it.name || '-')}</td><td class="text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-black ${it.main > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${it.main}</span></td>${otherCell}</tr>`;
+  }).join('');
 }
 async function handleWeeklyStockUpload(event) {
   const file = event.target.files?.[0]; if (!file) return;
@@ -1950,10 +2001,14 @@ async function handleWeeklyStockUpload(event) {
     const targetSheet = wb.SheetNames.find(n => nw(n).includes('مخزون عدد')) || wb.SheetNames[0];
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheet], { header: 1, defval: '', raw: true });
     let headerRowIdx = -1;
-    for (let r = 0; r < Math.min(20, rows.length); r++) { const row = rows[r] || []; if (row.some(cell => nw(cell) === 'باركود' || nw(cell) === 'BARCODE') && row.some(cell => nw(cell) === 'رئيسي')) { headerRowIdx = r; break; } }
+    for (let r = 0; r < Math.min(20, rows.length); r++) {
+      const row = rows[r] || [];
+      if (row.some(cell => nw(cell) === 'باركود' || nw(cell) === 'BARCODE') && row.some(cell => nw(cell) === 'رئيسي')) { headerRowIdx = r; break; }
+    }
     if (headerRowIdx === -1) { alert("لم يتم العثور على صف العناوين (باركود + رئيسي)!"); event.target.value = ''; return; }
     const hdr = rows[headerRowIdx].map(c => String(c || '').replace(/[\u200E\u200F]/g, '').trim()), idxOf = (label) => hdr.findIndex(h => nw(h) === nw(label));
-    const colBarcode = idxOf('باركود'), colMain = idxOf('رئيسي'); if (colBarcode === -1 || colMain === -1) { alert("تعذر تحديد عمود (باركود) أو عمود (رئيسي)!"); event.target.value = ''; return; }
+    const colBarcode = idxOf('باركود'), colMain = idxOf('رئيسي');
+    if (colBarcode === -1 || colMain === -1) { alert("تعذر تحديد عمود (باركود) أو عمود (رئيسي)!"); event.target.value = ''; return; }
     const colShort = idxOf('كود مختصر'), colName = idxOf('اسم الصنف'), colStory = idxOf('قصة'), colSize = idxOf('قياس'), colColor = idxOf('اللون'), colColorNum = idxOf('رقم اللون'), colMold = idxOf('قالب'), colDrop = idxOf('دروب'), colMat = idxOf('الخامة'), colSeason = idxOf('الموسم');
     const otherCols = []; OTHER_WH_NAMES_ORDERED.forEach(whName => { const ci = idxOf(whName); if (ci !== -1) otherCols.push({ name: whName, idx: ci }); });
     const newMap = new Map(); let mainSum = 0, addedCat = 0, addedShort = 0;
@@ -1966,18 +2021,31 @@ async function handleWeeklyStockUpload(event) {
       const othersObj = {}; otherCols.forEach(oc => { const rawV = row[oc.idx], val = (typeof rawV === 'number') ? rawV : parseNumCell(rawV); if (val !== 0) othersObj[oc.name] = val; });
       newMap.set(barcode, { sc, name, main: mainQty, others: othersObj });
       if (enrichCat) {
-        if (!catExisting.has(barcode)) { catExisting.add(barcode); catalogList.push(nCat({ code: barcode, name: name || '-', story: colStory !== -1 ? String(row[colStory] || '-') : '-', size: colSize !== -1 ? String(row[colSize] || '-') : '-', color: colColor !== -1 ? String(row[colColor] || '-') : '-', colorNum: colColorNum !== -1 ? String(row[colColorNum] || '-') : '-', mold: colMold !== -1 ? String(row[colMold] || '-') : '-', drop: colDrop !== -1 ? String(row[colDrop] || '-') : '-', material: colMat !== -1 ? String(row[colMat] || '-') : '-', season: colSeason !== -1 ? String(row[colSeason] || '-') : '-' })); addedCat++; }
+        if (!catExisting.has(barcode)) {
+          catExisting.add(barcode);
+          catalogList.push(nCat({ code: barcode, name: name || '-', story: colStory !== -1 ? String(row[colStory] || '-') : '-', size: colSize !== -1 ? String(row[colSize] || '-') : '-', color: colColor !== -1 ? String(row[colColor] || '-') : '-', colorNum: colColorNum !== -1 ? String(row[colColorNum] || '-') : '-', mold: colMold !== -1 ? String(row[colMold] || '-') : '-', drop: colDrop !== -1 ? String(row[colDrop] || '-') : '-', material: colMat !== -1 ? String(row[colMat] || '-') : '-', season: colSeason !== -1 ? String(row[colSeason] || '-') : '-' }));
+          addedCat++;
+        }
         if (sc && sc !== '-' && !shortExisting.has(`${sc}__${barcode}`)) { shortExisting.add(`${sc}__${barcode}`); shortcutList.push({ shortCode: sc, mainCode: barcode, name: name || '' }); addedShort++; }
       }
     }
-    weeklyStockMap = newMap; weeklyStockMeta = { fileName: file.name, loadedAt: `${getTodayFormatted()} ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`, totalSkus: newMap.size, mainTotal: Math.round(mainSum) };
-    rebuildWeeklyStockSecondaryIndexes(); await saveWeeklyStockToIDB({ entries: Array.from(newMap.entries()), meta: weeklyStockMeta });
+    weeklyStockMap = newMap;
+    weeklyStockMeta = { fileName: file.name, loadedAt: `${getTodayFormatted()} ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`, totalSkus: newMap.size, mainTotal: Math.round(mainSum) };
+    rebuildWeeklyStockSecondaryIndexes();
+    await saveWeeklyStockToIDB({ entries: Array.from(newMap.entries()), meta: weeklyStockMeta });
     if (addedCat > 0 || addedShort > 0) { rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); if (currentUser?.isAdmin) saveAppState(true); }
-    updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false); showPasteToast("تم تحميل مخزون الأسبوع ✓", `${newMap.size.toLocaleString()} كود | الرئيسي: ${Math.round(mainSum).toLocaleString()}`);
+    updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false);
+    showPasteToast("تم تحميل مخزون الأسبوع ✓", `${newMap.size.toLocaleString()} كود | الرئيسي: ${Math.round(mainSum).toLocaleString()}`);
   } catch (err) { alert("تعذر قراءة ملف المخزون: " + (err?.message || err)); }
   event.target.value = '';
 }
-async function clearWeeklyStockData() { if (!hasPerm('canDelete') || weeklyStockMap.size === 0 || !confirm("مسح بيانات مخزون الأسبوع المحفوظة؟")) return; weeklyStockMap.clear(); weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear(); weeklyStockMeta = { fileName: '', loadedAt: '', totalSkus: 0, mainTotal: 0 }; await saveWeeklyStockToIDB({ entries: [], meta: weeklyStockMeta }); updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false); }
+async function clearWeeklyStockData() {
+  if (!hasPerm('canDelete') || weeklyStockMap.size === 0 || !confirm("مسح بيانات مخزون الأسبوع المحفوظة؟")) return;
+  weeklyStockMap.clear(); weeklyStockByShortMap.clear(); weeklyStockByNoSeasonMap.clear();
+  weeklyStockMeta = { fileName: '', loadedAt: '', totalSkus: 0, mainTotal: 0 };
+  await saveWeeklyStockToIDB({ entries: [], meta: weeklyStockMeta });
+  updateWeeklyStockUI(); renderWeeklyStockModalTable(); recalculateAndRender(false);
+}
 
 function openStatusDetailsModal(idx) {
   if (!lastCalculatedSummary) recalculateAndRender(false);
@@ -1998,8 +2066,29 @@ function openStatusDetailsModal(idx) {
 }
 function closeStatusDetailsModal() { hide('statusDetailsModal'); currentModalOrderIdx = null; }
 function saveOrderRowNoteFromModal() { if (currentModalOrderIdx === null || !orderData[currentModalOrderIdx]) return; orderData[currentModalOrderIdx].note = el('modalOrderRowNoteInput').value.trim(); closeStatusDetailsModal(); recalculateAndRender(); }
-function addWrongCodeDirectlyToOrder(r, q) { if (!hasPerm('canApproveWrong')) { alert("ليس لديك صلاحية!"); return; } const c = nc(r), n = parseFloat(q) || 1; if (!c) return; saveUndoSnapshot(`اعتماد ${c}`); const ex = orderData.find(o => nc(o.code) === c); if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n; else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ [${currentUser?.name || ''}]` }); recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'إضافة كود خاطئ للطلبية'); recalculateAndRender(); showPasteToast("تم الاعتماد ✓", c); }
-function addAllWrongCodesToOrder() { if (!hasPerm('canApproveWrong')) return; const wl = lastCalculatedSummary?.wI || []; if (wl.length === 0 || !confirm(`اعتماد (${wl.length}) كود خاطئ؟`)) return; saveUndoSnapshot("اعتماد كل الخاطئة"); wl.forEach(w => { const c = nc(w.raw), n = parseFloat(w.qty) || 1, ex = orderData.find(o => nc(o.code) === c); if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n; else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ` }); recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'اعتماد جماعي'); }); selectedWrongCodes.clear(); recalculateAndRender(); }
+function addWrongCodeDirectlyToOrder(r, q) {
+  if (!hasPerm('canApproveWrong')) { alert("ليس لديك صلاحية!"); return; }
+  const c = nc(r), n = parseFloat(q) || 1; if (!c) return;
+  saveUndoSnapshot(`اعتماد ${c}`);
+  const ex = orderData.find(o => nc(o.code) === c);
+  if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n;
+  else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ [${currentUser?.name || ''}]` });
+  recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'إضافة كود خاطئ للطلبية');
+  recalculateAndRender(); showPasteToast("تم الاعتماد ✓", c);
+}
+function addAllWrongCodesToOrder() {
+  if (!hasPerm('canApproveWrong')) return;
+  const wl = lastCalculatedSummary?.wI || [];
+  if (wl.length === 0 || !confirm(`اعتماد (${wl.length}) كود خاطئ؟`)) return;
+  saveUndoSnapshot("اعتماد كل الخاطئة");
+  wl.forEach(w => {
+    const c = nc(w.raw), n = parseFloat(w.qty) || 1, ex = orderData.find(o => nc(o.code) === c);
+    if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n;
+    else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ` });
+    recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'اعتماد جماعي');
+  });
+  selectedWrongCodes.clear(); recalculateAndRender();
+}
 
 function recalculateAndRender(triggerSave = true) {
   Array.from(selectedOrderIndices).forEach(idx => { if (idx < 0 || idx >= orderData.length) selectedOrderIndices.delete(idx); });
@@ -2014,7 +2103,8 @@ function recalculateAndRender(triggerSave = true) {
     if (r.sT === 'MATCH') { rc = 'row-match'; bH = `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg text-[10.5px] font-black">مطابق ✓</button>`; }
     else if (r.sT === 'SHORTAGE') {
       rc = 'row-shortage'; bH = r.scn === 0 ? `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg text-[10.5px] font-black">غير مسحوب</button>` : `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-red-100 text-red-700 px-2 py-0.5 rounded-lg text-[10.5px] font-black">نقص (${Math.abs(r.diff)})</button>`;
-      const sw = detectInstantCrossSwapForRow(r, mR, wI); if (sw) bH += `<button type="button" onclick="executeInstantCrossSwap(${r.idx},'${sw.sourceType}','${escAttr(sw.sourceCode)}',${sw.sourceOrderIdx},${sw.availQty},'${escAttr(sw.reason)}')" class="swap-alert-btn mt-1 block w-full bg-teal-600 text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-lg">${safeHtmlText(sw.label)}</button>`;
+      const sw = detectInstantCrossSwapForRow(r, mR, wI);
+      if (sw) bH += `<button type="button" onclick="executeInstantCrossSwap(${r.idx},'${sw.sourceType}','${escAttr(sw.sourceCode)}',${sw.sourceOrderIdx},${sw.availQty},'${escAttr(sw.reason)}')" class="swap-alert-btn mt-1 block w-full bg-teal-600 text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-lg">${safeHtmlText(sw.label)}</button>`;
     } else if (r.sT === 'OVERAGE') { rc = 'row-overage'; bH = `<button type="button" onclick="openStatusDetailsModal(${r.idx})" class="clickable-badge bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-lg text-[10.5px] font-black">زيادة (+${r.diff})</button>`; }
     const blk = checkItemBlockStatus({ itemName: r.name, fabric: r.mat, season: r.sC, targetHall: currentHall, itemCode: r.oC });
     const isRowBlocked = Boolean(blk && blk.isBlocked), isRowShortageCat = Boolean(blk && blk.isShortageCategory);
@@ -2060,7 +2150,7 @@ function deduplicateCatalogManual() { if (!currentUser?.isAdmin) return; const r
 function deduplicateShortcutsManual() { if (!currentUser?.isAdmin) return; const r = deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); showPasteToast("تم التنظيف", `أُزيل ${r} مكرر`); }
 function setTargetPaste(m, e) { targetPasteOverride = m; document.querySelectorAll('.paste-zone-active').forEach(z => z.classList.remove('paste-zone-active')); if (e) e.classList.add('paste-zone-active'); }
 document.addEventListener('paste', e => {
-  if (isCustomerGuestMode || isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal') || isModalOpen('retReceiptModal') || isModalOpen('retImageLightboxModal') || isModalOpen('customerQrModal')) return;
+  if (isCustomerGuestMode || isReturnsRecordsOnlyStaff || isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal') || isModalOpen('retReceiptModal') || isModalOpen('retImageLightboxModal') || isModalOpen('customerQrModal')) return;
   const aE = document.activeElement; if (aE && (aE.tagName === 'INPUT' || aE.tagName === 'TEXTAREA') || ['sheet5', 'archive', 'requests', 'hallsmap', 'lookup', 'analytics', 'returns'].includes(activeTab)) return;
   const ct = (e.clipboardData || window.clipboardData).getData('text'); if (!ct) return; const l = ct.split(/\r?\n/); if (l.length === 0) return;
   if (aE && aE.isContentEditable && !(l.length > 1 || ct.includes('\t'))) return; e.preventDefault();
@@ -2138,15 +2228,25 @@ function retLoadStorage() {
   try {
     const raw = localStorage.getItem(RET_STORAGE_KEY);
     if (raw !== null) { const norm = retNormalizeRecords(JSON.parse(raw)); retRecords = norm.list; if (norm.changed) retSaveStorage(false); }
-    else { retRecords = [{ serial: 1, verifyKey: generateReturnSecretKey(), updatedAtTs: Date.now(), itemType: 'طقم رجالي رسمي كحلي', itemIssue: 'تعديل خياطة البطانة الداخلية وتبديل أزرار', showroomName: 'الصالة الرئيسية', saleDate: getTodayISO(), invoiceNumber: 'INV-101', customerName: 'محمد سامر العبدالله', customerPhone: '0944112233', receivedDate: getTodayISO(), sentToSupplierDate: getTodayISO(), receivedFromSupplierDate: '', sentToCustomerDate: '', repairCost: 45000, invoiceImage: '' }]; retSaveStorage(false); }
+    else { retRecords = []; retSaveStorage(false); }
   } catch (e) { retRecords = []; }
   retResetNewForm();
 }
-function retSaveStorage(triggerCloud = true) { try { localStorage.setItem(RET_STORAGE_KEY, JSON.stringify(retRecords)); } catch (e) {} if (triggerCloud) triggerReturnsCloudSync(); }
-function triggerReturnsCloudSync() { if (returnsCloudSyncTimer) clearTimeout(returnsCloudSyncTimer); returnsCloudSyncTimer = setTimeout(() => { returnsCloudSyncTimer = null; syncReturnsOnlyToCloud(true); }, 1800); }
-async function syncReturnsOnlyToCloud(isSilent = false) {
+function retSaveStorage(triggerCloud = true, forceReplaceReturns = false) {
+  try { localStorage.setItem(RET_STORAGE_KEY, JSON.stringify(retRecords)); } catch (e) {}
+  if (triggerCloud) triggerReturnsCloudSync(forceReplaceReturns);
+}
+function triggerReturnsCloudSync(forceReplaceReturns = false) {
+  if (returnsCloudSyncTimer) clearTimeout(returnsCloudSyncTimer);
+  returnsCloudSyncTimer = setTimeout(() => { returnsCloudSyncTimer = null; syncReturnsOnlyToCloud(true, forceReplaceReturns); }, forceReplaceReturns ? 100 : 1800);
+}
+async function syncReturnsOnlyToCloud(isSilent = false, forceReplaceReturns = false) {
   const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return;
-  try { const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ returnsOnlyUpdate: true, timestamp: new Date().toISOString(), retRecords }) }); if (!res.ok) throw new Error("HTTP " + res.status); if (!isSilent) showPasteToast("تمت مزامنة المرتجعات للسحابة ✓", ""); } catch (e) {}
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ returnsOnlyUpdate: true, forceReplaceReturns: Boolean(forceReplaceReturns), timestamp: new Date().toISOString(), retRecords }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!isSilent) showPasteToast("تمت مزامنة المرتجعات للسحابة ✓", "");
+  } catch (e) {}
 }
 function retNextSerial() { return !retRecords.length ? 1 : retRecords.reduce((m, r) => Math.max(m, Number(r.serial) || 0), 0) + 1; }
 function retGetStatus(item) {
@@ -2206,19 +2306,49 @@ function retSaveAndPrint() { if (retHandleUpdate(null) && retLoadedSerial) retOp
 function retOpenInquiryForLoaded() { if (!retLoadedSerial) return; retSwitchSubView('inquiry'); if (el('ret-inquiry-input')) el('ret-inquiry-input').value = retLoadedSerial; retRunInquiry(retLoadedSerial); }
 function retRefreshUI() {
   const ns = retNextSerial(); if (el('ret-new-serial-badge')) el('ret-new-serial-badge').textContent = `#${ns}`; if (el('ret-next-serial')) el('ret-next-serial').textContent = `#${ns}`; if (el('returnsCountBadge')) el('returnsCountBadge').textContent = retRecords.length;
-  let pen = 0, sup = 0, del = 0, cost = 0; retRecords.forEach(r => { const st = retGetStatus(r); if (st.key === 'received') pen++; else if (st.key === 'sent_supplier' || st.key === 'received_supplier') sup++; else if (st.key === 'delivered') del++; const c = parseFloat(r.repairCost); if (!isNaN(c) && c > 0) cost += c; });
+  let pen = 0, sup = 0, del = 0, cost = 0;
+  retRecords.forEach(r => { const st = retGetStatus(r); if (st.key === 'received') pen++; else if (st.key === 'sent_supplier' || st.key === 'received_supplier') sup++; else if (st.key === 'delivered') del++; const c = parseFloat(r.repairCost); if (!isNaN(c) && c > 0) cost += c; });
   if (el('ret-stat-total')) el('ret-stat-total').textContent = retRecords.length; if (el('ret-stat-pending')) el('ret-stat-pending').textContent = pen; if (el('ret-stat-supplier')) el('ret-stat-supplier').textContent = sup; if (el('ret-stat-delivered')) el('ret-stat-delivered').textContent = del; if (el('ret-stat-cost')) el('ret-stat-cost').textContent = `${cost.toLocaleString('en-US')} ل.س`;
   retPopulateShowrooms(); retRenderQuickBar(); retRenderTable(); retRenderInquiryChips();
 }
 function retRenderTable() {
-  const tb = el('ret-table-body'); if (!tb) return; const canEdit = hasPerm('canEditReturns'), q = nw(el('ret-table-search')?.value || ''), sf = el('ret-table-status')?.value || 'all';
+  const tb = el('ret-table-body'); if (!tb) return;
+  const canEdit = hasPerm('canEditReturns'), q = nw(el('ret-table-search')?.value || ''), sf = el('ret-table-status')?.value || 'all';
   const flt = retRecords.filter(it => (sf === 'all' || retGetStatus(it).key === sf) && (!q || nw(`${it.serial} ${it.itemType} ${it.itemIssue} ${it.showroomName} ${it.customerName} ${it.invoiceNumber} ${it.customerPhone}`).includes(q)));
   if (!flt.length) { tb.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-400 font-bold">لا توجد سجلات مطابقة</td></tr>`; return; }
-  tb.innerHTML = flt.map(it => { const st = retGetStatus(it); const imgH = it.invoiceImage ? `<button type="button" onclick="retOpenLightboxBySerial(${it.serial})" class="w-9 h-9 rounded-lg overflow-hidden border mx-auto block"><img src="${it.invoiceImage}" class="w-full h-full object-cover"></button>` : `<span class="text-[10px] text-slate-400">-</span>`; return `<tr><td class="text-center font-black text-indigo-700">#${it.serial}</td><td class="text-center">${imgH}</td><td><b>${safeHtmlText(it.itemType)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.itemIssue)}</div></td><td class="font-bold">${safeHtmlText(it.showroomName)}</td><td><b>${safeHtmlText(it.customerName)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.invoiceNumber)} • <span dir="ltr">${safeHtmlText(it.customerPhone)}</span></div></td><td class="text-center text-[11px]">${safeHtmlText(it.receivedDate || '-')}</td><td class="text-center text-[10.5px]">إ: ${safeHtmlText(it.sentToSupplierDate || '-')}<br>س: ${safeHtmlText(it.receivedFromSupplierDate || '-')}</td><td class="text-center text-[11px] font-bold text-emerald-700">${safeHtmlText(it.sentToCustomerDate || '-')}</td><td class="text-center font-black">${safeHtmlText(retFormatCost(it.repairCost))}</td><td class="text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${st.cls}">${safeHtmlText(st.label)}</span></td><td class="text-center"><button type="button" onclick="retOpenQrModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-indigo-700" title="QR الزبون"><i class="fa-solid fa-qrcode"></i></button>${canEdit ? ` <button type="button" onclick="retLoadToUpdate(${it.serial},true)" class="btn-soft !py-1 !text-[10.5px] !text-emerald-700" title="تعديل"><i class="fa-solid fa-pen"></i></button>` : ''} <button type="button" onclick="retOpenReceiptModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px]" title="طباعة إيصال"><i class="fa-solid fa-print"></i></button> <button type="button" onclick="retDeleteItem(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-rose-600 perm-delete" title="حذف"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }).join('');
+  tb.innerHTML = flt.map(it => {
+    const st = retGetStatus(it);
+    const imgH = it.invoiceImage ? `<button type="button" onclick="retOpenLightboxBySerial(${it.serial})" class="w-9 h-9 rounded-lg overflow-hidden border mx-auto block"><img src="${it.invoiceImage}" class="w-full h-full object-cover"></button>` : `<span class="text-[10px] text-slate-400">-</span>`;
+    return `<tr><td class="text-center font-black text-indigo-700">#${it.serial}</td><td class="text-center">${imgH}</td><td><b>${safeHtmlText(it.itemType)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.itemIssue)}</div></td><td class="font-bold">${safeHtmlText(it.showroomName)}</td><td><b>${safeHtmlText(it.customerName)}</b><div class="text-[10.5px] text-slate-500">${safeHtmlText(it.invoiceNumber)} • <span dir="ltr">${safeHtmlText(it.customerPhone)}</span></div></td><td class="text-center text-[11px]">${safeHtmlText(it.receivedDate || '-')}</td><td class="text-center text-[10.5px]">إ: ${safeHtmlText(it.sentToSupplierDate || '-')}<br>س: ${safeHtmlText(it.receivedFromSupplierDate || '-')}</td><td class="text-center text-[11px] font-bold text-emerald-700">${safeHtmlText(it.sentToCustomerDate || '-')}</td><td class="text-center font-black">${safeHtmlText(retFormatCost(it.repairCost))}</td><td class="text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${st.cls}">${safeHtmlText(st.label)}</span></td><td class="text-center"><button type="button" onclick="retOpenQrModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-indigo-700" title="QR الزبون"><i class="fa-solid fa-qrcode"></i></button>${canEdit ? ` <button type="button" onclick="retLoadToUpdate(${it.serial},true)" class="btn-soft !py-1 !text-[10.5px] !text-emerald-700" title="تعديل"><i class="fa-solid fa-pen"></i></button>` : ''} <button type="button" onclick="retOpenReceiptModal(${it.serial})" class="btn-soft !py-1 !text-[10.5px]" title="طباعة إيصال"><i class="fa-solid fa-print"></i></button> <button type="button" onclick="retDeleteItem(${it.serial})" class="btn-soft !py-1 !text-[10.5px] !text-rose-600 perm-delete" title="حذف"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+  }).join('');
 }
-function retDeleteItem(serial) { if (!hasPerm('canDelete') || !confirm(`حذف القطعة #${serial}؟`)) return; retRecords = retRecords.filter(r => Number(r.serial) !== Number(serial)); if (Number(retLoadedSerial) === Number(serial)) retCloseUpdateForm(); retSaveStorage(true); retRefreshUI(); showPasteToast("تم الحذف ✓", `#${serial}`); }
-function retExportExcel() { if (!retRecords.length) { alert("لا توجد سجلات لتصديرها!"); return; } const rows = [["الرقم التسلسلي", "نوع القطعة", "مشكلة القطعة", "اسم الصالة", "تاريخ المبيع", "رقم الفاتورة", "اسم الزبون", "رقم الزبون", "تاريخ الاستلام", "تاريخ الإرسال للمورد", "تاريخ الاستلام من المورد", "تاريخ الإرسال للزبون", "التكلفة", "الحالة"]]; retRecords.forEach(r => rows.push([r.serial, r.itemType, r.itemIssue, r.showroomName, r.saleDate, r.invoiceNumber, r.customerName, r.customerPhone, r.receivedDate, r.sentToSupplierDate || '-', r.receivedFromSupplierDate || '-', r.sentToCustomerDate || '-', retFormatCost(r.repairCost), retGetStatus(r).label])); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "مرتجعات_النخب"); XLSX.writeFile(wb, `Returns_Repairs_${getTodayISO()}.xlsx`); }
-function retResetAll() { if (!hasPerm('canDelete') || !confirm("تصفير جميع سجلات مرتجعات النخب والتصليح؟")) return; retRecords = []; retSaveStorage(true); retCloseUpdateForm(); retInquirySerial = null; el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden'); retRefreshUI(); showPasteToast("تم التصفير ✓", "الرقم القادم #1"); }
+function retDeleteItem(serial) {
+  if (!hasPerm('canDelete') || !confirm(`حذف القطعة #${serial}؟`)) return;
+  retRecords = retRecords.filter(r => Number(r.serial) !== Number(serial));
+  if (Number(retLoadedSerial) === Number(serial)) retCloseUpdateForm();
+  retSaveStorage(true, true); retRefreshUI(); showPasteToast("تم الحذف ✓", `#${serial}`);
+}
+function retExportExcel() {
+  if (!retRecords.length) { alert("لا توجد سجلات لتصديرها!"); return; }
+  const rows = [["الرقم التسلسلي", "نوع القطعة", "مشكلة القطعة", "اسم الصالة", "تاريخ المبيع", "رقم الفاتورة", "اسم الزبون", "رقم الزبون", "تاريخ الاستلام", "تاريخ الإرسال للمورد", "تاريخ الاستلام من المورد", "تاريخ الإرسال للزبون", "التكلفة", "الحالة"]];
+  retRecords.forEach(r => rows.push([r.serial, r.itemType, r.itemIssue, r.showroomName, r.saleDate, r.invoiceNumber, r.customerName, r.customerPhone, r.receivedDate, r.sentToSupplierDate || '-', r.receivedFromSupplierDate || '-', r.sentToCustomerDate || '-', retFormatCost(r.repairCost), retGetStatus(r).label]));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "مرتجعات_النخب"); XLSX.writeFile(wb, `Returns_Repairs_${getTodayISO()}.xlsx`);
+}
+function retRenumberFromOne() {
+  if (!currentUser?.isAdmin || !retRecords.length) return;
+  if (!confirm("إعادة ترقيم جميع القطع المحفوظة بالتسلسل من #1 مع الحفاظ على كافة البيانات والصور؟")) return;
+  retRecords = retRecords.sort((a, b) => Number(a.serial) - Number(b.serial)).map((r, idx) => ({ ...r, serial: idx + 1, updatedAtTs: Date.now() }));
+  retCloseUpdateForm(); retInquirySerial = null;
+  el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden');
+  retSaveStorage(true, true); retRefreshUI();
+  showPasteToast("تمت إعادة الترقيم من #1 ✓", `الرقم القادم #${retNextSerial()}`);
+}
+function retResetAll() {
+  if (!hasPerm('canDelete') || !confirm("تصفير جميع سجلات مرتجعات النخب والتصليح؟")) return;
+  retRecords = []; retSaveStorage(true, true); retCloseUpdateForm(); retInquirySerial = null;
+  el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden');
+  retRefreshUI(); showPasteToast("تم التصفير ✓", "الرقم القادم #1");
+}
 function retRenderInquiryChips() { const c = el('ret-inquiry-chips'); if (!c) return; c.innerHTML = retRecords.map(r => `<button type="button" onclick="if(el('ret-inquiry-input'))el('ret-inquiry-input').value=${r.serial};retRunInquiry(${r.serial});" class="px-2.5 py-1 rounded-full text-xs font-bold ${Number(retInquirySerial) === Number(r.serial) ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white hover:bg-white/20'}">#${r.serial} — ${safeHtmlText(r.itemType.split(' ')[0])}</button>`).join(''); }
 function retBuildTimelineHTML(it) {
   const steps = [{ num: 1, t: 'استلام القطعة بالصالة', sub: 'تاريخ الاستلام الأول من الزبون', d: it.receivedDate, ok: Boolean(it.receivedDate), ic: 'fa-shirt' }, { num: 2, t: 'الإرسال إلى المورد / المشغل', sub: 'تحويل القطعة للخياطة والتصليح', d: it.sentToSupplierDate, ok: Boolean(it.sentToSupplierDate), ic: 'fa-scissors' }, { num: 3, t: 'الاستلام من المورد', sub: 'عودة القطعة بعد الفحص والتصليح', d: it.receivedFromSupplierDate, ok: Boolean(it.receivedFromSupplierDate), ic: 'fa-boxes-packing' }, { num: 4, t: 'الإرسال النهائي للزبون', sub: 'تسليم القطعة وإغلاق المطالبة', d: it.sentToCustomerDate, ok: Boolean(it.sentToCustomerDate), ic: 'fa-circle-check' }];
@@ -2301,7 +2431,6 @@ async function activateCustomerCloudTrackView(serial, key, isExternalLink = true
   } catch (err) { body.innerHTML = `<div class="p-8 text-center text-rose-700 font-black text-sm bg-rose-50 rounded-2xl border border-rose-200">تعذر الاتصال بالخادم السحابي حالياً</div>`; }
 }
 function exitCustomerPreviewMode() { isCustomerGuestMode = false; document.body.classList.remove('customer-guest-mode'); hide('customerPortalModal'); }
-
 function getAccessibleArchiveList() { if (currentUser?.isAdmin || hasPerm('canViewAllWeeks')) return archiveList; const cw = String(getCurrentISOWeek()); return archiveList.filter(a => String(a.weekNum || '').trim() === cw); }
 function sortWeekKeysDesc(arr) { return arr.sort((a, b) => { const na = parseInt(a, 10), nb = parseInt(b, 10); return (!isNaN(na) && !isNaN(nb) && na !== nb) ? nb - na : String(b).localeCompare(String(a), 'ar'); }); }
 function populateArchiveDatalistsAndDropdown() {
@@ -2325,7 +2454,7 @@ function openSaveArchiveModal() {
   const k = lastCalculatedSummary.kpis; el('modalSumItems').textContent = k.tOI; el('modalSumQty').textContent = `${k.tRP} / ${k.tSP}`; el('modalSumDiff').textContent = `-${k.sS} / +${k.oS}`; el('modalSumWrong').textContent = k.wQT;
   const ex = activeEditingArchiveId ? archiveList.find(x => x.id === activeEditingArchiveId) : null, isA = Boolean(currentUser?.isAdmin);
   if (ex) { el('archHallName').value = ex.hallName || ''; el('archWeekNum').value = ex.weekNum || ''; el('archDateInput').value = ex.date || getTodayFormatted(); el('archNotesInput').value = ex.notes || ''; el('btnSaveAsNewCopy')?.classList.remove('hidden'); if (el('btnConfirmArchiveText')) el('btnConfirmArchiveText').textContent = isA ? "تحديث الأصلية" : "حفظ وانتظار الاعتماد"; }
-  else { el('archWeekNum').value = getCurrentISOWeek(); el('archDateInput').value = el('headerDateText')?.innerText.trim() || getTodayFormatted(); el('archHallName').value = el('orderRefTitle')?.innerText.trim() || ''; el('archNotesInput').value = ''; el('btnSaveAsNewCopy')?.classList.add('hidden'); if (el('btnConfirmArchiveText')) el('btnConfirmArchiveText').textContent = isA ? "حفظ واعتماد في الأرشيف" : "حفظ وانتظار الاعتماد"; }
+  else { el('archWeekNum').value = (activeHallQueueId && hallOrdersFileMeta?.weekNum) ? hallOrdersFileMeta.weekNum : getCurrentISOWeek(); el('archDateInput').value = el('headerDateText')?.innerText.trim() || getTodayFormatted(); el('archHallName').value = el('orderRefTitle')?.innerText.trim() || ''; el('archNotesInput').value = ''; el('btnSaveAsNewCopy')?.classList.add('hidden'); if (el('btnConfirmArchiveText')) el('btnConfirmArchiveText').textContent = isA ? "حفظ واعتماد في الأرشيف" : "حفظ وانتظار الاعتماد"; }
   show('saveArchiveModal');
 }
 function closeSaveArchiveModal() { hide('saveArchiveModal'); }
@@ -2344,17 +2473,25 @@ async function confirmSaveToArchive(forceNewCopy = false) {
     const payload = { id: newId, hallName: hall, weekNum: wk, date: dt || getTodayFormatted(), notes: nt, orderData: localOrderCopy, palmData: localPalmCopy, swapLog: localSwapCopy, kpis: localKpisCopy, createdBy: (existingIdx !== -1 && archiveList[existingIdx].createdBy) ? archiveList[existingIdx].createdBy : (currentUser?.name || 'غير محدد'), lastEditedBy: currentUser?.name || 'غير محدد', updatedAtTs: Date.now(), approvalStatus: isAdmin ? 'APPROVED' : 'PENDING', approvedBy: isAdmin ? (currentUser?.name || 'المدير') : '', restoreApprovedForUser: '' };
     if (existingIdx !== -1) { const oldArch = archiveList[existingIdx], al = Array.isArray(oldArch.editAuditLog) ? [...oldArch.editAuditLog] : []; if (!isAdmin) { al.push({ editedBy: currentUser?.name || 'موظف', editedAt: getTodayFormatted(), details: buildArchiveEditDiffSummary(oldArch, localOrderCopy) }); payload.editAuditLog = al; } archiveList[existingIdx] = { ...archiveList[existingIdx], ...payload }; }
     else archiveList.unshift(payload);
-    if (activeHallQueueId) { const qItem = hallOrdersQueue.find(h => h.id === activeHallQueueId); if (qItem) { qItem.orderData = localOrderCopy; qItem.palmData = localPalmCopy; qItem.swapLog = localSwapCopy; qItem.status = 'ARCHIVED'; qItem.archivedId = newId; qItem.checkedBy = currentUser?.name || qItem.checkedBy || ''; qItem.updatedAt = Date.now(); } activeHallQueueId = null; updateMultiHallBadgeUI(); }
-    else { const qMatch = hallOrdersQueue.find(h => normBranchKey(h.hallName) === normBranchKey(hall)); if (qMatch) { qMatch.orderData = localOrderCopy; qMatch.palmData = localPalmCopy; qMatch.swapLog = localSwapCopy; qMatch.status = 'ARCHIVED'; qMatch.archivedId = newId; qMatch.checkedBy = currentUser?.name || qMatch.checkedBy || ''; qMatch.updatedAt = Date.now(); updateMultiHallBadgeUI(); } }
+    if (activeHallQueueId) {
+      const qItem = hallOrdersQueue.find(h => h.id === activeHallQueueId);
+      if (qItem) { qItem.orderData = localOrderCopy; qItem.palmData = localPalmCopy; qItem.swapLog = localSwapCopy; qItem.status = 'ARCHIVED'; qItem.archivedId = newId; qItem.checkedBy = currentUser?.name || qItem.checkedBy || ''; qItem.updatedAt = Date.now(); }
+      activeHallQueueId = null; updateMultiHallBadgeUI();
+    } else {
+      const qMatch = hallOrdersQueue.find(h => normBranchKey(h.hallName) === normBranchKey(hall));
+      if (qMatch && (!hallOrdersFileMeta?.weekNum || String(hallOrdersFileMeta.weekNum).trim() === String(wk).trim())) {
+        qMatch.orderData = localOrderCopy; qMatch.palmData = localPalmCopy; qMatch.swapLog = localSwapCopy; qMatch.status = 'ARCHIVED'; qMatch.archivedId = newId; qMatch.checkedBy = currentUser?.name || qMatch.checkedBy || ''; qMatch.updatedAt = Date.now(); updateMultiHallBadgeUI();
+      }
+    }
     await saveToIndexedDB(getFullDatabasePayload(false));
     activeEditingArchiveId = null; currentSessionSwapLog = []; selectedArchiveWeekFilter = String(wk); openWeekKeys.add(String(wk)); clearAllSelections(); orderData = []; palmData = [];
     closeSaveArchiveModal(); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updateSessionSwapBadgeUI(); updatePendingApprovalsUI(); recalculateAndRender(false);
-    if (activeTab === 'archive') renderArchiveView(); showPasteToast("تم الحفظ في الأرشيف ✓", `${hall} — الأسبوع ${wk}`); await syncToExternalCloud(true, true, !isAdmin);
+    if (activeTab === 'archive') renderArchiveView(); showPasteToast("تم الحفظ في الأرشيف ✓", `${hall} — الأسبوع ${wk}`); await syncToExternalCloud(true, true, !isAdmin, false);
   } catch (err) { alert("خطأ أثناء الحفظ: " + (err?.message || err)); } finally { isArchiveSaveInProgress = false; if (btn) btn.disabled = false; }
 }
 function printArchivedDispatchInvoice(archId) { const a = archiveList.find(x => x.id === archId); if (!a) return; const comp = computeMatchingEngine(a.orderData || [], a.palmData || []), sr = (comp.mR || []).map(r => ({ code: r.oC, name: r.name, qty: parseFloat(r.scn) || 0 })).filter(i => i.qty > 0), tot = sr.reduce((s, i) => s + i.qty, 0); el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between"><div><h2 style="font-size:16px;font-weight:900;margin:0">فاتورة إرسال أصناف</h2></div><div style="font-size:12px;font-weight:bold">الصالة: ${safeHtmlText(a.hallName)} | التاريخ: ${safeHtmlText(a.date)}</div></div><table class="basic-print-table"><thead><tr><th style="width:7%;text-align:center">#</th><th style="width:28%">الكود</th><th style="width:45%">الصنف</th><th style="width:20%;text-align:center">الكمية</th></tr></thead><tbody>${sr.map((it, idx) => `<tr><td style="text-align:center">${idx + 1}</td><td style="font-family:monospace;font-weight:bold">${safeHtmlText(it.code)}</td><td>${safeHtmlText(it.name)}</td><td style="text-align:center;font-weight:900">${it.qty}</td></tr>`).join('')}<tr><td colspan="3" style="text-align:left;font-weight:900">الإجمالي</td><td style="text-align:center;font-weight:900">${tot}</td></tr></tbody></table>`; window.print(); }
 function openRestoreRequestModal(id) { const a = archiveList.find(x => x.id === id); if (!a) return; pendingRestoreTargetArchId = id; if (el('reqRestoreHallLabel')) el('reqRestoreHallLabel').textContent = a.hallName || '-'; if (el('reqRestoreWeekLabel')) el('reqRestoreWeekLabel').textContent = `الأسبوع (${a.weekNum || '-'})`; if (el('reqRestoreReasonInput')) el('reqRestoreReasonInput').value = ''; show('restoreRequestModal'); }
-async function submitRestoreRequestToManager() { const reason = (el('reqRestoreReasonInput')?.value || '').trim(); if (!reason) { alert("اكتب سبب الطلب!"); return; } const a = archiveList.find(x => x.id === pendingRestoreTargetArchId); if (!a) { hide('restoreRequestModal'); return; } isArchiveSaveInProgress = true; try { restoreRequestsList.unshift({ id: 'RREQ_' + Date.now(), archId: a.id, hallName: a.hallName || '-', weekNum: a.weekNum || '-', archDate: a.date || '', requestedBy: currentUser?.name || 'موظف', requestedAt: getTodayFormatted(), reason, status: 'PENDING' }); await saveToIndexedDB(getFullDatabasePayload(false)); hide('restoreRequestModal'); pendingRestoreTargetArchId = null; updatePendingApprovalsUI(); renderArchiveView(); await syncToExternalCloud(false, true, !currentUser?.isAdmin); } finally { isArchiveSaveInProgress = false; } }
+async function submitRestoreRequestToManager() { const reason = (el('reqRestoreReasonInput')?.value || '').trim(); if (!reason) { alert("اكتب سبب الطلب!"); return; } const a = archiveList.find(x => x.id === pendingRestoreTargetArchId); if (!a) { hide('restoreRequestModal'); return; } isArchiveSaveInProgress = true; try { restoreRequestsList.unshift({ id: 'RREQ_' + Date.now(), archId: a.id, hallName: a.hallName || '-', weekNum: a.weekNum || '-', archDate: a.date || '', requestedBy: currentUser?.name || 'موظف', requestedAt: getTodayFormatted(), reason, status: 'PENDING' }); await saveToIndexedDB(getFullDatabasePayload(false)); hide('restoreRequestModal'); pendingRestoreTargetArchId = null; updatePendingApprovalsUI(); renderArchiveView(); await syncToExternalCloud(false, true, !currentUser?.isAdmin, false); } finally { isArchiveSaveInProgress = false; } }
 function switchRequestsSubTab(sub) { activeRequestsSubTab = sub || 'approvals'; document.querySelectorAll('.req-sub-panel').forEach(p => p.classList.add('hidden')); if (el('reqSubPanel_' + activeRequestsSubTab)) el('reqSubPanel_' + activeRequestsSubTab).classList.remove('hidden'); document.querySelectorAll('.req-sub-btn').forEach(b => { b.className = 'req-sub-btn btn-soft !py-1.5 !border-0 !bg-transparent'; }); if (el('reqSubBtn_' + activeRequestsSubTab)) el('reqSubBtn_' + activeRequestsSubTab).className = 'req-sub-btn btn-primary !py-1.5'; renderManagerRequestsCenter(); }
 function renderManagerRequestsCenter() {
   if (!currentUser?.isAdmin) return; updatePendingApprovalsUI();
@@ -2366,8 +2503,18 @@ function decideOrderApproval(id, ok) { if (!currentUser?.isAdmin) return; const 
 function openRestoreRequestDetail(id) { const r = restoreRequestsList.find(x => x.id === id), v = el('reqRestoreDetailViewer'); if (!r || !v) return; v.innerHTML = `<div class="space-y-4"><h4 class="font-black text-base">طلب استعادة: ${safeHtmlText(r.hallName)} (أسبوع ${safeHtmlText(r.weekNum)})</h4><p class="text-xs">مقدم الطلب: <b>${safeHtmlText(r.requestedBy)}</b> • السبب: ${safeHtmlText(r.reason)}</p><div class="flex gap-2"><button type="button" onclick="decideRestoreRequest('${escAttr(r.id)}',true)" class="btn-primary !bg-emerald-600">موافقة</button><button type="button" onclick="decideRestoreRequest('${escAttr(r.id)}',false)" class="btn-soft !text-rose-600">رفض</button></div></div>`; }
 function decideRestoreRequest(id, ok) { if (!currentUser?.isAdmin) return; const r = restoreRequestsList.find(x => x.id === id); if (!r) return; r.status = ok ? 'APPROVED' : 'REJECTED'; if (ok) { const a = archiveList.find(x => x.id === r.archId); if (a) a.restoreApprovedForUser = r.requestedBy; } updatePendingApprovalsUI(); renderManagerRequestsCenter(); renderArchiveView(); saveAppState(true); }
 function resetArchiveSearch() { selectedArchiveWeekFilter = 'ALL'; if (el('archWeekDropdown')) el('archWeekDropdown').value = 'ALL'; if (el('archSearchDate')) el('archSearchDate').value = ''; if (el('archSearchHall')) el('archSearchHall').value = ''; getAccessibleArchiveList().forEach(a => openWeekKeys.add(String(a.weekNum || 'غير محدد').trim())); renderArchiveView(); }
-function clearAllArchiveWithWarning() { if (currentUser?.isAdmin && confirm("مسح الأرشيف؟")) { archiveList = []; activeEditingArchiveId = null; openWeekKeys.clear(); selectedArchiveWeekFilter = ''; populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); renderArchiveView(); recalculateAndRender(true); } }
-
+async function clearAllArchiveWithWarning() {
+  if (!currentUser?.isAdmin || !confirm("مسح الأرشيف بالكامل؟")) return;
+  if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; }
+  isArchiveSaveInProgress = true;
+  try {
+    archiveList = []; activeEditingArchiveId = null; openWeekKeys.clear(); selectedArchiveWeekFilter = '';
+    populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); renderArchiveView(); recalculateAndRender(false);
+    await saveToIndexedDB(getFullDatabasePayload(false));
+    await syncToExternalCloud(true, false, false);
+    showPasteToast("تم مسح الأرشيف ✓", "تم التحديث في السحابة");
+  } finally { isArchiveSaveInProgress = false; }
+}
 function renderArchiveView() {
   populateArchiveDatalistsAndDropdown(); const c = el('archiveWeeksContainer'); if (!c) return;
   const sd = (el('archSearchDate')?.value || '').trim().toLowerCase(), sh = (el('archSearchHall')?.value || '').trim().toLowerCase(), acc = getAccessibleArchiveList();
@@ -2407,7 +2554,19 @@ function restoreArchiveToCurrent(id) {
   if (el('orderRefTitle')) el('orderRefTitle').innerText = a.hallName; if (el('headerDateText')) el('headerDateText').innerText = a.date;
   updateEditingArchiveBannerUI(); updateSessionSwapBadgeUI(); updateMultiHallBadgeUI(); switchTab('sheet1'); recalculateAndRender(false);
 }
-function deleteArchiveItem(id) { if (currentUser?.isAdmin && confirm("حذف التقرير؟")) { if (activeEditingArchiveId === id) activeEditingArchiveId = null; archiveList = archiveList.filter(x => x.id !== id); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); renderArchiveView(); recalculateAndRender(true); } }
+async function deleteArchiveItem(id) {
+  if (!currentUser?.isAdmin || !confirm("حذف التقرير؟")) return;
+  if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; }
+  isArchiveSaveInProgress = true;
+  try {
+    if (activeEditingArchiveId === id) activeEditingArchiveId = null;
+    archiveList = archiveList.filter(x => x.id !== id);
+    populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); renderArchiveView(); recalculateAndRender(false);
+    await saveToIndexedDB(getFullDatabasePayload(false));
+    await syncToExternalCloud(true, false, false);
+    showPasteToast("تم حذف التقرير ✓", "تم التحديث في السحابة");
+  } finally { isArchiveSaveInProgress = false; }
+}
 
 function switchAnalyticsSubTab(sub) { activeAnalyticsSubTab = sub || 'overview'; document.querySelectorAll('.an-sub-panel').forEach(p => p.classList.add('hidden')); const tp = el('anSubPanel_' + activeAnalyticsSubTab); if (tp && cachedAnalyticsData?.totalOrders > 0) tp.classList.remove('hidden'); document.querySelectorAll('.an-sub-btn').forEach(b => { b.className = 'an-sub-btn btn-soft'; }); if (el('anSubBtn_' + activeAnalyticsSubTab)) el('anSubBtn_' + activeAnalyticsSubTab).className = 'an-sub-btn btn-primary'; if (activeAnalyticsSubTab === 'overview' && cachedAnalyticsData?.totalOrders > 0) setTimeout(() => renderAnalyticsCharts(cachedAnalyticsData), 40); if (activeAnalyticsSubTab === 'items' && cachedAnalyticsData?.totalOrders > 0) renderAnalyticsClassifiedItemsTable(); }
 function switchAnalyticsItemClass(cls) { activeAnalyticsItemClass = cls || 'best_selling'; document.querySelectorAll('.item-cls-btn').forEach(b => { b.className = 'item-cls-btn btn-soft'; }); if (el('itemClsBtn_' + activeAnalyticsItemClass)) el('itemClsBtn_' + activeAnalyticsItemClass).className = 'item-cls-btn btn-primary'; renderAnalyticsClassifiedItemsTable(); }
@@ -2439,11 +2598,18 @@ function renderQualityAnalyticsDashboard() {
   if (el('analyticsKpiRow')) el('analyticsKpiRow').innerHTML = `<div class="erp-card p-4"><span class="text-[11px] font-bold text-slate-500">المطلوب / المسحوب</span><p class="text-lg font-black">${totalReqPieces} / <span class="text-indigo-600">${totalScannedPieces}</span></p></div><div class="erp-card p-4"><span class="text-[11px] font-bold text-slate-500">الطلبيات المعتمدة</span><p class="text-lg font-black">${totalOrders}</p></div><div class="erp-card p-4"><span class="text-[11px] font-bold text-slate-500">دقة التحضير</span><p class="text-lg font-black text-emerald-600">${overallMatchPct}%</p></div><div class="erp-card p-4"><span class="text-[11px] font-bold text-slate-500">الأكواد الخاطئة</span><p class="text-lg font-black text-rose-600">${totalWrongPieces}</p></div>`;
   if (el('analyticsEmptyState')) { if (totalOrders === 0) { el('analyticsEmptyState').classList.remove('hidden'); document.querySelectorAll('.an-sub-panel').forEach(p => p.classList.add('hidden')); } else { el('analyticsEmptyState').classList.add('hidden'); switchAnalyticsSubTab(activeAnalyticsSubTab); } }
   if (el('analyticsHallsVolumeTbody')) el('analyticsHallsVolumeTbody').innerHTML = hallsList.map((h, i) => `<tr><td class="text-center">${i + 1}</td><td class="font-bold">${safeHtmlText(h.hall)}</td><td class="text-center">${h.ordersCount}</td><td class="text-center font-black">${h.totalReq}</td><td class="text-center font-black text-indigo-600">${h.totalScn}</td><td class="text-center">${h.avgOrder}</td><td class="text-center text-rose-600 font-bold">${h.totalWrong}</td><td class="text-center font-black">${h.pct}%</td></tr>`).join('');
+  if (el('analyticsUnknownCodesCount')) el('analyticsUnknownCodesCount').textContent = cachedAnalyticsData.unknownList.length;
+  if (el('analyticsUnknownCodesTbody')) el('analyticsUnknownCodesTbody').innerHTML = cachedAnalyticsData.unknownList.map((u, i) => `<tr><td class="text-center">${i + 1}</td><td class="font-mono font-bold select-text">${safeHtmlText(u.code)}</td><td class="text-center">${safeHtmlText(u.story)}</td><td class="text-center font-black">${u.totalQty}</td><td class="text-center"><button type="button" onclick="switchTab('lookup');if(el('standaloneLookupInput'))el('standaloneLookupInput').value='${escAttr(u.code)}';runStandaloneCodeLookup(true);" class="btn-soft !py-1 !text-[10.5px]">فحص</button></td></tr>`).join('');
   renderAnalyticsClassifiedItemsTable(); if (totalOrders > 0 && activeAnalyticsSubTab === 'overview') renderAnalyticsCharts(cachedAnalyticsData);
 }
 function renderAnalyticsClassifiedItemsTable() {
   if (!cachedAnalyticsData || !el('analyticsClassifiedItemsThead') || !el('analyticsClassifiedItemsTbody')) return;
   const d = cachedAnalyticsData, q = (el('analyticsItemSearch')?.value || '').trim().toLowerCase(), th = el('analyticsClassifiedItemsThead'), tb = el('analyticsClassifiedItemsTbody');
+  if (activeAnalyticsItemClass === 'sizes_colors') {
+    th.innerHTML = `<tr><th class="w-10 text-center">#</th><th class="w-24 text-center">المقاس</th><th>اللون</th><th class="w-20 text-center">المطلوب</th><th class="w-20 text-center">المسحوب</th></tr>`;
+    tb.innerHTML = d.sizeColorList.filter(s => !q || `${s.size} ${s.color}`.toLowerCase().includes(q)).slice(0, 80).map((s, i) => `<tr><td class="text-center">${i + 1}</td><td class="text-center font-mono font-bold">${safeHtmlText(s.size)}</td><td class="font-bold">${safeHtmlText(s.color)}</td><td class="text-center font-black">${s.req}</td><td class="text-center font-black text-blue-600">${s.scn}</td></tr>`).join('');
+    return;
+  }
   th.innerHTML = `<tr><th class="w-10 text-center">#</th><th class="w-20 text-center">القصة</th><th>الصنف</th><th class="w-20 text-center">المطلوب</th><th class="w-20 text-center">المسحوب</th><th class="w-24 text-center">الدقة %</th></tr>`;
   const src = { best_selling: d.topDemandList, most_accurate: d.mostAccurateList, most_errors: d.mostErrorsList, chronic_shortage: d.chronicShortageList }[activeAnalyticsItemClass] || d.topDemandList;
   tb.innerHTML = src.filter(s => !q || `${s.story} ${s.name}`.toLowerCase().includes(q)).slice(0, 50).map((s, i) => `<tr><td class="text-center">${i + 1}</td><td class="text-center font-mono font-bold text-indigo-600">${safeHtmlText(s.story)}</td><td class="font-bold">${safeHtmlText(s.name)}</td><td class="text-center font-black">${s.totalReq}</td><td class="text-center font-black text-blue-600">${s.totalScn}</td><td class="text-center font-bold">${s.accuracyPct}%</td></tr>`).join('');
@@ -2465,9 +2631,9 @@ function mergeReturnsListsSafely(localArr, remoteArr) {
   (Array.isArray(localArr) ? localArr : []).forEach(lr => { if (!lr?.serial) return; const key = Number(lr.serial), ex = map.get(key); if (!ex || (lr.updatedAtTs || 0) >= (ex.updatedAtTs || 0)) map.set(key, { ...lr, verifyKey: lr.verifyKey || ex?.verifyKey || generateReturnSecretKey() }); else if (!ex.verifyKey && lr.verifyKey) ex.verifyKey = lr.verifyKey; });
   return Array.from(map.values()).sort((a, b) => Number(a.serial) - Number(b.serial));
 }
-function getFullDatabasePayload(light = false) {
-  if (light) return { lightStaffUpdate: true, timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations, hallOrdersQueue, retRecords };
-  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 56) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, retRecords, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
+function getFullDatabasePayload(light = false, forceReplaceQueue = false) {
+  if (light) return { lightStaffUpdate: true, forceReplaceQueue: Boolean(forceReplaceQueue), timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations, hallOrdersQueue, hallOrdersFileMeta, retRecords };
+  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 58) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, retRecords, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
 }
 async function applyImportedDatabasePayload(data, isSilent = false) {
   if (!data || (isArchiveSaveInProgress && isSilent)) return;
@@ -2476,7 +2642,23 @@ async function applyImportedDatabasePayload(data, isSilent = false) {
   if (Array.isArray(data.archiveList)) archiveList = isSilent ? mergeArchiveListsSafely(archiveList, data.archiveList) : data.archiveList;
   if (Array.isArray(data.restoreRequestsList)) restoreRequestsList = data.restoreRequestsList;
   if (Array.isArray(data.blockRulesList)) { blockRulesList = data.blockRulesList; blockBranchHeaders = Array.isArray(data.blockBranchHeaders) ? data.blockBranchHeaders : []; blockFileMetaInfo = data.blockFileMetaInfo || { fileName: '', dateLabel: '', weekLabel: '' }; }
-  if (Array.isArray(data.hallOrdersQueue) && data.hallOrdersQueue.length > 0) { hallOrdersQueue = (isSilent && hallOrdersQueue.length > 0) ? mergeHallQueuesSafely(hallOrdersQueue, data.hallOrdersQueue) : data.hallOrdersQueue; if (data.hallOrdersFileMeta) hallOrdersFileMeta = data.hallOrdersFileMeta; }
+  if (Array.isArray(data.hallOrdersQueue)) {
+    const localBatch = Number(hallOrdersFileMeta?.batchId || 0);
+    const remoteBatch = Number(data.hallOrdersFileMeta?.batchId || 0);
+    if (!isSilent || remoteBatch > localBatch) {
+      hallOrdersQueue = data.hallOrdersQueue;
+      hallOrdersFileMeta = data.hallOrdersFileMeta || { fileName: '', loadedAt: '', totalHalls: data.hallOrdersQueue.length, weekNum: '', batchId: remoteBatch };
+      if (activeHallQueueId && !hallOrdersQueue.some(h => h.id === activeHallQueueId)) activeHallQueueId = null;
+    } else if (remoteBatch === localBatch) {
+      if (data.hallOrdersQueue.length > 0) {
+        hallOrdersQueue = hallOrdersQueue.length > 0 ? mergeHallQueuesSafely(hallOrdersQueue, data.hallOrdersQueue) : data.hallOrdersQueue;
+      } else if (localBatch > 0) {
+        hallOrdersQueue = [];
+        activeHallQueueId = null;
+      }
+      if (data.hallOrdersFileMeta) hallOrdersFileMeta = data.hallOrdersFileMeta;
+    }
+  }
   if (Array.isArray(data.hallLocationsList)) hallLocationsList = data.hallLocationsList;
   if (data.staffLiveLocations) staffLiveLocations = { ...staffLiveLocations, ...data.staffLiveLocations };
   if (Array.isArray(data.retRecords)) { retRecords = isSilent ? mergeReturnsListsSafely(retRecords, data.retRecords) : retNormalizeRecords(data.retRecords).list; retSaveStorage(false); }
@@ -2489,7 +2671,17 @@ async function applyImportedDatabasePayload(data, isSilent = false) {
   if (activeTab === 'requests' && currentUser?.isAdmin) renderManagerRequestsCenter(); if (activeTab === 'archive') renderArchiveView(); recalculateAndRender(false);
 }
 function triggerAutoCloudSave() { if (!currentUser?.isAdmin || isArchiveSaveInProgress) return; if (autoCloudSaveTimer) clearTimeout(autoCloudSaveTimer); setCloudStatusPill("يرفع...", "text-amber-600"); autoCloudSaveTimer = setTimeout(() => { autoCloudSaveTimer = null; syncToExternalCloud(true); }, 2500); }
-async function syncToExternalCloud(isSilent = false, allowStaff = false, light = false) { if (!currentUser?.isAdmin && !allowStaff) return; const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return; setCloudStatusPill("مزامنة...", "text-amber-600"); try { const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(getFullDatabasePayload(light)) }); if (!res.ok) throw new Error("HTTP " + res.status); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); if (!isSilent) showPasteToast("تم الرفع للسحابة ✓", ""); } catch (e) { setCloudStatusPill("خطأ اتصال", "text-rose-600"); } }
+async function syncToExternalCloud(isSilent = false, allowStaff = false, light = false, forceReplaceQueue = false) {
+  if (!currentUser?.isAdmin && !allowStaff) return;
+  const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return;
+  setCloudStatusPill("مزامنة...", "text-amber-600");
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(getFullDatabasePayload(light, forceReplaceQueue)) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold");
+    if (!isSilent) showPasteToast("تم الرفع للسحابة ✓", "");
+  } catch (e) { setCloudStatusPill("خطأ اتصال", "text-rose-600"); }
+}
 async function restoreFromExternalCloud(isSilent = false) { if (isArchiveSaveInProgress && isSilent) return; const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return; try { const res = await fetch(url + "?t=" + Date.now()), json = await res.json(); if (json && (Array.isArray(json.catalogList) || Array.isArray(json.archiveList) || Array.isArray(json.blockRulesList) || Array.isArray(json.hallOrdersQueue) || Array.isArray(json.retRecords))) { await applyImportedDatabasePayload(json, isSilent); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); } } catch (e) { setCloudStatusPill("محلي", "text-amber-600"); } }
 async function manualCloudPullNow() { showPasteToast("جاري التحديث ⏳", ""); await restoreFromExternalCloud(true); updatePendingApprovalsUI(); showPasteToast("تم التحديث ✓", ""); }
 function exportExternalJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getFullDatabasePayload(false), null, 2)], { type: 'application/json' })); a.download = `Ahmad_Backup.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
@@ -2563,7 +2755,7 @@ function captureStaffGpsLocation(silent = false) {
     staffLiveLocations[nw(currentUser?.name || 'staff')] = { userName: currentUser?.name || 'موظف', lat, lng, accuracy: acc, updatedAt: new Date().toISOString() };
     if (stEl) stEl.innerHTML = `<i class="fa-solid fa-location-dot text-emerald-600 ml-1"></i><span dir="ltr">${lat}, ${lng}</span>`;
     if (el('mapHallCoordsInput') && currentUser?.isAdmin) el('mapHallCoordsInput').value = `${lat}, ${lng}`;
-    await saveToIndexedDB(getFullDatabasePayload(false)); if (!currentUser?.isAdmin) await syncToExternalCloud(true, true, true); else saveAppState(true);
+    await saveToIndexedDB(getFullDatabasePayload(false)); if (!currentUser?.isAdmin) await syncToExternalCloud(true, true, true, false); else saveAppState(true);
     if (!silent) showPasteToast("تم تحديد الموقع 📍", `دقة ~${acc} م`);
   }, () => { if (!silent) alert("تعذر تحديد الموقع"); }, { enableHighAccuracy: true, timeout: 10000 });
 }
@@ -2622,87 +2814,200 @@ async function handleBlockFileUpload(e) { const f = e.target.files?.[0]; if (!f)
 function clearBlockRulesData() { if (currentUser?.isAdmin && confirm("مسح بيانات البلوك؟")) { blockRulesList = []; blockBranchHeaders = []; selectedBlockTargetBranch = ''; updateBlockHeaderBadge(); renderBlockRadarTable(); recalculateAndRender(true); } }
 function updateBlockHeaderBadge() { const c = getCurrentWeekBlockRules(); if (el('blockRulesCountBadge')) el('blockRulesCountBadge').textContent = c.length; updateActiveBlockBranchPillUI(); }
 function openBlockRadarModal() { updateBlockHeaderBadge(); populateBlockRadarFilters(true); renderBlockRadarTable(); show('blockRadarModal'); }
-function populateBlockRadarFilters(sync = false) { const brSel = el('blockFilterBranchSelect'); if (brSel) { brSel.innerHTML = `<option value="ALL">المجموع العام</option>` + blockBranchHeaders.map(b => `<option value="${escAttr(b)}">${safeHtmlText(b)}</option>`).join(''); const ab = getActiveBlockTargetBranch(); if (ab) brSel.value = ab; else if (sync && selectedBlockTargetBranch) brSel.value = selectedBlockTargetBranch; } }
+function populateBlockRadarFilters(sync = false) {
+  const brSel = el('blockFilterBranchSelect');
+  if (brSel) { brSel.innerHTML = `<option value="ALL">المجموع العام</option>` + blockBranchHeaders.map(b => `<option value="${escAttr(b)}">${safeHtmlText(b)}</option>`).join(''); const ab = getActiveBlockTargetBranch(); if (ab) brSel.value = ab; else if (sync && selectedBlockTargetBranch) brSel.value = selectedBlockTargetBranch; }
+  const c = getCurrentWeekBlockRules();
+  const fabSel = el('blockFilterFabricSelect');
+  if (fabSel) { const cur = fabSel.value || 'ALL', fabs = Array.from(new Set(c.map(r => r.fabric).filter(Boolean))); fabSel.innerHTML = `<option value="ALL">كل الخامات</option>` + fabs.map(f => `<option value="${escAttr(f)}">${safeHtmlText(f)}</option>`).join(''); if (fabs.includes(cur)) fabSel.value = cur; }
+  const seaSel = el('blockFilterSeasonSelect');
+  if (seaSel) { const cur = seaSel.value || 'ALL', seas = Array.from(new Set(c.map(r => r.season).filter(Boolean))); seaSel.innerHTML = `<option value="ALL">كل المواسم</option>` + seas.map(s => `<option value="${escAttr(s)}">${safeHtmlText(s)}</option>`).join(''); if (seas.includes(cur)) seaSel.value = cur; }
+}
 function renderBlockRadarTable() {
   const tb = el('blockRadarTbody'); if (!tb) return; const c = getCurrentWeekBlockRules(), fBr = el('blockFilterBranchSelect')?.value || 'ALL', isS = fBr !== 'ALL';
   if (el('blkSumScopeName')) el('blkSumScopeName').textContent = isS ? fBr : 'المجموع العام';
   if (c.length === 0) { tb.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-slate-400 font-bold">ارفع ملف البلوك بالأعلى</td></tr>`; return; }
-  const qn = nw(el('blockSearchNameInput')?.value || ''), ft = el('blockFilterRuleTierSelect')?.value || 'ALL';
+  const qn = nw(el('blockSearchNameInput')?.value || ''), ft = el('blockFilterRuleTierSelect')?.value || 'ALL', fFab = el('blockFilterFabricSelect')?.value || 'ALL', fSea = el('blockFilterSeasonSelect')?.value || 'ALL';
   let sc = 0, shc = 0, okc = 0, stk = 0, w6 = 0;
-  const rows = c.filter(r => (!qn || nw(r.itemName).includes(qn)));
+  const rows = c.filter(r => (!qn || nw(r.itemName).includes(qn)) && (fFab === 'ALL' || r.fabric === fFab) && (fSea === 'ALL' || r.season === fSea));
   rows.forEach(r => { const s = (isS && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats; if (s.tier === 'STRICT_BLOCK') sc++; else if (s.tier === 'SHORTAGE_BLOCK') shc++; else okc++; stk += s.stock; w6 += s.w6; });
   if (el('blkSumStrictCnt')) el('blkSumStrictCnt').textContent = sc; if (el('blkSumShortCnt')) el('blkSumShortCnt').textContent = shc; if (el('blkSumOkCnt')) el('blkSumOkCnt').textContent = okc; if (el('blkSumHallStock')) el('blkSumHallStock').textContent = Math.round(stk); if (el('blkSumHallW6')) el('blkSumHallW6').textContent = Math.round(w6);
-  const flt = rows.filter(r => { const s = (isS && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats; return ft === 'ALL' || (ft === 'ALL_BLOCKS' && s.tier !== 'OK') || s.tier === ft; });
+  const flt = rows.filter(r => { const s = (isS && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats; if (ft === 'ALL') return true; if (ft === 'ALL_BLOCKS') return s.tier !== 'OK'; if (ft === 'OK_ONLY') return s.tier === 'OK'; return s.tier === ft; });
   tb.innerHTML = flt.map((r, i) => { const s = (isS && r.branchMap?.[fBr]) ? r.branchMap[fBr] : r.totalStats; return `<tr><td class="text-center">${i + 1}</td><td class="text-center">${safeHtmlText(r.categoryType)}</td><td class="font-bold">${safeHtmlText(r.itemName)}</td><td class="text-center">${safeHtmlText(r.fabric)}</td><td class="text-center">${safeHtmlText(r.season)}</td><td class="text-center font-mono text-xs">${s.min} / ${s.max} / <b>${s.stock}</b></td><td class="text-center font-bold">${safeHtmlText(s.label)} (${s.diff})</td><td class="text-center font-mono text-xs">${s.w6} / ${s.w5}</td><td>${isS ? safeHtmlText(s.desc) : (r.strictBlockedBranches || []).map(b => b.name).join('، ')}</td></tr>`; }).join('');
 }
 
+function extractWeekFromFileName(fn) {
+  const clean = nd(String(fn || '')).replace(/20\d{2}[-_./]\d{1,2}[-_./]\d{1,2}/g, '').replace(/\d{1,2}[-_./]\d{1,2}[-_./]20\d{2}/g, '');
+  const m = clean.match(/(?:الأسبوع|الاسبوع|أسبوع|اسبوع|week|wk|w)\s*[-_#.:]*\s*(\d{1,2})(?!\d)/i);
+  if (!m) return '';
+  const n = parseInt(m[1], 10);
+  return (n >= 1 && n <= 53) ? String(n) : '';
+}
+function getSelectedQueueWeek() {
+  const selVal = el('mhTargetWeekSelect')?.value;
+  if (selVal) return String(selVal).trim();
+  const metaWk = String(hallOrdersFileMeta?.weekNum || '').trim();
+  if (metaWk) return metaWk;
+  return String(getCurrentISOWeek()).trim();
+}
+function ensureMultiHallWeekBarUI() {
+  const grid = el('multiHallCardsGrid'); if (!grid || !grid.parentNode) return;
+  let bar = el('mhArchiveWeekBar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'mhArchiveWeekBar';
+    bar.className = 'px-5 py-2 bg-indigo-50/80 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0';
+    bar.innerHTML = `<div class="flex flex-wrap items-center gap-2"><i class="fa-solid fa-link text-indigo-600"></i><span class="font-black text-indigo-950">ربط بالأرشيف للأسبوع:</span><select id="mhTargetWeekSelect" onchange="onMultiHallTargetWeekChange(this.value)" class="bg-white border border-indigo-300 rounded-lg px-2.5 py-1 text-xs font-black text-indigo-900 outline-none"></select><span id="mhFileNameBadge" class="text-[11px] font-bold text-slate-600"></span></div><button type="button" id="mhArchiveOnlyMissingBtn" onclick="showMissingArchiveHallsAlert()" class="hidden text-[11px] font-black text-purple-800 bg-purple-100 border border-purple-300 px-2.5 py-1 rounded-lg"></button>`;
+    grid.parentNode.insertBefore(bar, grid);
+  }
+  const sel = el('mhTargetWeekSelect');
+  if (sel) {
+    const curISO = String(getCurrentISOWeek()).trim(), metaWk = String(hallOrdersFileMeta?.weekNum || '').trim();
+    const weeksSet = new Set([curISO]); if (metaWk) weeksSet.add(metaWk);
+    (archiveList || []).forEach(a => { const w = String(a.weekNum || '').trim(); if (w) weeksSet.add(w); });
+    const sorted = Array.from(weeksSet).sort((a, b) => (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0));
+    const target = metaWk || curISO;
+    sel.innerHTML = sorted.map(w => { const cnt = (archiveList || []).filter(a => String(a.weekNum || '').trim() === w).length; return `<option value="${escAttr(w)}">أسبوع ${safeHtmlText(w)} (${cnt} مؤرشف)</option>`; }).join('');
+    if (weeksSet.has(target)) sel.value = target;
+  }
+  if (el('mhFileNameBadge')) el('mhFileNameBadge').textContent = hallOrdersFileMeta?.fileName ? `الملف: ${hallOrdersFileMeta.fileName}` : 'لا يوجد ملف محمّل';
+}
+function onMultiHallTargetWeekChange(wk) { if (!wk) return; hallOrdersFileMeta = { ...(hallOrdersFileMeta || {}), weekNum: String(wk).trim() }; saveToIndexedDB(getFullDatabasePayload(false)); renderMultiHallOrdersModal(currentMultiHallFilter); }
+function getArchiveOnlyHallsForWeek(targetWeek) {
+  const queueKeys = new Set((hallOrdersQueue || []).map(h => normBranchKey(h.hallName))), seen = new Set(), extra = [];
+  (archiveList || []).forEach(a => { if (String(a.weekNum || '').trim() !== targetWeek) return; const nk = normBranchKey(a.hallName); if (!nk || queueKeys.has(nk) || seen.has(nk)) return; seen.add(nk); extra.push(a); });
+  return extra;
+}
+function showMissingArchiveHallsAlert() {
+  const targetWeek = getSelectedQueueWeek(), extra = getArchiveOnlyHallsForWeek(targetWeek);
+  if (extra.length === 0) { alert("جميع الصالات المؤرشفة لهذا الأسبوع موجودة داخل ملف الطلبيات."); return; }
+  alert(`صالات مؤرشفة في الأسبوع ${targetWeek} وغير موجودة في ملف الطلبيات الحالي:\n\n${extra.map((a, i) => `${i + 1}. ${a.hallName} (${a.createdBy || '-'})`).join('\n')}`);
+}
+function findLatestArchiveMatch(hallName, targetWeek, preferredArchId = null) {
+  const normH = normBranchKey(hallName);
+  if (preferredArchId) { const byId = (archiveList || []).find(a => a.id === preferredArchId && String(a.weekNum || '').trim() === targetWeek); if (byId) return byId; }
+  const matches = (archiveList || []).filter(a => String(a.weekNum || '').trim() === targetWeek && normBranchKey(a.hallName) === normH);
+  if (matches.length === 0) return null;
+  matches.sort((a, b) => (b.updatedAtTs || 0) - (a.updatedAtTs || 0));
+  return matches[0];
+}
 function updateMultiHallBadgeUI() {
   if (el('multiHallCountBadge')) el('multiHallCountBadge').textContent = hallOrdersQueue.length;
   const banner = el('activeHallQueueBanner'), bt = el('activeHallQueueBannerText'), act = activeHallQueueId ? hallOrdersQueue.find(h => h.id === activeHallQueueId) : null;
-  if (banner && bt) { if (act) { const ss = (palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), rs = (orderData || []).reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0); banner.classList.remove('hidden'); bt.innerHTML = `الصالة المفتوحة: <b class="text-indigo-700">${safeHtmlText(act.hallName)}</b> — مطلوب (${rs}) | مسحوب (${ss})`; } else banner.classList.add('hidden'); }
+  if (banner && bt) {
+    if (act) {
+      const ss = (palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), rs = (orderData || []).reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0);
+      const wkTxt = hallOrdersFileMeta?.weekNum ? ` • أسبوع ${safeHtmlText(hallOrdersFileMeta.weekNum)}` : '';
+      banner.classList.remove('hidden'); bt.innerHTML = `الصالة المفتوحة: <b class="text-indigo-700">${safeHtmlText(act.hallName)}</b>${wkTxt} — مطلوب (${rs}) | مسحوب (${ss})`;
+    } else banner.classList.add('hidden');
+  }
 }
 function syncActiveHallToQueue() {
-  if (!activeHallQueueId) return; const h = hallOrdersQueue.find(x => x.id === activeHallQueueId); if (!h) return;
+  if (!activeHallQueueId || activeEditingArchiveId) return;
+  const h = hallOrdersQueue.find(x => x.id === activeHallQueueId); if (!h) return;
   h.orderData = JSON.parse(JSON.stringify(orderData || [])); h.palmData = JSON.parse(JSON.stringify(palmData || [])); h.swapLog = JSON.parse(JSON.stringify(currentSessionSwapLog || []));
   h.totalItems = h.orderData.length; h.totalReq = h.orderData.reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0);
-  h.checkedBy = currentUser?.name || h.checkedBy || ''; h.updatedAt = Date.now();
-  if (h.status !== 'ARCHIVED') h.status = h.palmData.length > 0 ? 'IN_PROGRESS' : 'PENDING';
-  updateMultiHallBadgeUI();
-  if (currentUser && !currentUser.isAdmin && !isArchiveSaveInProgress) { if (staffQueueSyncTimer) clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = setTimeout(() => { staffQueueSyncTimer = null; syncToExternalCloud(true, true, true); }, 6000); }
+  if (h.palmData.length > 0) { h.checkedBy = currentUser?.name || h.checkedBy || ''; h.status = h.status === 'ARCHIVED' ? 'ARCHIVED' : 'IN_PROGRESS'; }
+  else if (h.status !== 'ARCHIVED') { h.status = 'PENDING'; h.checkedBy = ''; }
+  h.updatedAt = Date.now(); updateMultiHallBadgeUI();
+  if (currentUser && !currentUser.isAdmin && !isArchiveSaveInProgress) { if (staffQueueSyncTimer) clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = setTimeout(() => { staffQueueSyncTimer = null; syncToExternalCloud(true, true, true, false); }, 6000); }
 }
 async function handleMultiHallOrdersUpload(e) {
   if (!hasPerm('canNewOrder')) return; const f = e.target.files?.[0]; if (!f) return;
   try {
-    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); syncActiveHallToQueue(); const parsed = [];
+    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); syncActiveHallToQueue();
+    const parsed = [], newBatchId = Date.now(), detectedWk = extractWeekFromFileName(f.name) || getSelectedQueueWeek();
     wb.SheetNames.forEach((sn, idx) => {
       const name = String(sn || '').trim(); if (!name) return;
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }), im = new Map();
       rows.forEach((r, ri) => { if (!r?.length) return; const c0 = nc(r[0]); if (!c0 || (ri === 0 && (c0.includes("باركود") || c0.includes("كود")))) return; let q = r.length >= 2 ? parseFloat(nd(String(r[1])).replace(/[^\d.-]/g, '')) : 1; if (isNaN(q) || q <= 0) q = 1; im.set(c0, (im.get(c0) || 0) + q); });
-      if (im.size > 0) { const arr = []; let reqSum = 0; im.forEach((q, c) => { reqSum += q; arr.push({ code: c, reqQty: q, note: '' }); }); parsed.push({ id: `HALLQ_${Date.now()}_${idx}`, hallName: name, orderData: arr, palmData: [], swapLog: [], totalItems: arr.length, totalReq: reqSum, status: 'PENDING', checkedBy: '', updatedAt: Date.now() }); }
+      if (im.size > 0) { const arr = []; let reqSum = 0; im.forEach((q, c) => { reqSum += q; arr.push({ code: c, reqQty: q, note: '' }); }); parsed.push({ id: `HALLQ_${newBatchId}_${idx}`, hallName: name, orderData: arr, palmData: [], swapLog: [], totalItems: arr.length, totalReq: reqSum, status: 'PENDING', checkedBy: '', archivedId: '', updatedAt: newBatchId }); }
     });
-    if (parsed.length === 0) { alert("لا توجد بيانات صالحة!"); return; }
-    if (hallOrdersQueue.length > 0 && !confirm(`استبدال القائمة الحالية بـ (${parsed.length}) صالة؟`)) return;
-    hallOrdersQueue = parsed; activeHallQueueId = null; hallOrdersFileMeta = { fileName: f.name, loadedAt: getTodayFormatted(), totalHalls: parsed.length };
-    updateMultiHallBadgeUI(); populateArchiveDatalistsAndDropdown(); saveAppState(true); openMultiHallOrdersModal(); showPasteToast(`تم إنشاء (${parsed.length}) صالة ✓`, "");
-  } catch (err) { alert("خطأ: " + err.message); } e.target.value = '';
+    if (parsed.length === 0) { alert("لا توجد بيانات صالحة!"); e.target.value = ''; return; }
+    if (hallOrdersQueue.length > 0 && !confirm(`استبدال قائمة ملف الطلبيات الحالية بـ (${parsed.length}) صالة للأسبوع (${detectedWk})؟\n(لن يتأثر الأرشيف إطلاقاً)`)) { e.target.value = ''; return; }
+    if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; } if (staffQueueSyncTimer) { clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = null; }
+    isArchiveSaveInProgress = true;
+    try {
+      hallOrdersQueue = parsed; activeHallQueueId = null;
+      hallOrdersFileMeta = { fileName: f.name, loadedAt: getTodayFormatted(), totalHalls: parsed.length, weekNum: detectedWk, batchId: newBatchId };
+      ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); populateArchiveDatalistsAndDropdown();
+      await saveToIndexedDB(getFullDatabasePayload(false)); renderMultiHallOrdersModal('ALL'); show('multiHallOrdersModal');
+      showPasteToast("جاري رفع طلبات الأسبوع الجديد للسحابة ⏳", `${parsed.length} صالة • أسبوع ${detectedWk}`);
+      await syncToExternalCloud(true, true, !currentUser?.isAdmin, true);
+      showPasteToast(`تم الربط بالأرشيف (${parsed.length} صالة) ✓`, `الأرشيف محفوظ بالكامل • أسبوع ${detectedWk}`);
+    } finally { isArchiveSaveInProgress = false; }
+  } catch (err) { alert("خطأ: " + err.message); }
+  e.target.value = '';
 }
-async function openMultiHallOrdersModal() { syncActiveHallToQueue(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal'); await restoreFromExternalCloud(true); renderMultiHallOrdersModal(currentMultiHallFilter); }
+async function openMultiHallOrdersModal() {
+  syncActiveHallToQueue(); ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal');
+  if (!isArchiveSaveInProgress && !autoCloudSaveTimer && !staffQueueSyncTimer) { await restoreFromExternalCloud(true); ensureMultiHallWeekBarUI(); renderMultiHallOrdersModal(currentMultiHallFilter); }
+}
 function getHallEffectiveProgress(h) {
-  const curW = String(getCurrentISOWeek()).trim(), normH = normBranchKey(h.hallName);
-  const archMatch = (h.archivedId ? archiveList.find(a => a.id === h.archivedId) : null) || archiveList.find(a => String(a.weekNum || '').trim() === curW && normBranchKey(a.hallName) === normH);
-  let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0, status = h.status === 'ARCHIVED' ? 'ARCHIVED' : (scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING'), checkedBy = h.checkedBy || '', matchPct = null;
-  if (archMatch) { status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy; const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []); scannedQty = comp.kpis.tSP; if (!reqQty) reqQty = comp.kpis.tRP; matchPct = comp.kpis.mP; }
-  else if (scannedQty > 0) matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP;
-  return { status, scannedQty, reqQty, pct: reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0, matchPct, checkedBy };
+  const targetWeek = getSelectedQueueWeek(), archMatch = findLatestArchiveMatch(h.hallName, targetWeek, h.archivedId);
+  let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0;
+  let status = scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING', checkedBy = scannedQty > 0 ? (h.checkedBy || '') : '', matchPct = null, archReqQty = 0, hasQtyMismatch = false;
+  if (archMatch) {
+    status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy;
+    const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []);
+    scannedQty = comp.kpis.tSP; archReqQty = comp.kpis.tRP; if (!reqQty) reqQty = archReqQty; matchPct = comp.kpis.mP;
+    hasQtyMismatch = (Number(h.totalReq) > 0 && archReqQty > 0 && Number(h.totalReq) !== archReqQty);
+  } else if (scannedQty > 0) matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP;
+  return { status, scannedQty, reqQty, archReqQty, hasQtyMismatch, archMatch, pct: reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0, matchPct, checkedBy };
 }
 function openHallFromQueue(id) {
   const t = hallOrdersQueue.find(h => h.id === id); if (!t) return; syncActiveHallToQueue();
-  activeHallQueueId = t.id; activeEditingArchiveId = null; clearAllSelections();
-  orderData = JSON.parse(JSON.stringify(t.orderData || [])); palmData = JSON.parse(JSON.stringify(t.palmData || [])); currentSessionSwapLog = JSON.parse(JSON.stringify(t.swapLog || []));
-  if (el('orderRefTitle')) el('orderRefTitle').innerText = t.hallName; if (el('headerDateText')) el('headerDateText').innerText = getTodayFormatted();
+  const prog = getHallEffectiveProgress(t); clearAllSelections();
+  const loadArchiveReview = () => { activeEditingArchiveId = prog.archMatch.id; activeHallQueueId = t.id; orderData = JSON.parse(JSON.stringify(prog.archMatch.orderData || [])); palmData = JSON.parse(JSON.stringify(prog.archMatch.palmData || [])); currentSessionSwapLog = JSON.parse(JSON.stringify(prog.archMatch.swapLog || [])); if (el('orderRefTitle')) el('orderRefTitle').innerText = t.hallName; if (el('headerDateText')) el('headerDateText').innerText = prog.archMatch.date || getTodayFormatted(); };
+  if (prog.status === 'ARCHIVED' && prog.archMatch && (!t.palmData || t.palmData.length === 0)) {
+    if (prog.hasQtyMismatch) {
+      if (confirm(`تنبيه: صالة (${t.hallName}) مؤرشفة بكمية مطلوبة (${prog.archReqQty})، بينما ملف الطلبيات الحالي يحتوي (${t.totalReq}).\n\n• موافق: مراجعة التقرير المؤرشف.\n• إلغاء: فتح الطلبية الجديدة لإدخال بالم جديد.`)) loadArchiveReview();
+      else { activeHallQueueId = t.id; activeEditingArchiveId = null; orderData = JSON.parse(JSON.stringify(t.orderData || [])); palmData = []; currentSessionSwapLog = []; if (el('orderRefTitle')) el('orderRefTitle').innerText = t.hallName; if (el('headerDateText')) el('headerDateText').innerText = getTodayFormatted(); }
+    } else loadArchiveReview();
+  } else {
+    activeHallQueueId = t.id; activeEditingArchiveId = null; orderData = JSON.parse(JSON.stringify(t.orderData || [])); palmData = JSON.parse(JSON.stringify(t.palmData || [])); currentSessionSwapLog = JSON.parse(JSON.stringify(t.swapLog || []));
+    if (el('orderRefTitle')) el('orderRefTitle').innerText = t.hallName; if (el('headerDateText')) el('headerDateText').innerText = getTodayFormatted();
+  }
   if (blockBranchHeaders.length > 0) { const tn = normBranchKey(t.hallName); selectedBlockTargetBranch = blockBranchHeaders.find(b => { const nb = normBranchKey(b); return nb === tn || (nb.length >= 3 && (tn.includes(nb) || nb.includes(tn))); }) || ''; }
   hide('multiHallOrdersModal'); switchTab('sheet1'); updateEditingArchiveBannerUI(); updateSessionSwapBadgeUI(); updateMultiHallBadgeUI(); recalculateAndRender(true);
-  showPasteToast(`تم فتح (${t.hallName}) ✓`, `${t.totalItems} صنف`); setTimeout(() => el('quickPalmInput')?.focus(), 80);
+  showPasteToast(`تم فتح (${t.hallName}) ✓`, `${orderData.length} صنف`); setTimeout(() => el('quickPalmInput')?.focus(), 80);
 }
 function openNextPendingHallFromQueue() { syncActiveHallToQueue(); const ci = hallOrdersQueue.findIndex(h => h.id === activeHallQueueId), nh = hallOrdersQueue.slice(ci + 1).find(h => getHallEffectiveProgress(h).status !== 'ARCHIVED') || hallOrdersQueue.find(h => getHallEffectiveProgress(h).status !== 'ARCHIVED' && h.id !== activeHallQueueId); if (nh) openHallFromQueue(nh.id); else showPasteToast("تم إنجاز جميع الصالات 🎉", ""); }
-function clearHallOrdersQueue() { if (hasPerm('canDelete') && hallOrdersQueue.length > 0 && confirm("مسح قائمة الصالات؟")) { hallOrdersQueue = []; activeHallQueueId = null; updateMultiHallBadgeUI(); renderMultiHallOrdersModal('ALL'); saveAppState(true); } }
+async function clearHallOrdersQueue() {
+  if (!hasPerm('canDelete') || hallOrdersQueue.length === 0) return;
+  if (!confirm("مسح ملف قائمة الطلبيات بالكامل؟\n(الأرشيف لن يتأثر إطلاقاً وستبقى جميع التقارير المؤرشفة محفوظة)")) return;
+  if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; } if (staffQueueSyncTimer) { clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = null; }
+  isArchiveSaveInProgress = true;
+  try {
+    const newBatchId = Date.now();
+    hallOrdersQueue = []; activeHallQueueId = null;
+    hallOrdersFileMeta = { fileName: '', loadedAt: getTodayFormatted(), totalHalls: 0, weekNum: '', batchId: newBatchId };
+    ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal('ALL');
+    await saveToIndexedDB(getFullDatabasePayload(false));
+    showPasteToast("جاري مسح قائمة الطلبيات من السحابة ⏳", "الأرشيف محفوظ بأمان");
+    await syncToExternalCloud(true, true, !currentUser?.isAdmin, true);
+    showPasteToast("تم مسح ملف الطلبيات ✓", "الأرشيف لم يتأثر — يمكنك رفع ملف جديد الآن");
+  } finally { isArchiveSaveInProgress = false; }
+}
 function renderMultiHallOrdersModal(mode) {
-  if (mode) currentMultiHallFilter = mode; const grid = el('multiHallCardsGrid'); if (!grid) return; const q = nw(el('multiHallSearchInput')?.value || '');
+  if (mode) currentMultiHallFilter = mode; ensureMultiHallWeekBarUI(); const grid = el('multiHallCardsGrid'); if (!grid) return;
+  const targetWeek = getSelectedQueueWeek(), q = nw(el('multiHallSearchInput')?.value || ''), extraArchiveOnly = getArchiveOnlyHallsForWeek(targetWeek), extraBtn = el('mhArchiveOnlyMissingBtn');
+  if (extraBtn) { if (extraArchiveOnly.length > 0) { extraBtn.classList.remove('hidden'); extraBtn.textContent = `صالات مؤرشفة خارج الملف (${extraArchiveOnly.length})`; } else extraBtn.classList.add('hidden'); }
   let cp = 0, cin = 0, ca = 0, sr = 0, ss = 0;
   const enriched = hallOrdersQueue.map(h => { const prog = getHallEffectiveProgress(h); sr += prog.reqQty; ss += prog.scannedQty; if (prog.status === 'ARCHIVED') ca++; else if (prog.status === 'IN_PROGRESS') cin++; else cp++; return { h, prog }; });
   if (el('mhCntAll')) el('mhCntAll').textContent = hallOrdersQueue.length; if (el('mhCntPending')) el('mhCntPending').textContent = cp; if (el('mhCntProgress')) el('mhCntProgress').textContent = cin; if (el('mhCntArchived')) el('mhCntArchived').textContent = ca;
   if (el('mhSumTotalHalls')) el('mhSumTotalHalls').textContent = hallOrdersQueue.length; if (el('mhSumTotalReq')) el('mhSumTotalReq').textContent = sr.toLocaleString(); if (el('mhSumTotalScn')) el('mhSumTotalScn').textContent = ss.toLocaleString(); if (el('mhSumChecked')) el('mhSumChecked').textContent = `${ca + cin} / ${hallOrdersQueue.length} (${ca} مؤرشف)`;
   document.querySelectorAll('.mh-flt-btn').forEach(b => b.className = 'mh-flt-btn btn-soft'); if (el('mhFilterBtn_' + currentMultiHallFilter)) el('mhFilterBtn_' + currentMultiHallFilter).className = 'mh-flt-btn btn-primary';
   const flt = enriched.filter(({ h, prog }) => (currentMultiHallFilter === 'ALL' || prog.status === currentMultiHallFilter) && (!q || nw(`${h.hallName} ${prog.checkedBy}`).includes(q)));
-  grid.innerHTML = flt.length === 0 ? `<div class="col-span-full py-12 text-center text-xs font-bold text-slate-400">لا توجد صالات — ارفع ملف التوزيع بالأعلى</div>` : flt.map(({ h, prog }) => {
+  grid.innerHTML = flt.length === 0 ? `<div class="col-span-full py-12 text-center text-xs font-bold text-slate-400">لا توجد صالات — ارفع ملف الطلبيات بالأعلى</div>` : flt.map(({ h, prog }) => {
     const isA = h.id === activeHallQueueId;
     let badge = `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">بانتظار التشييك</span>`;
     if (isA) badge = `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مفتوحة (${prog.pct}%)</span>`;
     else if (prog.status === 'ARCHIVED') badge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">مؤرشفة ✓ ${prog.pct}%</span>`;
     else if (prog.status === 'IN_PROGRESS') badge = `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full">قيد التشييك ${prog.pct}%</span>`;
+    const mismatchTag = prog.hasQtyMismatch ? `<div class="text-[10px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">⚠️ الأرشيف بمطلوب (${prog.archReqQty}) مختلف عن الملف (${h.totalReq})</div>` : '';
     const staffTag = prog.checkedBy ? `<div class="text-[10.5px] font-bold text-indigo-700 flex items-center justify-between bg-indigo-50/70 px-2 py-1 rounded-lg"><span><i class="fa-solid fa-user-check ml-1"></i>${safeHtmlText(prog.checkedBy)}</span>${prog.matchPct !== null ? `<span>دقة: <b>${prog.matchPct}%</b></span>` : ''}</div>` : '';
     const barColor = prog.status === 'ARCHIVED' ? 'bg-emerald-500' : (prog.pct > 0 ? 'bg-amber-500' : 'bg-slate-200');
-    return `<div class="border rounded-2xl p-3.5 bg-white shadow-sm flex flex-col justify-between gap-2.5 ${isA ? 'border-indigo-500 ring-2 ring-indigo-200' : (prog.status === 'ARCHIVED' ? 'border-emerald-300' : '')}"><div class="space-y-2"><div class="flex justify-between items-start gap-1"><h4 class="font-black text-sm">${safeHtmlText(h.hallName)}</h4>${badge}</div><div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${prog.pct}%"></div></div>${staffTag}<div class="grid grid-cols-3 gap-1 text-center text-[10.5px]"><div class="bg-slate-50 p-1 rounded">الأصناف<br><b>${h.totalItems}</b></div><div class="bg-sky-50 p-1 rounded">المطلوب<br><b>${prog.reqQty}</b></div><div class="bg-blue-50 p-1 rounded">المسحوب<br><b>${prog.scannedQty}</b></div></div></div><button type="button" onclick="openHallFromQueue('${escAttr(h.id)}')" class="btn-primary w-full justify-center !py-1.5 !text-[11px]">${prog.status === 'ARCHIVED' ? 'فتح ومراجعة التشييك' : 'فتح وإدخال البالم'}</button></div>`;
+    return `<div class="border rounded-2xl p-3.5 bg-white shadow-sm flex flex-col justify-between gap-2.5 ${isA ? 'border-indigo-500 ring-2 ring-indigo-200' : (prog.status === 'ARCHIVED' ? 'border-emerald-300' : '')}"><div class="space-y-2"><div class="flex justify-between items-start gap-1"><h4 class="font-black text-sm">${safeHtmlText(h.hallName)}</h4>${badge}</div><div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${prog.pct}%"></div></div>${mismatchTag}${staffTag}<div class="grid grid-cols-3 gap-1 text-center text-[10.5px]"><div class="bg-slate-50 p-1 rounded">الأصناف<br><b>${h.totalItems}</b></div><div class="bg-sky-50 p-1 rounded">المطلوب<br><b>${prog.reqQty}</b></div><div class="bg-blue-50 p-1 rounded">المسحوب<br><b>${prog.scannedQty}</b></div></div></div><button type="button" onclick="openHallFromQueue('${escAttr(h.id)}')" class="btn-primary w-full justify-center !py-1.5 !text-[11px]">${prog.status === 'ARCHIVED' ? 'فتح ومراجعة التشييك' : 'فتح وإدخال البالم'}</button></div>`;
   }).join('');
 }
 
