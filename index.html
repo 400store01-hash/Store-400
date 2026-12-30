@@ -13,6 +13,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -100,6 +101,116 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
   .independent-scroll-panel{overflow-x:auto!important;height:auto!important;max-height:65vh;min-height:280px}
   input,select,textarea{font-size:16px!important}
 }
+
+/* ===== EXECUTIVE SIDEBAR PRO ERP REDESIGN ===== */
+:root {
+  --bg-page: #f3f6fb;
+  --bg-card: #ffffff;
+  --border: #e4e9f2;
+  --sidebar-bg: #0b0d12;
+  --gold-main: #d4af37;
+  --gold-light: #f3d26b;
+  --gold-dark: #a67c00;
+  --accent: #4f46e5;
+}
+body { background: var(--bg-page) !important; -webkit-font-smoothing: antialiased; }
+#mainAppWrapper { flex-direction: row !important; min-height: 100vh; }
+#proSidebar {
+  width: 244px;
+  background: var(--sidebar-bg);
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 12px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 45;
+  transition: width .2s ease, transform .2s ease;
+  border-left: 1px solid rgba(255,255,255,.06);
+}
+#proSidebar.collapsed { width: 72px; }
+#proSidebar.collapsed .sb-text,
+#proSidebar.collapsed .sb-section,
+#proSidebar.collapsed .sb-badge { display: none !important; }
+.sb-section {
+  font-size: 10px; font-weight: 800; color: #64748b;
+  padding: 8px 10px 4px; letter-spacing: .02em;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: right;
+  padding: 9px 11px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+  color: #94a3b8; background: transparent; border: none; margin-bottom: 3px;
+  transition: all .15s ease;
+}
+.sb-item:hover { background: rgba(255,255,255,.07); color: #f8fafc; }
+#proSidebar {
+  background: linear-gradient(180deg, #0b0d12 0%, #141720 100%) !important;
+  border-left: 1px solid rgba(212, 175, 55, 0.22) !important;
+}
+#proSidebar .sb-section { color: #b89844 !important; }
+#proSidebar .sb-item { color: #cbd5e1 !important; }
+#proSidebar .sb-item:hover { background: rgba(212, 175, 55, 0.12) !important; color: #f8fafc !important; }
+.sb-item.active-tab {
+  background: linear-gradient(135deg, #d4af37, #b48a1e) !important;
+  color: #0b0d12 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.28) !important;
+}
+.sb-item.active-tab i { color: #0b0d12 !important; }
+.sb-item.active-tab .sb-badge { background: rgba(11, 13, 18, 0.22) !important; color: #0b0d12 !important; }
+#logoContainerBox {
+  background: linear-gradient(135deg, #d4af37, #9e7815) !important;
+  color: #0b0d12 !important;
+  border: 1px solid rgba(243, 210, 107, 0.5) !important;
+}
+.sb-badge {
+  margin-right: auto; font-size: 10px; font-weight: 900;
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(255,255,255,.12); color: #e2e8f0;
+}
+#proContentCol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#proTopHeader {
+  position: sticky; top: 0; z-index: 35;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 18px;
+  box-shadow: 0 4px 18px rgba(15,23,42,.035);
+}
+.erp-card {
+  background: #ffffff !important;
+  border: 1px solid #e4e9f2 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 10px rgba(15,23,42,.03) !important;
+}
+.kpi-filter-card {
+  border-radius: 16px !important; padding: 11px 13px !important;
+  border: 1px solid #e4e9f2 !important;
+  transition: transform .16s ease, box-shadow .16s ease !important;
+}
+.kpi-filter-card:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(15,23,42,.06) !important; }
+.kpi-filter-card.active-kpi {
+  border-color: #4f46e5 !important;
+  background: linear-gradient(180deg,#fff 0%,#f5f7ff 100%) !important;
+  box-shadow: 0 0 0 3px rgba(79,70,229,.12) !important;
+}
+.btn-soft { border-radius: 11px !important; background: #f8fafc !important; border-color: #e2e8f0 !important; }
+.btn-primary { border-radius: 11px !important; background: linear-gradient(135deg,#4f46e5,#4338ca) !important; }
+.pro-table thead th { background: #f8fafc !important; padding: 10px 8px !important; font-size: 11px !important; }
+.pro-table tbody td { padding: 8px 7px !important; }
+@media (max-width: 960px) {
+  #proSidebar { position: fixed; right: 0; top: 0; bottom: 0; transform: translateX(100%); }
+  #proSidebar.mobile-open { transform: translateX(0); }
+}
+@media screen {
+  body.dark-mode #proTopHeader { background: rgba(17,24,39,.92) !important; border-color: #1f2937 !important; }
+  body.dark-mode .erp-card { background: #111827 !important; border-color: #1f2937 !important; }
+}
+@media print { #proSidebar { display: none !important; } }
+
 </style>
 </head>
 <body class="labels-locked" onclick="closeMoreActionsMenu(event);closeAllNavSubMenus()">
@@ -562,6 +673,7 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
     </div>
   </div>
 </div>
+
 <!-- 13. واجهة استعلام الزبون المعزولة -->
 <div id="customerPortalModal" class="modal-backdrop fixed inset-0 bg-slate-100 z-50 overflow-y-auto p-4 sm:p-8">
   <div id="customer-portal-card" class="max-w-4xl w-full mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6 my-auto">
@@ -579,6 +691,166 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
   </div>
 </div>
 
+<!-- 14. نافذة مناقلة أو إذن إخراج للأكواد الخاطئة (خياران مبسطان فقط) -->
+<div id="wrongTransferModal" onclick="if(event.target===this)hide('wrongTransferModal')" class="modal-backdrop fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden flex flex-col">
+    <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+      <div>
+        <h3 class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-right-left text-amber-400"></i><span>إجراء الكود الخاطئ</span></h3>
+        <p class="text-[11px] text-slate-300 mt-0.5">اختر مناقلة بين الصالات أو إذن إخراج للصالة الحالية</p>
+      </div>
+      <button type="button" onclick="hide('wrongTransferModal')" class="text-slate-400 hover:text-white text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-5 space-y-4 text-xs">
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex justify-between items-center gap-2">
+        <div class="min-w-0">
+          <div id="wtCodeDisplay" dir="ltr" class="font-mono font-black text-sm text-rose-900 select-text text-right">-</div>
+          <div id="wtNameDisplay" class="font-bold text-slate-700 text-[11px] truncate">-</div>
+        </div>
+        <div class="shrink-0 bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[10px] text-slate-500 font-bold">الكمية</div>
+          <div id="wtMaxQtyDisplay" class="font-black text-base text-rose-700">0</div>
+        </div>
+      </div>
+
+      <!-- الخيار الأول: مناقلة من صالة كذا إلى الصالة التي يتم التشييك فيها -->
+      <div class="border-2 border-amber-200 bg-amber-50/50 rounded-2xl p-4 space-y-2.5">
+        <div class="font-black text-amber-950 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-right-left text-amber-600"></i>
+          <span>1. مناقلة بين الصالات (لا تخصم من المستودع)</span>
+        </div>
+        <div class="space-y-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">من صالة <span class="text-slate-400 font-normal">(اختياري)</span>:</label>
+            <input type="text" id="wtSourceHallInput" list="hallsHistoryList" placeholder="اختر أو اكتب اسم الصالة المصدر..." class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold outline-none focus:border-amber-600">
+          </div>
+          <div class="flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-bold text-slate-500">إلى الصالة (التي يتم التشييك فيها):</span>
+            <b id="wtTargetHallDisplay1" class="text-xs font-black text-indigo-700">-</b>
+          </div>
+        </div>
+        <button type="button" onclick="confirmSimpleWrongVoucher('مناقلة')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-2 rounded-xl shadow-xs flex items-center justify-center gap-2">
+          <i class="fa-solid fa-check"></i><span>اعتماد المناقلة</span>
+        </button>
+      </div>
+
+      <!-- الخيار الثاني: إذن إخراج للصالة التي نعمل عليها -->
+      <div class="border-2 border-indigo-200 bg-indigo-50/50 rounded-2xl p-4 space-y-2.5">
+        <div class="font-black text-indigo-950 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-file-export text-indigo-600"></i>
+          <span>2. إذن إخراج من المستودع</span>
+        </div>
+        <div class="flex items-center justify-between bg-white border border-indigo-200 rounded-xl px-3 py-2">
+          <span class="text-[11px] font-bold text-slate-500">إذن إخراج للصالة الحالية:</span>
+          <b id="wtTargetHallDisplay2" class="text-xs font-black text-indigo-700">-</b>
+        </div>
+        <button type="button" onclick="confirmSimpleWrongVoucher('إذن إخراج')" class="w-full btn-primary justify-center py-2">
+          <i class="fa-solid fa-check-double"></i><span>اعتماد إذن الإخراج</span>
+        </button>
+      </div>
+    </div>
+    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+      <button type="button" onclick="hide('wrongTransferModal')" class="btn-soft">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- 15. نافذة تفاصيل حركة المخزون للصنف (رصيد أول المدة + شراء + طلبيات + إخراج + مناقلة) -->
+<div id="itemStockLedgerModal" onclick="if(event.target===this)hide('itemStockLedgerModal')" class="modal-backdrop fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
+      <div>
+        <h3 class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-indigo-400"></i><span>بطاقة تفاصيل الصنف وحركة المخزون</span></h3>
+        <p id="ledgerModalSub" class="text-[11px] text-slate-300 mt-0.5 font-mono">-</p>
+      </div>
+      <button type="button" onclick="hide('itemStockLedgerModal')" class="text-slate-400 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center text-xs shrink-0">
+      <div class="bg-white border border-slate-200 rounded-2xl p-2.5"><div class="text-[10.5px] font-bold text-slate-500">رصيد أول المدة (ثابت)</div><div id="lgOpening" class="text-lg font-black text-slate-900 mt-0.5">0</div></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5"><div class="text-[10.5px] font-bold text-emerald-700">عمليات الشراء (+)</div><div id="lgPurchased" class="text-lg font-black text-emerald-700 mt-0.5">0</div></div>
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5"><div class="text-[10.5px] font-bold text-sky-700">الطلبيات (-)</div><div id="lgOrders" class="text-lg font-black text-sky-700 mt-0.5">0</div></div>
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5"><div class="text-[10.5px] font-bold text-rose-700">أذونات الإخراج (-)</div><div id="lgIssues" class="text-lg font-black text-rose-700 mt-0.5">0</div></div>
+      <div class="bg-indigo-600 text-white rounded-2xl p-2.5 col-span-2 sm:col-span-1 shadow-sm"><div class="text-[10.5px] font-bold text-indigo-100">الرصيد الحالي المتحرك</div><div id="lgCurrent" class="text-lg font-black mt-0.5">0</div></div>
+    </div>
+    <div class="px-5 py-2 bg-amber-50/80 border-b border-amber-200 text-[11px] font-bold text-amber-900 flex items-center gap-2 shrink-0">
+      <i class="fa-solid fa-circle-info text-amber-600"></i>
+      <span>ملاحظة: رصيد أول المدة يبقى ثابتاً كمرجع، والنسخة المتحركة تتأثر بعمليات الشراء (+) والطلبيات (-) وأذونات الإخراج (-)، بينما <b>المناقلة</b> بين الصالات لا تُنقص من رصيد المستودع.</span>
+    </div>
+    <div class="p-4 overflow-y-auto flex-1">
+      <table class="pro-table w-full">
+        <thead><tr><th class="w-24 text-center">التاريخ</th><th class="w-32 text-center">نوع العملية</th><th>البيان / الجهة / المرجع</th><th class="w-24 text-center">الأثر على المستودع</th><th class="w-24 text-center">الرصيد بعد الحركة</th></tr></thead>
+        <tbody id="ledgerModalTbody"></tbody>
+      </table>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
+      <button type="button" onclick="printItemStockLedgerCard()" class="btn-primary !bg-slate-900 !border-slate-950"><i class="fa-solid fa-print text-amber-400"></i><span>طباعة بطاقة الصنف (PDF)</span></button>
+      <button type="button" onclick="hide('itemStockLedgerModal')" class="btn-soft">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 16. نافذة بطاقة الصنف مع الباركود القابل للمسح والطباعة -->
+<div id="itemCardBarcodeModal" onclick="if(event.target===this)hide('itemCardBarcodeModal')" class="modal-backdrop fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+    <div class="px-6 py-4 bg-slate-950 text-white flex justify-between items-center border-b border-amber-500/30 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-black text-base"><i class="fa-solid fa-id-card"></i></div>
+        <div>
+          <h3 class="font-black text-sm text-amber-300">بطاقة الصنف والباركود — شركة 400</h3>
+          <p id="icModalSub" class="text-[11px] text-slate-300 font-mono">-</p>
+        </div>
+      </div>
+      <button type="button" onclick="hide('itemCardBarcodeModal')" class="text-slate-400 hover:text-white text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto flex-1">
+      <!-- منطقة الباركود -->
+      <div class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center space-y-1.5">
+        <div id="icItemNameTitle" class="font-black text-base text-slate-900">-</div>
+        <div class="flex justify-center items-center py-1 overflow-x-auto">
+          <svg id="icBarcodeSvg" class="max-w-full"></svg>
+        </div>
+        <div class="flex flex-wrap justify-center items-center gap-2 text-[11px] font-bold text-slate-500">
+          <span>الباركود الأساسي: <b id="icMainCodeText" dir="ltr" class="font-mono text-indigo-700 select-text">-</b></span>
+          <span>•</span>
+          <span>المختصر: <b id="icShortCodeText" dir="ltr" class="font-mono text-slate-800 select-text">-</b></span>
+        </div>
+      </div>
+
+      <!-- مواصفات الصنف -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">القصة</div><div id="icStory" class="font-black text-slate-900 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">القياس</div><div id="icSize" class="font-black text-indigo-700 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">اللون</div><div id="icColor" class="font-black text-slate-900 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">رقم اللون</div><div id="icColorNum" class="font-mono font-black text-slate-800 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">الموسم</div><div id="icSeason" class="font-black text-emerald-700 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">الخامة</div><div id="icMaterial" class="font-black text-slate-800 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">القالب</div><div id="icMold" class="font-black text-slate-800 mt-0.5">-</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">الدروب</div><div id="icDrop" class="font-black text-slate-800 mt-0.5">-</div></div>
+      </div>
+
+      <!-- ملخص رصيد المخزون -->
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center text-[11px]">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="text-slate-500 font-bold">أول المدة</div><div id="icOpeningQty" class="text-sm font-black text-slate-900">0</div></div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2"><div class="text-emerald-700 font-bold">شراء (+)</div><div id="icPurchasedQty" class="text-sm font-black text-emerald-700">0</div></div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2"><div class="text-sky-700 font-bold">طلبيات (-)</div><div id="icOrdersQty" class="text-sm font-black text-sky-700">0</div></div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2"><div class="text-rose-700 font-bold">إخراج (-)</div><div id="icIssuesQty" class="text-sm font-black text-rose-700">0</div></div>
+        <div class="bg-indigo-600 text-white rounded-xl p-2 col-span-3 sm:col-span-1"><div class="text-indigo-100 font-bold">الرصيد المتحرك</div><div id="icCurrentQty" class="text-sm font-black">0</div></div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="printItemBarcodeCard()" class="btn-primary !bg-slate-900 !border-slate-950"><i class="fa-solid fa-print text-amber-400"></i><span>طباعة البطاقة والباركود</span></button>
+        <button type="button" onclick="copyTextSilently(activeBarcodeCardCode);showPasteToast('تم نسخ الباركود 📋',activeBarcodeCardCode);" class="btn-soft !text-indigo-700"><i class="fa-regular fa-copy"></i><span>نسخ الكود</span></button>
+        <button type="button" onclick="hide('itemCardBarcodeModal');openItemStockLedgerModal(activeBarcodeCardCode);" class="btn-soft"><i class="fa-solid fa-clock-rotate-left"></i><span>سجل الحركات</span></button>
+      </div>
+      <button type="button" onclick="hide('itemCardBarcodeModal')" class="btn-soft">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 <!-- إشعار عائم -->
 <div id="pasteToast" style="display:none" class="fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 items-center gap-3 no-print">
   <i class="fa-solid fa-circle-check text-lg text-emerald-400"></i>
@@ -588,58 +860,94 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
 <div id="dedicatedPrintArea"></div>
 
 <!-- ================= الهيكل الرئيسي النظيف ================= -->
-<div id="mainAppWrapper" class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
-    <div class="max-w-[99%] mx-auto px-4 py-2 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
-        <div id="logoContainerBox" onclick="triggerLogoUploadIfAdmin()" class="flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xl px-2 min-w-[40px] h-9" title="شعار الشركة">
-          <img id="logoImg" class="max-h-7 w-auto object-contain hidden" alt="Logo">
-          <div id="logoPlaceholder"><i class="fa-solid fa-barcode text-indigo-600 text-base"></i></div>
-          <input type="file" id="logoInput" accept="image/*" class="hidden" disabled onchange="loadLogo(event)">
+<div id="mainAppWrapper" class="min-h-screen flex">
+  <!-- القائمة الجانبية التنفيذية الجديدة (Sidebar) -->
+  <aside id="proSidebar" class="no-print select-none">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between px-1.5 pb-2 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div id="logoContainerBox" onclick="triggerLogoUploadIfAdmin()" class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xs shadow-md overflow-hidden shrink-0" title="شعار الشركة">
+            <img id="logoImg" class="max-h-8 w-auto object-contain hidden" alt="Logo">
+            <div id="logoPlaceholder">400</div>
+            <input type="file" id="logoInput" accept="image/*" class="hidden" disabled onchange="loadLogo(event)">
+          </div>
+          <div class="sb-text">
+            <h1 data-label-id="lbl_app_main_title" class="editable-label font-black text-xs text-white leading-tight">شركة 400 — Pro ERP</h1>
+            <div class="text-[10px] text-slate-400 font-semibold mt-0.5"><span data-label-id="lbl_report_header_sub" id="reportHeaderSub" class="editable-label">منظومة التشييك والمخزون</span></div>
+          </div>
         </div>
+        <button type="button" onclick="el('proSidebar').classList.toggle('collapsed')" class="text-slate-400 hover:text-white p-1.5 rounded-lg" title="طي/توسيع القائمة">
+          <i class="fa-solid fa-bars-staggered text-xs"></i>
+        </button>
+      </div>
+
+      <div>
+        <div class="sb-section">التشغيل اليومي</div>
+        <button type="button" onclick="switchTab('sheet1')" id="btn-sheet1" class="sb-item nav-tab active-tab"><i class="fa-solid fa-table-columns w-4 text-center"></i><span class="sb-text">لوحة التشييك</span></button>
+        <button type="button" onclick="switchTab('sheet2')" id="btn-sheet2" class="sb-item nav-tab"><i class="fa-solid fa-barcode w-4 text-center"></i><span class="sb-text">سحب البالم</span><span id="palmCountBadge" class="sb-badge">0</span></button>
+        <button type="button" onclick="switchTab('lookup')" id="btn-lookup" class="sb-item nav-tab"><i class="fa-solid fa-magnifying-glass w-4 text-center text-sky-400"></i><span class="sb-text">فحص كود</span></button>
+      </div>
+
+      <div>
+        <div class="sb-section">المخزون والمرتجعات</div>
+        <button type="button" onclick="switchTab('opening')" id="btn-opening" class="sb-item nav-tab"><i class="fa-solid fa-clipboard-list w-4 text-center text-indigo-400"></i><span class="sb-text">رصيد أول المدة</span><span id="openingNavBadge" class="sb-badge">0</span></button>
+        <button type="button" onclick="switchTab('returns')" id="btn-returns" class="sb-item nav-tab"><i class="fa-solid fa-scissors w-4 text-center text-rose-400"></i><span class="sb-text">مرتجعات النخب</span><span id="returnsCountBadge" class="sb-badge">0</span></button>
+        <button type="button" onclick="switchTab('archive')" id="btn-archive" class="sb-item nav-tab perm-archive"><i class="fa-solid fa-folder-tree w-4 text-center text-emerald-400"></i><span class="sb-text">الأرشيف</span><span id="archiveCountBadge" class="sb-badge">0</span></button>
+      </div>
+
+      <div>
+        <div class="sb-section">الإدارة والرقابة</div>
+        <button type="button" onclick="switchTab('requests')" id="btn-requests" class="sb-item nav-tab perm-admin-only"><i class="fa-solid fa-inbox w-4 text-center text-amber-400"></i><span class="sb-text">الطلبات</span><span id="managerRequestsBadge" class="sb-badge hidden !bg-amber-500 !text-slate-950">0</span><span id="reqPendingApprovalsCount" class="hidden">0</span><span id="reqPendingRestoresCount" class="hidden">0</span></button>
+        <button type="button" onclick="switchTab('sheet3')" id="btn-sheet3" class="sb-item nav-tab perm-catalog"><i class="fa-solid fa-boxes-stacked w-4 text-center"></i><span class="sb-text">قاعدة الأصناف</span><span id="itemsCountBadge" class="sb-badge">0</span></button>
+        <button type="button" onclick="switchTab('sheet4')" id="btn-sheet4" class="sb-item nav-tab perm-shortcuts"><i class="fa-solid fa-shuffle w-4 text-center"></i><span class="sb-text">المختصرات</span><span id="shortCountBadge" class="sb-badge">0</span></button>
+        <button type="button" onclick="switchTab('analytics')" id="btn-analytics" class="sb-item nav-tab perm-analytics"><i class="fa-solid fa-chart-pie w-4 text-center text-teal-400"></i><span class="sb-text">التحليلات</span></button>
+        <button type="button" onclick="switchTab('hallsmap')" id="btn-hallsmap" class="sb-item nav-tab perm-admin-only"><i class="fa-solid fa-map-location-dot w-4 text-center text-emerald-400"></i><span class="sb-text">الخريطة</span></button>
+        <button type="button" onclick="switchTab('sheet5')" id="btn-sheet5" class="sb-item nav-tab perm-settings"><i class="fa-solid fa-gear w-4 text-center"></i><span class="sb-text">الإعدادات</span></button>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-800 space-y-2">
+      <div class="sb-text flex items-center justify-between px-2 text-[10.5px]">
+        <span id="roleStatusBadge" class="bg-indigo-500/20 text-indigo-300 font-bold px-2 py-0.5 rounded-full">مدير النظام</span>
+        <span id="cloudSyncPill" class="text-slate-400 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-cloud text-indigo-400"></i><span id="cloudSyncPillText">متصل</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="clearCurrentOrderAndPalm()" class="perm-delete sb-item !mb-0 !py-1.5 !justify-center !bg-rose-500/10 !text-rose-300 hover:!bg-rose-500/20" title="تصفير الطلبية والبالم"><i class="fa-solid fa-broom"></i><span class="sb-text text-[11px]">تصفير</span></button>
+        <button type="button" onclick="logoutCurrentUser()" class="sb-item !mb-0 !py-1.5 !justify-center !bg-slate-800 hover:!bg-slate-700" title="تبديل المستخدم"><i class="fa-solid fa-right-from-bracket"></i><span class="sb-text text-[11px]">خروج</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- عمود المحتوى الرئيسي -->
+  <div id="proContentCol">
+    <header id="proTopHeader" class="no-print flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="el('proSidebar').classList.toggle('mobile-open')" class="lg:hidden btn-soft !p-2"><i class="fa-solid fa-bars"></i></button>
         <div>
           <div class="flex items-center gap-2">
-            <h1 data-label-id="lbl_app_main_title" class="editable-label font-black text-sm text-slate-900">منظومة تشييك ومطابقة البالم — Pro ERP</h1>
-            <span id="roleStatusBadge" class="bg-indigo-50 text-indigo-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">مدير النظام</span>
-            <span id="cloudSyncPill" class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1"><i class="fa-solid fa-cloud text-indigo-500"></i><span id="cloudSyncPillText">متصل</span></span>
-          </div>
-          <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold">
-            <span data-label-id="lbl_report_header_sub" id="reportHeaderSub" class="editable-label">شركة 400</span>
-            <span>•</span>
-            <span><span data-label-id="lbl_order_ref_prefix" class="editable-label">الصالة: </span><strong contenteditable="true" id="orderRefTitle" oninput="recalculateAndRender(false)" onblur="recalculateAndRender(false)" class="text-slate-800 px-1 rounded hover:bg-slate-100">طلبية جديدة</strong></span>
-            <span>•</span>
-            <span contenteditable="true" id="headerDateText" class="font-mono text-slate-600" dir="ltr">23/12/2026</span>
+            <span data-label-id="lbl_order_ref_prefix" class="editable-label text-xs font-bold text-slate-500">الصالة:</span>
+            <strong contenteditable="true" id="orderRefTitle" oninput="recalculateAndRender(false)" onblur="recalculateAndRender(false)" class="text-sm font-black text-slate-900 px-1.5 py-0.5 rounded-lg hover:bg-slate-100">طلبية جديدة</strong>
+            <span class="text-slate-300">•</span>
+            <span contenteditable="true" id="headerDateText" class="font-mono text-xs font-bold text-slate-600" dir="ltr">30/12/2026</span>
             <span id="reportHeaderTitle" data-label-id="lbl_report_header_title" class="editable-label hidden">تقرير التشييك والمطابقة </span>
+            <span id="staffGpsStatusText" class="hidden md:inline text-[10.5px] text-slate-400 font-semibold"></span>
+            <span id="lockStatusBadge" class="hidden text-[10px] text-slate-400"><i class="fa-solid fa-lock"></i></span>
           </div>
         </div>
       </div>
 
       <div id="topActionsCluster" class="flex flex-wrap items-center gap-1.5">
-        <button type="button" onclick="openMultiHallOrdersModal()" id="btnMultiHallOrders" class="btn-soft perm-new-order !text-indigo-700" title="رفع ملف توزيع الصالات والتنقل بينها">
-          <i class="fa-solid fa-store text-indigo-600"></i><span>طلبات الصالات</span>
-          <span id="multiHallCountBadge" class="bg-indigo-100 text-indigo-800 px-1.5 rounded-full text-[10px] font-black">0</span>
-        </button>
-        <button type="button" onclick="openWeeklyStockModal()" id="btnWeeklyStock" class="btn-soft !text-emerald-700" title="رفع ملف مخزون الأسبوع (المخزن الرئيسي)">
-          <i class="fa-solid fa-warehouse text-emerald-600"></i><span>مخزون الأسبوع</span>
-          <span id="weeklyStockCountBadge" class="bg-emerald-100 text-emerald-800 px-1.5 rounded-full text-[10px] font-black">0</span>
-        </button>
-        <button type="button" onclick="openBlockRadarModal()" id="btnBlockRadar" class="btn-soft !text-purple-700" title="تحميل وفتح ملف البلوك والنواقص">
-          <i class="fa-solid fa-ban text-purple-600"></i><span>البلوك</span>
-          <span id="blockRulesCountBadge" class="bg-slate-200/70 text-slate-700 px-1.5 rounded-full text-[10px] font-black">0</span>
-        </button>
-        <button type="button" onclick="openUnifiedToolsModal('radar')" id="btnUnifiedTools" class="btn-soft" title="رادار السيري • ملخص القصة • مطابقة المشابه">
-          <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i><span>الفحص والمشابه</span>
-          <span id="brokenSizeRunBadge" class="hidden bg-rose-100 text-rose-700 px-1.5 rounded-full text-[10px] font-black">0</span>
-        </button>
-        <button type="button" onclick="startNewOrderSession()" class="btn-soft perm-new-order !text-sky-700" title="بدء طلبية جديدة وتصفير الشاشة">
-          <i class="fa-solid fa-file-circle-plus text-sky-600"></i><span>جديد</span>
-        </button>
+        <button type="button" onclick="openMultiHallOrdersModal()" id="btnMultiHallOrders" class="btn-soft perm-new-order !text-indigo-700"><i class="fa-solid fa-store text-indigo-600"></i><span>طلبات الصالات</span><span id="multiHallCountBadge" class="bg-indigo-100 text-indigo-800 px-1.5 rounded-full text-[10px] font-black">0</span></button>
+        
+        
+        <button type="button" onclick="openUnifiedToolsModal('radar')" id="btnUnifiedTools" class="btn-soft"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i><span>الفحص والمشابه</span><span id="brokenSizeRunBadge" class="hidden bg-rose-100 text-rose-700 px-1.5 rounded-full text-[10px] font-black">0</span></button>
+        <button type="button" onclick="startNewOrderSession()" class="btn-soft perm-new-order !text-sky-700"><i class="fa-solid fa-file-circle-plus text-sky-600"></i><span>جديد</span></button>
 
         <div class="relative" id="moreActionsDropdownWrapper">
-          <button type="button" onclick="event.stopPropagation();toggleMoreActionsMenu()" class="btn-soft" title="طباعة، واتساب، تراجع، مزامنة، GPS">
-            <i class="fa-solid fa-ellipsis-vertical text-slate-600"></i><span>أدوات</span>
-          </button>
+          <button type="button" onclick="event.stopPropagation();toggleMoreActionsMenu()" class="btn-soft"><i class="fa-solid fa-ellipsis-vertical text-slate-600"></i><span>أدوات</span></button>
           <div id="moreActionsDropdownMenu" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-[999] text-xs font-bold text-slate-700">
+            <button type="button" id="btnBlockRadar" onclick="closeMoreActionsMenu();openBlockRadarModal()" class="w-full text-right px-3.5 py-2 hover:bg-purple-50 text-purple-800 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-ban text-purple-600 w-4"></i><span>رادار البلوك</span></span><span id="blockRulesCountBadge" class="bg-purple-100 text-purple-800 px-1.5 rounded-full text-[10px] font-black">0</span></button>
+            <div class="my-1 border-t border-slate-100"></div>
             <button type="button" onclick="closeMoreActionsMenu();openPrintOptionsModal('CURRENT')" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-print text-sky-600 w-4"></i><span>طباعة التقرير / PDF</span></button>
             <button type="button" onclick="closeMoreActionsMenu();openWhatsAppBriefModal()" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-brands fa-whatsapp text-emerald-600 w-4"></i><span>ملخص الواتساب</span></button>
             <button type="button" onclick="closeMoreActionsMenu();undoLastReconciliation()" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-rotate-left text-amber-600 w-4"></i><span>تراجع عن خطوة</span></span><span id="undoCountBadge" class="bg-slate-100 px-1.5 rounded text-[10px] font-black">0</span></button>
@@ -653,58 +961,7 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
           <i class="fa-solid fa-box-archive"></i><span data-label-id="lbl_btn_save_archive" id="headerSaveArchiveBtnText" class="editable-label">حفظ للأرشيف</span>
         </button>
       </div>
-    </div>
-
-    <div class="border-t border-slate-100">
-      <div class="max-w-[99%] mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
-        <nav class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="switchTab('sheet1')" id="btn-sheet1" class="nav-tab active-tab">
-            <i class="fa-solid fa-columns"></i><span>لوحة التشييك</span>
-          </button>
-
-          <button type="button" onclick="switchTab('sheet2')" id="btn-sheet2" class="nav-tab">
-            <i class="fa-solid fa-barcode"></i><span>سحب البالم</span>
-            <span id="palmCountBadge" class="bg-slate-100 text-slate-600 px-1.5 rounded-full text-[10px]">0</span>
-          </button>
-
-          <button type="button" onclick="switchTab('archive')" id="btn-archive" class="nav-tab perm-archive">
-            <i class="fa-solid fa-folder-tree"></i><span>الأرشيف</span>
-            <span id="archiveCountBadge" class="bg-slate-100 text-slate-600 px-1.5 rounded-full text-[10px]">0</span>
-          </button>
-
-          <button type="button" onclick="switchTab('returns')" id="btn-returns" class="nav-tab">
-            <i class="fa-solid fa-scissors text-rose-600"></i><span>مرتجعات النخب</span>
-            <span id="returnsCountBadge" class="bg-rose-50 text-rose-700 border border-rose-200 px-1.5 rounded-full text-[10px] font-black">0</span>
-          </button>
-
-          <div class="relative" id="navMoreDropdownWrapper">
-            <button type="button" onclick="event.stopPropagation();toggleNavSubMenu('navMoreDropdownMenu')" id="btn-group-more" class="nav-tab">
-              <i class="fa-solid fa-bars text-indigo-500"></i><span>المزيد</span>
-              <span id="managerRequestsBadge" class="hidden bg-amber-500 text-white px-1.5 rounded-full text-[10px] font-black">0</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
-            </button>
-            <div id="navMoreDropdownMenu" onclick="event.stopPropagation()" class="nav-sub-dropdown hidden absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-[999] text-xs font-bold text-slate-700">
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('sheet3')" id="btn-sheet3" class="perm-catalog w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-stacked text-indigo-600 w-4"></i><span>قاعدة الأصناف</span></span><span id="itemsCountBadge" class="text-[10px] text-slate-400">0</span></button>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('sheet4')" id="btn-sheet4" class="perm-shortcuts w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-shuffle text-teal-600 w-4"></i><span>المختصرات</span></span><span id="shortCountBadge" class="text-[10px] text-slate-400">0</span></button>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('lookup')" id="btn-lookup" class="w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-magnifying-glass text-sky-600 w-4"></i><span>فحص كود</span></button>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('requests')" id="btn-requests" class="perm-admin-only w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between"><span class="flex items-center gap-2.5"><i class="fa-solid fa-inbox text-amber-600 w-4"></i><span>الطلبات</span></span><span id="reqPendingApprovalsCount" class="hidden">0</span><span id="reqPendingRestoresCount" class="hidden">0</span></button>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('analytics')" id="btn-analytics" class="perm-analytics w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-chart-pie text-emerald-600 w-4"></i><span>التحليلات</span></button>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('hallsmap')" id="btn-hallsmap" class="perm-admin-only w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-map-location-dot text-emerald-600 w-4"></i><span>الخريطة</span></button>
-              <div class="my-1 border-t border-slate-100 perm-settings"></div>
-              <button type="button" onclick="closeAllNavSubMenus();switchTab('sheet5')" id="btn-sheet5" class="perm-settings w-full text-right px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5"><i class="fa-solid fa-gear text-slate-600 w-4"></i><span>الإعدادات</span></button>
-            </div>
-          </div>
-        </nav>
-
-        <div class="flex items-center gap-1.5 py-1">
-          <span id="staffGpsStatusText" class="hidden md:inline text-[10.5px] text-slate-400 font-semibold ml-1"></span>
-          <span id="lockStatusBadge" class="hidden text-[10px] text-slate-400 px-1"><i class="fa-solid fa-lock"></i></span>
-          <button type="button" onclick="clearCurrentOrderAndPalm()" class="perm-delete text-xs font-bold text-rose-500 hover:bg-rose-50 px-2.5 py-1 rounded-lg" title="تصفير الطلبية والبالم"><i class="fa-solid fa-broom ml-1"></i><span>تصفير</span></button>
-          <button type="button" onclick="logoutCurrentUser()" class="text-xs font-bold text-slate-500 hover:bg-slate-100 px-2 py-1 rounded-lg" title="تبديل المستخدم"><i class="fa-solid fa-right-from-bracket"></i></button>
-        </div>
-      </div>
-    </div>
-  </header>
+    </header>
 
   <main class="flex-1 max-w-[99%] w-full mx-auto px-3 py-3">
     <div id="mainPrintContainer">
@@ -791,7 +1048,7 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
             </div>
             <div class="independent-scroll-panel">
               <table class="pro-table w-full">
-                <colgroup><col class="no-print perm-delete" style="width:3.5%"><col style="width:3.5%"><col style="width:16%"><col style="width:16%"><col style="width:22%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6%"><col style="width:10.5%"><col class="no-print perm-delete" style="width:3%"></colgroup>
+                <colgroup><col class="no-print perm-delete" style="width:3%"><col style="width:3%"><col style="width:23%"><col style="width:14%"><col style="width:18%"><col style="width:5.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:5%"><col style="width:11.5%"><col class="no-print perm-delete" style="width:4%"></colgroup>
                 <thead><tr><th class="no-print perm-delete text-center"><input type="checkbox" id="selectAllOrderCheck" onchange="toggleSelectAllOrder(this.checked)" class="w-3.5 h-3.5 accent-indigo-600"></th><th class="text-center">#</th><th>الكود</th><th>الصنف</th><th>اللون / القصة / الموسم / المقاس</th><th class="text-center">الخامة</th><th class="text-center">المطلوب</th><th class="text-center">المسحوب</th><th class="text-center">الفرق</th><th class="text-center">النتيجة</th><th class="no-print perm-delete text-center">حذف</th></tr></thead>
                 <tbody id="orderCheckTbody"></tbody>
               </table>
@@ -809,8 +1066,8 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
             </div>
             <div class="independent-scroll-panel">
               <table class="pro-table w-full">
-                <colgroup><col class="no-print perm-delete" style="width:6%"><col style="width:24%"><col style="width:19%"><col style="width:27%"><col style="width:9%"><col style="width:7%"><col class="no-print perm-approve-wrong" style="width:8%"></colgroup>
-                <thead><tr><th class="text-center no-print perm-delete"><input type="checkbox" id="selectAllWrongCheck" onchange="toggleSelectAllWrong(this.checked)" class="w-3.5 h-3.5 accent-rose-600"></th><th>الكود</th><th>الصنف</th><th>المواصفات</th><th class="text-center">الخامة</th><th class="text-center">العدد</th><th class="text-center no-print perm-approve-wrong">اعتماد</th></tr></thead>
+                <colgroup><col class="no-print perm-delete" style="width:6%"><col style="width:34%"><col style="width:28%"><col style="width:9%"><col class="no-print" style="width:23%"></colgroup>
+                <thead><tr><th class="text-center no-print perm-delete"><input type="checkbox" id="selectAllWrongCheck" onchange="toggleSelectAllWrong(this.checked)" class="w-3.5 h-3.5 accent-rose-600"></th><th>الكود</th><th>الصنف والمواصفات</th><th class="text-center">العدد</th><th class="text-center no-print">إجراء</th></tr></thead>
                 <tbody id="wrongCodesTbody"></tbody>
               </table>
             </div>
@@ -938,7 +1195,6 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
             <button type="button" onclick="retResetAll()" class="btn-soft !py-1.5 !text-rose-600 perm-delete"><i class="fa-solid fa-trash-can"></i><span>تصفير</span></button>
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-slate-500">إجمالي القطع</p><p id="ret-stat-total" class="text-xl font-black text-slate-900 mt-0.5">0</p></div>
           <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-amber-600">قيد الانتظار بالصالة</p><p id="ret-stat-pending" class="text-xl font-black text-amber-600 mt-0.5">0</p></div>
@@ -946,8 +1202,6 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
           <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-emerald-600">تم الإرسال للزبون</p><p id="ret-stat-delivered" class="text-xl font-black text-emerald-600 mt-0.5">0</p></div>
           <div class="erp-card p-3.5 col-span-2 sm:col-span-1"><p class="text-[11px] font-bold text-purple-700">إجمالي التكاليف</p><p id="ret-stat-cost" class="text-base font-black text-purple-700 mt-1">0 ل.س</p></div>
         </div>
-
-        <!-- الفرع 1: الإدخال والاسترداد -->
         <div id="ret-subpanel-entry" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div class="lg:col-span-5 erp-card overflow-hidden">
             <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
@@ -984,7 +1238,6 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
               </div>
             </form>
           </div>
-
           <div class="lg:col-span-7 erp-card overflow-hidden">
             <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
               <div><h4 class="font-black text-sm">القسم الثاني: استرداد وتحديث بيانات القطعة</h4><p class="text-[10.5px] text-slate-300">استرداد بالرقم التسلسلي أو الصالة وتحديث تواريخ المورد والتكلفة</p></div>
@@ -1046,8 +1299,6 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
             </form>
           </div>
         </div>
-
-        <!-- الفرع 2: سجل القطع -->
         <div id="ret-subpanel-records" class="hidden erp-card p-4 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div class="flex flex-wrap items-center gap-2 flex-1">
@@ -1069,8 +1320,6 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
             </table>
           </div>
         </div>
-
-        <!-- الفرع 3: الاستعلام البصري -->
         <div id="ret-subpanel-inquiry" class="hidden space-y-4">
           <div class="erp-card p-5 bg-slate-900 text-white space-y-3 text-center">
             <h4 class="font-black text-base">الاستعلام البصري عن قطعة مرتجع / تصليح</h4>
@@ -1111,14 +1360,88 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
         </div>
       </div>
 
+      <!-- التبويب الجديد: رصيد أول المدة وأوامر الشراء -->
+      <div id="tab-opening" class="tab-panel hidden no-print space-y-4">
+        <div class="erp-card p-4 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div>
+              <h3 class="font-black text-base text-slate-900">رصيد أول المدة وأوامر الشراء</h3>
+              <p class="text-[11px] text-slate-500">إدارة أرصدة بداية الفترة ومتابعة أوامر الشراء وحالات التوريد</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="opSubBtn_balance" onclick="switchOpeningSubTab('balance')" class="op-sub-btn btn-primary !py-1.5"><i class="fa-solid fa-scale-balanced"></i><span>رصيد أول المدة</span></button>
+            <button type="button" id="opSubBtn_po" onclick="switchOpeningSubTab('po')" class="op-sub-btn btn-soft !py-1.5 !border-0 !bg-transparent"><i class="fa-solid fa-file-invoice-dollar"></i><span>أوامر الشراء</span><span id="poCountBadge" class="bg-indigo-100 text-indigo-800 px-1.5 rounded-full text-[10px] font-black mr-1">0</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-slate-500">أصناف رصيد أول المدة</p><p id="opStatItems" class="text-xl font-black text-slate-900 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-indigo-600">إجمالي كمية أول المدة</p><p id="opStatQty" class="text-xl font-black text-indigo-600 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-emerald-600">قيمة رصيد أول المدة</p><p id="opStatValue" class="text-lg font-black text-emerald-600 mt-0.5">0</p></div>
+          <div class="erp-card p-3.5"><p class="text-[11px] font-bold text-amber-600">أوامر الشراء النشطة</p><p id="poStatActive" class="text-xl font-black text-amber-600 mt-0.5">0</p></div>
+        </div>
+
+        <!-- الفرع 1: رصيد أول المدة -->
+        <div id="opSubPanel_balance" class="op-sub-panel erp-card p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input type="text" id="opSearchInput" oninput="renderOpeningBalanceTable()" placeholder="بحث بالكود أو الصنف أو المستودع..." class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none w-64">
+              <input type="text" id="opPeriodLabelInput" onchange="saveOpeningAndPoState(true)" placeholder="الفترة (مثال: 2027-Q1)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none w-40">
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="btn-soft !text-emerald-700 cursor-pointer"><i class="fa-solid fa-file-excel"></i><span>استيراد Excel</span><input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importOpeningBalanceExcel(event)"></label>
+              <button type="button" onclick="exportOpeningBalanceExcel()" class="btn-soft !text-indigo-700"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
+              <button type="button" onclick="printOpeningBalanceTable()" class="btn-soft"><i class="fa-solid fa-print"></i><span>طباعة</span></button>
+              <button type="button" onclick="addOpeningBalanceRow()" class="btn-primary"><i class="fa-solid fa-plus"></i><span>إضافة صنف</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="pro-table w-full">
+              <thead><tr><th class="w-10 text-center">#</th><th class="w-28">الكود</th><th>الصنف</th><th class="w-24">المستودع</th><th class="w-24 text-center">أول المدة (ثابت)</th><th class="w-20 text-center">شراء (+)</th><th class="w-20 text-center">طلبيات (-)</th><th class="w-20 text-center">إخراج (-)</th><th class="w-24 text-center">الرصيد المتحرك</th><th class="w-20 text-center">تفاصيل</th><th class="w-12 text-center">حذف</th></tr></thead>
+              <tbody id="openingBalanceTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- الفرع 2: أوامر الشراء -->
+        <div id="opSubPanel_po" class="op-sub-panel hidden erp-card p-4 space-y-4">
+          <form onsubmit="addPurchaseOrder(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+            <div><label class="block font-bold mb-1">رقم أمر الشراء *</label><input type="text" id="poNumberInput" required dir="ltr" placeholder="PO-2027-01" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold outline-none"></div>
+            <div><label class="block font-bold mb-1">المورد / المعمل *</label><input type="text" id="poSupplierInput" required placeholder="اسم المورد..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
+            <div><label class="block font-bold mb-1">كود الصنف / البيان *</label><input type="text" id="poItemInput" required placeholder="الكود أو اسم الصنف..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
+            <div><label class="block font-bold mb-1">الكمية *</label><input type="number" id="poQtyInput" min="1" required value="1" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-black text-center outline-none"></div>
+            <div><label class="block font-bold mb-1">القيمة الإجمالية</label><input type="number" id="poTotalInput" min="0" step="any" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-black text-center outline-none"></div>
+            <div class="flex items-end"><button type="submit" class="btn-primary w-full justify-center py-2"><i class="fa-solid fa-plus"></i><span>إضافة أمر شراء</span></button></div>
+          </form>
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <input type="text" id="poSearchInput" oninput="renderPurchaseOrdersTable()" placeholder="بحث برقم الأمر أو المورد أو الصنف..." class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none w-64">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="exportPurchaseOrdersExcel()" class="btn-soft !text-emerald-700"><i class="fa-solid fa-file-excel"></i><span>تصدير أوامر الشراء</span></button>
+              <button type="button" onclick="printPurchaseOrdersTable()" class="btn-soft"><i class="fa-solid fa-print"></i><span>طباعة</span></button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="pro-table w-full">
+              <thead><tr><th class="w-10 text-center">#</th><th class="w-28">رقم الأمر</th><th>المورد</th><th>الصنف / البيان</th><th class="w-20 text-center">الكمية</th><th class="w-24 text-center">القيمة</th><th class="w-24 text-center">التاريخ</th><th class="w-32 text-center">الحالة</th><th class="w-14 text-center">حذف</th></tr></thead>
+              <tbody id="purchaseOrdersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- التبويب 7: الطلبات -->
       <div id="tab-requests" class="tab-panel hidden perm-admin-only no-print space-y-4">
         <div class="erp-card p-5 space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
             <div><h3 class="font-black text-base text-slate-900 flex items-center gap-2"><i class="fa-solid fa-inbox text-amber-600"></i><span>مركز طلبات الموظفين</span></h3></div>
-            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-              <button type="button" id="reqSubBtn_approvals" onclick="switchRequestsSubTab('approvals')" class="req-sub-btn btn-primary !py-1.5"><span>طلبات الاعتماد</span></button>
-              <button type="button" id="reqSubBtn_restores" onclick="switchRequestsSubTab('restores')" class="req-sub-btn btn-soft !py-1.5 !border-0 !bg-transparent"><span>طلبات الاستعادة</span></button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnApproveAllPendingOrders" onclick="decideAllOrderApprovals()" class="btn-primary !py-1.5 !bg-emerald-600 !border-emerald-700"><i class="fa-solid fa-check-double"></i><span>اعتماد الكل</span></button>
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="reqSubBtn_approvals" onclick="switchRequestsSubTab('approvals')" class="req-sub-btn btn-primary !py-1.5"><span>طلبات الاعتماد</span></button>
+                <button type="button" id="reqSubBtn_restores" onclick="switchRequestsSubTab('restores')" class="req-sub-btn btn-soft !py-1.5 !border-0 !bg-transparent"><span>طلبات الاستعادة</span></button>
+              </div>
             </div>
           </div>
           <div id="reqSubPanel_approvals" class="req-sub-panel grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -1283,10 +1606,11 @@ body.returns-records-only-mode #tab-returns,body.returns-records-only-mode #ret-
       </div>
     </div>
   </main>
+  </div>
 </div>
 
 <script id="embeddedStateScript">
-window.INITIAL_APP_STATE={dbVersion:58,labelsLocked:true,customLabels:{},catalogList:[],shortcutList:[],orderData:[],palmData:[],archiveList:[],restoreRequestsList:[],blockRulesList:[],blockBranchHeaders:[],blockFileMetaInfo:{fileName:"",dateLabel:"",weekLabel:""},hallOrdersQueue:[],hallOrdersFileMeta:{fileName:"",loadedAt:"",totalHalls:0,weekNum:"",batchId:0},logo:"",settings:{password:"400",pasteMode:"append",soundEnabled:true,theme:"light",cloudWebhookUrl:"https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec",usersList:[{id:"USR_ADMIN",name:"المدير العام",password:"400",isAdmin:true,perms:{canNewOrder:true,canApproveWrong:true,canSwap:true,canSaveArchive:true,canViewArchive:true,canViewArchiveOnly:false,canViewAllWeeks:true,canDelete:true,canViewCatalog:true,canViewShortcuts:true,canViewAnalytics:true,canViewSettings:true,canEditCurrentWeekArchive:true,canTrackReturnsStatus:true,canEditReturns:true}}]}};
+window.INITIAL_APP_STATE={dbVersion:59,labelsLocked:true,customLabels:{},catalogList:[],shortcutList:[],orderData:[],palmData:[],archiveList:[],restoreRequestsList:[],blockRulesList:[],blockBranchHeaders:[],blockFileMetaInfo:{fileName:"",dateLabel:"",weekLabel:""},hallOrdersQueue:[],hallOrdersFileMeta:{fileName:"",loadedAt:"",totalHalls:0,weekNum:"",batchId:0},openingBalanceList:[],purchaseOrdersList:[],openingPeriodLabel:"2027-Q1",wrongTransfersLog:[],logo:"",settings:{password:"400",pasteMode:"append",soundEnabled:true,theme:"light",cloudWebhookUrl:"https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec",usersList:[{id:"USR_ADMIN",name:"المدير العام",password:"400",isAdmin:true,perms:{canNewOrder:true,canApproveWrong:true,canSwap:true,canSaveArchive:true,canViewArchive:true,canViewArchiveOnly:false,canViewAllWeeks:true,canDelete:true,canViewCatalog:true,canViewShortcuts:true,canViewAnalytics:true,canViewSettings:true,canEditCurrentWeekArchive:true,canTrackReturnsStatus:true,canEditReturns:true}}]}};
 </script>
 <script>
 const el = id => document.getElementById(id), hide = id => { const e = el(id); if (e) { e.classList.remove('active'); e.style.display = 'none'; } }, show = id => { const e = el(id); if (e) { e.classList.add('active'); e.style.display = 'flex'; } };
@@ -1302,6 +1626,8 @@ function toggleNavSubMenu(id) { const t = el(id); if (!t) return; const h = t.cl
 function closeAllNavSubMenus() { document.querySelectorAll('.nav-sub-dropdown').forEach(m => { m.classList.add('hidden'); m.style.display = 'none'; }); }
 
 let catalogList = [], shortcutList = [], orderData = [], palmData = [], archiveList = [], restoreRequestsList = [], currentSessionSwapLog = [];
+let openingBalanceList = [], purchaseOrdersList = [], openingPeriodLabel = '2027-Q1', activeOpeningSubTab = 'balance';
+let wrongTransfersLog = [], activeWrongTransferTarget = null;
 let blockRulesList = [], blockBranchHeaders = [], blockFileMetaInfo = { fileName: '', dateLabel: '', weekLabel: '' };
 let hallOrdersQueue = [], hallOrdersFileMeta = { fileName: '', loadedAt: '', totalHalls: 0, weekNum: '', batchId: 0 }, activeHallQueueId = null, currentMultiHallFilter = 'ALL';
 let weeklyStockMap = new Map(), weeklyStockByShortMap = new Map(), weeklyStockByNoSeasonMap = new Map();
@@ -1325,7 +1651,7 @@ let currentPrintContext = 'CURRENT', currentManualPasteMode = 'order', filteredP
 let currentFilter = 'ALL', activeTab = 'sheet1', targetPasteOverride = 'order';
 const DEFAULT_CLOUD_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyKAxGaC_3w-rjkno87Q7eHfWxDiIgTxKkuJ8CZGznN5yhb2fj3OYW6mVQw5_X0pyfpWw/exec";
 let appSettings = { password: "400", pasteMode: "append", soundEnabled: true, theme: "light", cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, usersList: JSON.parse(JSON.stringify(DEFAULT_USERS_LIST)) };
-let currentDbVersion = 58;
+let currentDbVersion = 59;
 const ROW_HEIGHT = 36, VISIBLE_BUFFER = 35, DB_NAME = "AhmadDB", DB_STORE = "Store", ADMIN_MASTER_SECRET_CODE = "400#999";
 const RET_STORAGE_KEY = 'returns_system_clean_v2';
 let retRecords = [], retRetrievalMode = 'serial', retLoadedSerial = null, retInquirySerial = null, retNewImageDataUrl = '', isCustomerGuestMode = false;
@@ -1431,6 +1757,8 @@ function updatePendingApprovalsUI() {
   const reqBadge = el('managerRequestsBadge'); if (reqBadge) { reqBadge.textContent = tot; reqBadge.classList.toggle('hidden', tot === 0 || !currentUser?.isAdmin); }
   const banner = el('pendingApprovalsAlertBanner'), bannerTxt = el('pendingApprovalsAlertText');
   if (banner && currentUser?.isAdmin) { banner.classList.toggle('hidden', tot === 0); if (bannerTxt && tot > 0) bannerTxt.textContent = `يوجد (${pApp}) طلب اعتماد طلبية و (${pRes}) طلب استعادة من الأرشيف بانتظار قرارك.`; } else if (banner) banner.classList.add('hidden');
+  const approveAllBtn = el('btnApproveAllPendingOrders');
+  if (approveAllBtn) approveAllBtn.classList.toggle('hidden', pApp === 0);
 }
 function onNewUserRoleTypeChange(val) { const g = el('newUserPermsGrid'); if (g) g.style.opacity = val === 'ADMIN' ? '0.45' : '1'; }
 function addNewUserAccount() {
@@ -1610,7 +1938,7 @@ async function initApp() {
   const emb = window.INITIAL_APP_STATE || {}, svd = await loadFromIndexedDB();
   let st = (emb?.catalogList?.length > 0 && (!svd || !svd.dbVersion || emb.dbVersion > svd.dbVersion)) ? emb : (svd || emb);
   if (st) {
-    currentDbVersion = st.dbVersion || 58;
+    currentDbVersion = st.dbVersion || 59;
     if (st.labelsLocked !== undefined) isLabelsLocked = st.labelsLocked;
     if (st.customLabels) customLabelsMap = st.customLabels;
     catalogList = Array.isArray(st.catalogList) ? st.catalogList : [];
@@ -1622,6 +1950,10 @@ async function initApp() {
     blockFileMetaInfo = st.blockFileMetaInfo || { fileName: '', dateLabel: '', weekLabel: '' };
     hallOrdersQueue = Array.isArray(st.hallOrdersQueue) ? st.hallOrdersQueue : [];
     hallOrdersFileMeta = st.hallOrdersFileMeta || { fileName: '', loadedAt: '', totalHalls: 0, weekNum: '', batchId: 0 };
+    openingBalanceList = Array.isArray(st.openingBalanceList) ? st.openingBalanceList : [];
+    purchaseOrdersList = Array.isArray(st.purchaseOrdersList) ? st.purchaseOrdersList : [];
+    openingPeriodLabel = st.openingPeriodLabel || '2027-Q1';
+    wrongTransfersLog = Array.isArray(st.wrongTransfersLog) ? st.wrongTransfersLog : [];
     if (hallOrdersFileMeta.batchId === undefined) hallOrdersFileMeta.batchId = 0;
     if (hallOrdersFileMeta.weekNum === undefined) hallOrdersFileMeta.weekNum = '';
     if (st.settings) { const pu = appSettings.usersList; appSettings = { ...appSettings, ...st.settings }; if (!Array.isArray(appSettings.usersList) || appSettings.usersList.length === 0) appSettings.usersList = pu; }
@@ -1631,6 +1963,7 @@ async function initApp() {
   const savedWs = await loadWeeklyStockFromIDB();
   if (savedWs && Array.isArray(savedWs.entries)) { weeklyStockMap = new Map(savedWs.entries); weeklyStockMeta = savedWs.meta || { fileName: '', loadedAt: '', totalSkus: weeklyStockMap.size, mainTotal: 0 }; }
   retLoadStorage();
+  if (el('opPeriodLabelInput')) el('opPeriodLabelInput').value = openingPeriodLabel;
   orderData = []; palmData = []; activeEditingArchiveId = null; activeHallQueueId = null; currentSessionSwapLog = []; clearAllSelections();
   if (el('orderRefTitle')) el('orderRefTitle').innerText = 'طلبية جديدة';
   if (el('headerDateText')) el('headerDateText').innerText = getTodayFormatted();
@@ -1640,7 +1973,7 @@ async function initApp() {
   if (el('cloudBackupUrlInput')) el('cloudBackupUrlInput').value = appSettings.cloudWebhookUrl;
   ensureUsersListInitialized(); applyRolePermissionsUI(); applyThemeUI(); updateSoundToggleUI(); updateUndoUI(); updateSessionSwapBadgeUI();
   updateBlockHeaderBadge(); updateMultiHallBadgeUI(); updateWeeklyStockUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts();
-  populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); recalculateAndRender(false); retRefreshUI();
+  populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); recalculateAndRender(false); retRefreshUI(); renderOpeningAndPoUI();
   await saveToIndexedDB(getFullDatabasePayload(false));
   if (currentUser?.isAdmin) await checkSavedDiskHandleOnStartup();
   await restoreFromExternalCloud(true);
@@ -2071,8 +2404,9 @@ function addWrongCodeDirectlyToOrder(r, q) {
   const c = nc(r), n = parseFloat(q) || 1; if (!c) return;
   saveUndoSnapshot(`اعتماد ${c}`);
   const ex = orderData.find(o => nc(o.code) === c);
-  if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n;
-  else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ [${currentUser?.name || ''}]` });
+  const addNote = `أضيف من الأكواد الخاطئة (${n}) [${currentUser?.name || ''}]`;
+  if (ex) { ex.reqQty = (parseFloat(ex.reqQty) || 0) + n; ex.note = ex.note ? `${ex.note} | ${addNote}` : addNote; }
+  else orderData.push({ code: c, reqQty: n, note: addNote });
   recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'إضافة كود خاطئ للطلبية');
   recalculateAndRender(); showPasteToast("تم الاعتماد ✓", c);
 }
@@ -2083,8 +2417,9 @@ function addAllWrongCodesToOrder() {
   saveUndoSnapshot("اعتماد كل الخاطئة");
   wl.forEach(w => {
     const c = nc(w.raw), n = parseFloat(w.qty) || 1, ex = orderData.find(o => nc(o.code) === c);
-    if (ex) ex.reqQty = (parseFloat(ex.reqQty) || 0) + n;
-    else orderData.push({ code: c, reqQty: n, note: `أضيف من الخاطئ` });
+    const addNote = `أضيف من الأكواد الخاطئة (اعتماد جماعي: ${n})`;
+    if (ex) { ex.reqQty = (parseFloat(ex.reqQty) || 0) + n; ex.note = ex.note ? `${ex.note} | ${addNote}` : addNote; }
+    else orderData.push({ code: c, reqQty: n, note: addNote });
     recordSessionSwap('اعتماد كود خاطئ', c, c, n, 'اعتماد جماعي');
   });
   selectedWrongCodes.clear(); recalculateAndRender();
@@ -2113,7 +2448,7 @@ function recalculateAndRender(triggerSave = true) {
     else if (isRowShortageCat) { shortageBlockItemsCount++; shortageBlockQtySum += (parseFloat(r.req) || 0); inlineStatusChip = ` <span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 text-[9.5px] font-black px-1.5 rounded mr-1">نواقص</span>`; bH += `<div onclick="openBlockRadarModal();el('blockSearchNameInput').value='${escAttr(blk.rule.itemName)}';renderBlockRadarTable();" class="mt-1 cursor-pointer bg-sky-100 text-sky-900 border border-sky-300 text-[9.5px] font-black px-1.5 py-0.5 rounded-md">${safeHtmlText(blk.badgeLabel)}</div>`; }
     const ws = getWeeklyStockForCode(r.mC || r.oC);
     const mainWhPill = ws ? ` <span onclick="openStatusDetailsModal(${r.idx})" class="cursor-pointer inline-block px-1.5 py-0.2 rounded text-[9.5px] font-black mr-1 ${ws.main > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">رئيسي: ${ws.main}</span>` : '';
-    if (isAdmin && r.note) bH += `<div onclick="openStatusDetailsModal(${r.idx})" class="text-[10px] bg-amber-50 text-amber-800 font-semibold border border-amber-200 px-1.5 py-0.5 rounded mt-1 cursor-pointer">${safeHtmlText(r.note)}</div>`;
+    if (r.note) bH += `<div onclick="openStatusDetailsModal(${r.idx})" class="text-[10px] bg-amber-50 text-amber-900 font-bold border border-amber-300 px-1.5 py-0.5 rounded mt-1 cursor-pointer leading-tight">${safeHtmlText(r.note)}</div>`;
     if (currentFilter === 'BLOCK' && !isRowBlocked) return;
     if (currentFilter === 'SHORTAGE_BLOCK' && !isRowShortageCat) return;
     if (currentFilter === 'MISMATCH' && r.sT === 'MATCH') return;
@@ -2121,7 +2456,7 @@ function recalculateAndRender(triggerSave = true) {
     if (sQ && !`${r.oC} ${r.mC} ${r.name} ${r.mat} ${r.sp?.pT || ''}`.toLowerCase().includes(sQ)) return;
     visibleOrderIndices.push(r.idx);
     const isSel = selectedOrderIndices.has(r.idx), dD = r.diff === 0 ? '0' : (r.diff > 0 ? `+${r.diff}` : `${r.diff}`), dC = r.diff === 0 ? 'text-emerald-600' : (r.diff < 0 ? 'text-red-600' : 'text-amber-600');
-    let cC = `<div contenteditable="${canEditCell}" onblur="updateOrderRow(${r.idx},'code',this.innerText)" class="font-bold text-[11.5px] select-text">${safeHtmlText(r.oC)}</div>` + (r.mC && r.mC !== r.oC ? `<div class="text-[10px] text-indigo-600 font-mono select-text">${safeHtmlText(r.mC)}</div>` : '');
+    let cC = `<div class="flex items-center justify-between gap-1.5 min-w-0"><div class="min-w-0"><div contenteditable="${canEditCell}" onblur="updateOrderRow(${r.idx},'code',this.innerText)" dir="ltr" class="font-mono font-extrabold text-[11.5px] tracking-tight whitespace-nowrap select-text text-right">${safeHtmlText(r.oC)}</div>` + (r.mC && r.mC !== r.oC ? `<div dir="ltr" class="text-[10px] text-indigo-600 font-mono whitespace-nowrap select-text text-right">${safeHtmlText(r.mC)}</div>` : '') + `</div><button type="button" onclick="openItemStockLedgerModal('${escAttr(r.oC)}')" class="no-print shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[9.5px] font-black px-1.5 py-0.5 rounded-lg whitespace-nowrap" title="تفاصيل رصيد أول المدة والشراء والإخراج"><i class="fa-solid fa-clock-rotate-left"></i> تفاصيل</button></div>`;
     oH += `<tr class="${rc}${isSel ? ' row-selected' : ''}"><td class="no-print perm-delete text-center"><input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleOrderRowSelect(${r.idx},this.checked,this)" class="w-3.5 h-3.5 accent-indigo-600"></td><td class="text-center text-slate-400 font-semibold">${r.idx + 1}</td><td>${cC}</td><td class="font-bold">${safeHtmlText(r.name)}${inlineStatusChip}${mainWhPill}</td><td>${formatSpecsBadgesHTML(r.sp)}</td><td class="text-center text-slate-500">${safeHtmlText(r.mat)}</td><td contenteditable="${canEditCell}" onblur="updateOrderRow(${r.idx},'reqQty',this.innerText)" class="text-center font-black">${r.req}</td><td onclick="openStatusDetailsModal(${r.idx})" class="text-center font-black text-blue-600 cursor-pointer hover:underline">${r.scn}</td><td onclick="openStatusDetailsModal(${r.idx})" class="text-center font-black ${dC} cursor-pointer hover:underline" dir="ltr">${dD}</td><td class="text-center">${bH}</td><td class="no-print perm-delete text-center"><button type="button" onclick="deleteOrderRowWithWarning(${r.idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
   });
   tb.innerHTML = oH || `<tr><td colspan="11" class="text-center py-12 text-slate-400 font-semibold">الشاشة جاهزة — اختر صالة من «طلبات الصالات» أو الصق الطلبية للبدء</td></tr>`;
@@ -2131,8 +2466,8 @@ function recalculateAndRender(triggerSave = true) {
     const isWrgSel = selectedWrongCodes.has(nc(w.raw)), safeRaw = escAttr(w.raw), blk = checkItemBlockStatus({ itemName: w.name, fabric: w.mat, season: w.sp?.sV, targetHall: currentHall, itemCode: w.raw });
     let blkTag = blk?.isBlocked ? ` <span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 rounded mr-1">⛔ بلوك</span>` : (blk?.isShortageCategory ? ` <span class="inline-block bg-sky-100 text-sky-900 border border-sky-300 text-[9.5px] font-black px-1.5 rounded mr-1">نواقص</span>` : '');
     const ws = getWeeklyStockForCode(w.mC || w.raw), wsTag = ws ? ` <span class="inline-block px-1.5 rounded text-[9px] font-black mr-1 ${ws.main > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">رئيسي: ${ws.main}</span>` : '';
-    return `<tr class="row-wrong${isWrgSel ? ' row-selected' : ''}"><td class="no-print perm-delete text-center"><input type="checkbox" ${isWrgSel ? 'checked' : ''} onchange="toggleWrongRowSelect('${safeRaw}',this.checked,this)" class="w-3.5 h-3.5 accent-rose-600"></td><td class="font-bold text-rose-800 text-[11px] font-mono select-text"><div class="flex items-center justify-between gap-1"><span class="select-text">${safeHtmlText(w.raw)}</span><button type="button" onclick="copySingleWrongCode('${safeRaw}')" class="no-print text-slate-400 hover:text-indigo-600 px-1" title="نسخ الكود"><i class="fa-regular fa-copy"></i></button></div></td><td class="font-bold text-[11px]">${safeHtmlText(w.name)}${blkTag}${wsTag}</td><td>${formatSpecsBadgesHTML(w.sp)}</td><td class="text-center text-[10.5px] text-slate-500">${safeHtmlText(w.mat)}</td><td class="text-center font-black text-rose-600">${w.qty}</td><td class="text-center no-print perm-approve-wrong"><button type="button" onclick="addWrongCodeDirectlyToOrder('${safeRaw}',${w.qty})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] px-1.5 py-0.5 rounded"><i class="fa-solid fa-plus"></i></button></td></tr>`;
-  }).join('') : `<tr><td colspan="7" class="text-center py-12 text-emerald-600 font-bold">لا توجد أكواد خاطئة ✓</td></tr>`;
+    return `<tr class="row-wrong${isWrgSel ? ' row-selected' : ''}"><td class="no-print perm-delete text-center"><input type="checkbox" ${isWrgSel ? 'checked' : ''} onchange="toggleWrongRowSelect('${safeRaw}',this.checked,this)" class="w-3.5 h-3.5 accent-rose-600"></td><td class="font-bold text-rose-800 text-[11px] font-mono select-text"><div class="flex items-center justify-between gap-1 min-w-0"><span dir="ltr" class="select-text whitespace-nowrap tracking-tight text-right">${safeHtmlText(w.raw)}</span><button type="button" onclick="copySingleWrongCode('${safeRaw}')" class="no-print shrink-0 text-slate-400 hover:text-indigo-600 px-1" title="نسخ الكود"><i class="fa-regular fa-copy"></i></button></div></td><td><div class="font-bold text-[11px] text-slate-900 mb-1">${safeHtmlText(w.name)}${blkTag}${wsTag}</div><div class="flex flex-wrap items-center gap-1">${formatSpecsBadgesHTML(w.sp)}${w.mat && w.mat !== '-' ? `<span class="text-[9.5px] bg-slate-100 text-slate-600 px-1.5 rounded font-bold">${safeHtmlText(w.mat)}</span>` : ''}</div></td><td class="text-center font-black text-rose-600 text-xs">${w.qty}</td><td class="text-center no-print"><div class="flex flex-col items-center justify-center gap-1"><button type="button" onclick="openWrongTransferModal('${safeRaw}',${w.qty},'${escAttr(w.name)}')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[9.5px] font-black px-1.5 py-1 rounded-lg whitespace-nowrap" title="مناقلة أو إذن إخراج"><i class="fa-solid fa-right-left"></i> مناقلة/إخراج</button><button type="button" onclick="addWrongCodeDirectlyToOrder('${safeRaw}',${w.qty})" class="perm-approve-wrong w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9.5px] font-black px-1.5 py-0.5 rounded-lg whitespace-nowrap" title="اعتماد للطلبية"><i class="fa-solid fa-plus"></i> اعتماد</button></div></td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="text-center py-12 text-emerald-600 font-bold">لا توجد أكواد خاطئة ✓</td></tr>`;
 
   el('kpiTotalItems').textContent = k.tRP; el('kpiTotalReqQty').textContent = `${k.tOI} صنف`; el('kpiTotalScanQty').textContent = k.tSP; el('kpiMatchedCount').textContent = k.mC; el('kpiMatchPercent').textContent = `${k.mP}%`; el('kpiShortageCount').textContent = k.sS; el('kpiShortageSum').textContent = `${k.sC} صنف`; el('kpiOverageCount').textContent = k.oS; el('kpiOverageSum').textContent = `${k.oC} صنف`; el('kpiWrongCount').textContent = k.wQT; el('kpiWrongQtySum').textContent = `${k.wTC} كود`;
   if (el('kpiBlockQtySum')) el('kpiBlockQtySum').textContent = blockQtySum; if (el('kpiBlockItemsCount')) el('kpiBlockItemsCount').textContent = `${blockItemsCount} صنف`;
@@ -2150,8 +2485,8 @@ function deduplicateCatalogManual() { if (!currentUser?.isAdmin) return; const r
 function deduplicateShortcutsManual() { if (!currentUser?.isAdmin) return; const r = deduplicateShortcutsArray(); rebuildLookups(); filterAndRenderShortcuts(); recalculateAndRender(); showPasteToast("تم التنظيف", `أُزيل ${r} مكرر`); }
 function setTargetPaste(m, e) { targetPasteOverride = m; document.querySelectorAll('.paste-zone-active').forEach(z => z.classList.remove('paste-zone-active')); if (e) e.classList.add('paste-zone-active'); }
 document.addEventListener('paste', e => {
-  if (isCustomerGuestMode || isReturnsRecordsOnlyStaff || isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal') || isModalOpen('retReceiptModal') || isModalOpen('retImageLightboxModal') || isModalOpen('customerQrModal')) return;
-  const aE = document.activeElement; if (aE && (aE.tagName === 'INPUT' || aE.tagName === 'TEXTAREA') || ['sheet5', 'archive', 'requests', 'hallsmap', 'lookup', 'analytics', 'returns'].includes(activeTab)) return;
+  if (isCustomerGuestMode || isReturnsRecordsOnlyStaff || isModalOpen('passwordModal') || isModalOpen('saveArchiveModal') || isModalOpen('printOptionsModal') || isModalOpen('statusDetailsModal') || isModalOpen('unifiedToolsModal') || isModalOpen('manualPasteModal') || isModalOpen('whatsappBriefModal') || isModalOpen('restoreRequestModal') || isModalOpen('blockRadarModal') || isModalOpen('multiHallOrdersModal') || isModalOpen('weeklyStockModal') || isModalOpen('retReceiptModal') || isModalOpen('retImageLightboxModal') || isModalOpen('customerQrModal') || isModalOpen('wrongTransferModal')) return;
+  const aE = document.activeElement; if (aE && (aE.tagName === 'INPUT' || aE.tagName === 'TEXTAREA') || ['sheet5', 'archive', 'requests', 'hallsmap', 'lookup', 'analytics', 'returns', 'opening'].includes(activeTab)) return;
   const ct = (e.clipboardData || window.clipboardData).getData('text'); if (!ct) return; const l = ct.split(/\r?\n/); if (l.length === 0) return;
   if (aE && aE.isContentEditable && !(l.length > 1 || ct.includes('\t'))) return; e.preventDefault();
   let md = { sheet1: targetPasteOverride || 'order', sheet2: 'palm', sheet3: 'catalog', sheet4: 'shortcuts' }[activeTab]; if (!md) return;
@@ -2201,7 +2536,7 @@ function runStandaloneCodeLookup(sel) {
     const otherBadges = otherList.length > 0 ? otherList.map(([k, val]) => `<span class="inline-block bg-white border border-slate-300 px-2.5 py-0.5 rounded-lg text-[11px] font-bold m-0.5">${safeHtmlText(k)}: <b class="text-indigo-700">${val}</b></span>`).join('') : `<span class="text-slate-500 text-[11px]">لا يوجد رصيد في باقي المستودعات</span>`;
     wsLookupHtml = `<div class="erp-card !border-emerald-200 !bg-emerald-50/60 p-4 text-xs space-y-2"><div class="flex flex-wrap justify-between items-center gap-2"><span class="font-black text-emerald-950 text-sm"><i class="fa-solid fa-warehouse text-emerald-600 ml-1"></i> المخزن الرئيسي: <b class="text-emerald-700">${ws.main}</b> قطعة</span><button type="button" onclick="const bx=el('lookupOtherWhBox');bx.classList.toggle('hidden');this.innerText=bx.classList.contains('hidden')?'إظهار باقي المستودعات':'إخفاء باقي المستودعات';" class="btn-soft !py-1 !text-[11px] !text-indigo-700">إظهار باقي المستودعات</button></div><div id="lookupOtherWhBox" class="hidden pt-2 border-t border-emerald-200">${otherBadges}</div></div>`;
   }
-  r.innerHTML = `${wsLookupHtml}${blkHtml}<div class="erp-card p-5 space-y-3"><div class="flex justify-between items-center border-b pb-2"><h4 class="font-black text-sm font-mono text-indigo-600 select-text">${safeHtmlText(inf.rC)}</h4><span class="text-xs font-bold">${safeHtmlText(inf.name)}</span></div><div class="grid grid-cols-4 md:grid-cols-8 gap-2 text-center text-[11px]"><div class="bg-slate-50 p-2 rounded-xl">أول 4<br><b>${safeHtmlText(inf.f4 || '-')}</b></div><div class="bg-slate-50 p-2 rounded-xl">القصة<br><b>${safeHtmlText(inf.sp.stN)}</b></div><div class="bg-slate-50 p-2 rounded-xl">القياس<br><b class="text-indigo-600">${safeHtmlText(inf.sp.szV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">اللون<br><b>${safeHtmlText(inf.sp.cName)}</b></div><div class="bg-slate-50 p-2 rounded-xl">رقم اللون<br><b>${safeHtmlText(inf.sp.cNum)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الموسم<br><b>${safeHtmlText(inf.sp.sV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الخامة<br><b>${safeHtmlText(inf.mat)}</b></div><div class="bg-slate-50 p-2 rounded-xl">مطلوب/مسحوب<br><b class="text-emerald-600">${rQ} / ${sQ}</b></div></div></div>`;
+  r.innerHTML = `${wsLookupHtml}${blkHtml}<div class="erp-card p-5 space-y-3"><div class="flex justify-between items-center border-b pb-2"><h4 onclick="openItemBarcodeCardModal('${escAttr(inf.rC)}')" class="font-black text-sm font-mono text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer select-text flex items-center gap-2" title="اضغط لعرض بطاقة الصنف مع الباركود"><span>${safeHtmlText(inf.rC)}</span><span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-black px-2 py-0.5 rounded-lg"><i class="fa-solid fa-barcode ml-1"></i>بطاقة الصنف والباركود</span></h4><span class="text-xs font-bold">${safeHtmlText(inf.name)}</span></div><div class="grid grid-cols-4 md:grid-cols-8 gap-2 text-center text-[11px]"><div class="bg-slate-50 p-2 rounded-xl">أول 4<br><b>${safeHtmlText(inf.f4 || '-')}</b></div><div class="bg-slate-50 p-2 rounded-xl">القصة<br><b>${safeHtmlText(inf.sp.stN)}</b></div><div class="bg-slate-50 p-2 rounded-xl">القياس<br><b class="text-indigo-600">${safeHtmlText(inf.sp.szV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">اللون<br><b>${safeHtmlText(inf.sp.cName)}</b></div><div class="bg-slate-50 p-2 rounded-xl">رقم اللون<br><b>${safeHtmlText(inf.sp.cNum)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الموسم<br><b>${safeHtmlText(inf.sp.sV)}</b></div><div class="bg-slate-50 p-2 rounded-xl">الخامة<br><b>${safeHtmlText(inf.mat)}</b></div><div class="bg-slate-50 p-2 rounded-xl">مطلوب/مسحوب<br><b class="text-emerald-600">${rQ} / ${sQ}</b></div></div></div>`;
 }
 function switchTab(t) {
   const isAdmin = Boolean(currentUser && currentUser.isAdmin);
@@ -2218,6 +2553,7 @@ function switchTab(t) {
   if (t === 'lookup') { setTimeout(() => el('standaloneLookupInput')?.focus(), 50); runStandaloneCodeLookup(); }
   if (t === 'archive') { populateArchiveDatalistsAndDropdown(); renderArchiveView(); }
   if (t === 'returns') { retRefreshUI(); applyReturnsPermissionsUI(); if (isReturnsRecordsOnlyStaff) retSwitchSubView('records'); }
+  if (t === 'opening') { renderOpeningAndPoUI(); }
   if (t === 'requests' && isAdmin) renderManagerRequestsCenter(); if (t === 'analytics') renderQualityAnalyticsDashboard();
   if (t === 'hallsmap' && isAdmin) setTimeout(() => renderAdminHallsMap(), 80); if (t === 'sheet5') { renderUsersManagementTable(); switchSettingsSubTab(activeSettingsSubTab); }
 }
@@ -2499,7 +2835,19 @@ function renderManagerRequestsCenter() {
   const pr = restoreRequestsList.filter(r => r.status === 'PENDING'), rl = el('reqRestoresListContainer'); if (rl) rl.innerHTML = pr.length === 0 ? `<div class="p-8 text-center text-xs font-bold text-slate-400">لا توجد طلبات استعادة ✓</div>` : pr.map(r => `<div onclick="openRestoreRequestDetail('${escAttr(r.id)}')" class="cursor-pointer bg-white border border-indigo-200 rounded-2xl p-3.5 space-y-1"><div class="flex justify-between"><b class="text-sm">${safeHtmlText(r.hallName)}</b><span class="bg-indigo-50 text-indigo-700 text-[10px] font-black px-2 py-0.5 rounded-full">أسبوع ${safeHtmlText(r.weekNum)}</span></div><div class="text-[11px] text-slate-600">${safeHtmlText(r.requestedBy)}: ${safeHtmlText(r.reason)}</div></div>`).join('');
 }
 function openApprovalRequestDetail(id) { const a = archiveList.find(x => x.id === id), v = el('reqApprovalDetailViewer'); if (!a || !v) return; const comp = computeMatchingEngine(a.orderData || [], a.palmData || []), k = comp.kpis; v.innerHTML = `<div class="space-y-4"><div class="flex justify-between items-center border-b pb-3"><h4 class="font-black text-base">${safeHtmlText(a.hallName)} — أسبوع (${safeHtmlText(a.weekNum)})</h4><div class="flex gap-2"><button type="button" onclick="decideOrderApproval('${escAttr(a.id)}',true)" class="btn-primary !bg-emerald-600">اعتماد</button><button type="button" onclick="decideOrderApproval('${escAttr(a.id)}',false)" class="btn-primary !bg-rose-600">رفض</button></div></div><div class="grid grid-cols-4 gap-2 text-center text-xs"><div class="bg-white border p-2 rounded-xl">المطلوب: <b>${k.tRP}</b></div><div class="bg-white border p-2 rounded-xl">المسحوب: <b>${k.tSP}</b></div><div class="bg-emerald-50 border p-2 rounded-xl">المطابقة: <b>${k.mP}%</b></div><div class="bg-rose-50 border p-2 rounded-xl">خاطئ: <b>${k.wQT}</b></div></div><div class="max-h-[260px] overflow-y-auto border rounded-xl bg-white"><table class="pro-table w-full"><thead><tr><th class="w-10 text-center">#</th><th>الكود</th><th>الصنف</th><th class="w-14 text-center">مطلوب</th><th class="w-14 text-center">مسحوب</th><th class="w-14 text-center">فرق</th></tr></thead><tbody>${comp.mR.map((r, i) => `<tr><td class="text-center">${i + 1}</td><td class="font-mono font-bold select-text">${safeHtmlText(r.oC)}</td><td>${safeHtmlText(r.name)}</td><td class="text-center font-black">${r.req}</td><td class="text-center font-black text-blue-600">${r.scn}</td><td class="text-center font-bold" dir="ltr">${r.diff}</td></tr>`).join('')}</tbody></table></div></div>`; }
-function decideOrderApproval(id, ok) { if (!currentUser?.isAdmin) return; const a = archiveList.find(x => x.id === id); if (!a) return; a.approvalStatus = ok ? 'APPROVED' : 'REJECTED'; a.approvedBy = currentUser.name; updatePendingApprovalsUI(); renderManagerRequestsCenter(); renderArchiveView(); saveAppState(true); }
+function decideOrderApproval(id, ok) { if (!currentUser?.isAdmin) return; const a = archiveList.find(x => x.id === id); if (!a) return; a.approvalStatus = ok ? 'APPROVED' : 'REJECTED'; a.approvedBy = currentUser.name; a.updatedAtTs = Date.now(); updatePendingApprovalsUI(); renderManagerRequestsCenter(); renderArchiveView(); saveAppState(true); }
+async function decideAllOrderApprovals() {
+  if (!currentUser?.isAdmin) return;
+  const pending = archiveList.filter(a => a.approvalStatus === 'PENDING');
+  if (pending.length === 0) { alert("لا توجد طلبات اعتماد معلقة!"); return; }
+  if (!confirm(`اعتماد جميع الطلبات المعلقة (${pending.length}) دفعة واحدة؟`)) return;
+  pending.forEach(a => { a.approvalStatus = 'APPROVED'; a.approvedBy = currentUser.name; a.updatedAtTs = Date.now(); });
+  updatePendingApprovalsUI(); renderManagerRequestsCenter(); renderArchiveView();
+  if (el('reqApprovalDetailViewer')) el('reqApprovalDetailViewer').innerHTML = `<div class="text-center py-14 text-emerald-600 text-xs font-black">تم اعتماد جميع الطلبات بنجاح ✓</div>`;
+  await saveToIndexedDB(getFullDatabasePayload(false));
+  await syncToExternalCloud(true, false, false);
+  showPasteToast("تم اعتماد الكل ✓", `اُعتمد ${pending.length} طلب`);
+}
 function openRestoreRequestDetail(id) { const r = restoreRequestsList.find(x => x.id === id), v = el('reqRestoreDetailViewer'); if (!r || !v) return; v.innerHTML = `<div class="space-y-4"><h4 class="font-black text-base">طلب استعادة: ${safeHtmlText(r.hallName)} (أسبوع ${safeHtmlText(r.weekNum)})</h4><p class="text-xs">مقدم الطلب: <b>${safeHtmlText(r.requestedBy)}</b> • السبب: ${safeHtmlText(r.reason)}</p><div class="flex gap-2"><button type="button" onclick="decideRestoreRequest('${escAttr(r.id)}',true)" class="btn-primary !bg-emerald-600">موافقة</button><button type="button" onclick="decideRestoreRequest('${escAttr(r.id)}',false)" class="btn-soft !text-rose-600">رفض</button></div></div>`; }
 function decideRestoreRequest(id, ok) { if (!currentUser?.isAdmin) return; const r = restoreRequestsList.find(x => x.id === id); if (!r) return; r.status = ok ? 'APPROVED' : 'REJECTED'; if (ok) { const a = archiveList.find(x => x.id === r.archId); if (a) a.restoreApprovedForUser = r.requestedBy; } updatePendingApprovalsUI(); renderManagerRequestsCenter(); renderArchiveView(); saveAppState(true); }
 function resetArchiveSearch() { selectedArchiveWeekFilter = 'ALL'; if (el('archWeekDropdown')) el('archWeekDropdown').value = 'ALL'; if (el('archSearchDate')) el('archSearchDate').value = ''; if (el('archSearchHall')) el('archSearchHall').value = ''; getAccessibleArchiveList().forEach(a => openWeekKeys.add(String(a.weekNum || 'غير محدد').trim())); renderArchiveView(); }
@@ -2537,12 +2885,126 @@ function renderArchiveView() {
     return `<div class="erp-card overflow-hidden"><button type="button" onclick="toggleWeekAccordion('${escAttr(wk)}')" class="w-full px-5 py-3 bg-slate-50 border-b flex flex-wrap justify-between items-center gap-2 text-xs font-black"><div class="flex flex-wrap items-center gap-2"><i class="fa-solid ${isOpen ? 'fa-chevron-up text-indigo-600' : 'fa-chevron-down text-slate-400'}"></i><span>الأسبوع (${safeHtmlText(wk)})</span><span class="bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-0.5 rounded-full">إجمالي الطلبية الأسبوعية: <b>${weekOrderTotal.toLocaleString()}</b></span><span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full">إجمالي الكمية المرسلة: <b>${weekSentTotal.toLocaleString()}</b></span></div><span class="bg-slate-200/80 text-slate-700 px-2.5 py-0.5 rounded-full">${list.length} صالة</span></button><div class="${isOpen ? 'p-3 space-y-2' : 'hidden'}">${itemsH}</div></div>`;
   }).join('');
 }
-function previewArchiveReport(id) {
-  const a = archiveList.find(x => x.id === id), mh = el('archivePreviewModalHeader'), mb = el('archivePreviewModalBody'); if (!a || !mh || !mb) return;
-  const comp = computeMatchingEngine(a.orderData || [], a.palmData || []), k = comp.kpis;
-  mh.innerHTML = `<h4 class="font-black text-base">${safeHtmlText(a.hallName)} — الأسبوع (${safeHtmlText(a.weekNum)})</h4><button type="button" onclick="hide('archivePreviewModal')" class="text-xl px-2"><i class="fa-solid fa-xmark"></i></button>`;
-  mb.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs mb-3"><div class="bg-indigo-50 p-2 rounded-xl border border-indigo-200 text-indigo-950">إجمالي الطلبية: <b>${Number(k.tRP || 0).toLocaleString()}</b></div><div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200 text-emerald-950">الكمية المرسلة: <b>${Number(k.tSP || 0).toLocaleString()}</b></div><div class="bg-slate-50 p-2 rounded-xl border">مطابق: <b>${k.mP}%</b></div><div class="bg-rose-50 p-2 rounded-xl border">نقص: <b>${k.sS}</b></div><div class="bg-amber-50 p-2 rounded-xl border">زيادة: <b>${k.oS}</b></div><div class="bg-rose-50 p-2 rounded-xl border">خاطئ: <b>${k.wQT}</b></div></div><div class="max-h-[380px] overflow-y-auto border rounded-xl"><table class="pro-table w-full"><thead><tr><th class="w-10 text-center">#</th><th>الكود</th><th>الصنف</th><th>المواصفات</th><th class="w-14 text-center">مطلوب</th><th class="w-14 text-center">مرسل</th><th class="w-14 text-center">فرق</th></tr></thead><tbody>${comp.mR.map((r, i) => `<tr><td class="text-center">${i + 1}</td><td class="font-mono font-bold select-text">${safeHtmlText(r.oC)}</td><td>${safeHtmlText(r.name)}</td><td class="text-[11px]">${safeHtmlText(r.sp?.pT || '-')}</td><td class="text-center font-black">${r.req}</td><td class="text-center font-black text-blue-600">${r.scn}</td><td class="text-center font-black" dir="ltr">${r.diff}</td></tr>`).join('')}</tbody></table></div>`;
+let activeArchivePreviewState = { archId: null, filter: 'ALL', comp: null, arch: null };
+function previewArchiveReport(id, initialFilter = 'ALL') {
+  const a = archiveList.find(x => x.id === id), mh = el('archivePreviewModalHeader'), mb = el('archivePreviewModalBody');
+  if (!a || !mh || !mb) return;
+  const comp = computeMatchingEngine(a.orderData || [], a.palmData || []);
+  activeArchivePreviewState = { archId: id, filter: initialFilter, comp, arch: a };
+  const stLabel = a.approvalStatus === 'PENDING' ? '⏳ معلق' : (a.approvalStatus === 'REJECTED' ? '✕ مرفوض' : '✓ معتمد');
+  mh.innerHTML = `
+    <div>
+      <h4 class="font-black text-base text-slate-900 flex items-center gap-2">
+        <span>${safeHtmlText(a.hallName)} — الأسبوع (${safeHtmlText(a.weekNum)})</span>
+        <span class="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">للقراءة فقط</span>
+      </h4>
+      <div class="text-[11px] text-slate-500 font-semibold mt-0.5 flex flex-wrap items-center gap-2">
+        <span>التاريخ: <b dir="ltr">${safeHtmlText(a.date || '-')}</b></span>
+        <span>•</span>
+        <span>الموظف: <b>${safeHtmlText(a.createdBy || '-')}</b></span>
+        <span>•</span>
+        <span>الحالة: <b>${stLabel}</b>${a.approvedBy ? ` (${safeHtmlText(a.approvedBy)})` : ''}</span>
+        ${a.notes ? `<span>•</span><span class="text-amber-800">ملاحظة: <b>${safeHtmlText(a.notes)}</b></span>` : ''}
+      </div>
+    </div>
+    <button type="button" onclick="hide('archivePreviewModal')" class="text-slate-400 hover:text-slate-800 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>`;
+  renderArchivePreviewContent();
   show('archivePreviewModal');
+}
+function setArchivePreviewFilter(flt) {
+  activeArchivePreviewState.filter = flt || 'ALL';
+  renderArchivePreviewContent();
+}
+function renderArchivePreviewContent() {
+  const mb = el('archivePreviewModalBody');
+  const { arch: a, comp, filter } = activeArchivePreviewState;
+  if (!mb || !a || !comp) return;
+  const k = comp.kpis;
+  const prevSearch = (el('archPreviewSearchInput')?.value || '').trim().toLowerCase();
+  const q = prevSearch;
+
+  const tabBtn = (key, label, val, baseCls) => {
+    const isAct = filter === key;
+    const actCls = isAct ? 'ring-2 ring-indigo-600 shadow-sm scale-[1.01]' : 'opacity-85 hover:opacity-100';
+    return `<button type="button" onclick="setArchivePreviewFilter('${key}')" class="p-2 rounded-xl border text-center transition-all cursor-pointer ${baseCls} ${actCls}"><div class="text-[10.5px] font-bold">${label}</div><div class="text-sm font-black mt-0.5">${val}</div></button>`;
+  };
+
+  let tableHtml = '';
+  if (filter === 'WRONG') {
+    const wrongRows = (comp.wI || []).filter(w => !q || `${w.raw} ${w.name} ${w.mat} ${w.sp?.pT || ''}`.toLowerCase().includes(q));
+    tableHtml = `<table class="pro-table w-full">
+      <thead><tr><th class="w-10 text-center">#</th><th class="w-40">الكود الخاطئ</th><th>الصنف</th><th>المواصفات</th><th class="w-20 text-center">الخامة</th><th class="w-16 text-center">العدد</th></tr></thead>
+      <tbody>${wrongRows.length > 0 ? wrongRows.map((w, i) => `
+        <tr class="row-wrong">
+          <td class="text-center text-slate-400 font-bold">${i + 1}</td>
+          <td onclick="openItemBarcodeCardModal('${escAttr(w.raw)}')" dir="ltr" class="font-mono font-bold text-rose-800 hover:underline cursor-pointer select-text text-right whitespace-nowrap">${safeHtmlText(w.raw)}</td>
+          <td class="font-bold text-slate-900">${safeHtmlText(w.name)}</td>
+          <td class="text-[11px]">${safeHtmlText(w.sp?.pT || '-')}</td>
+          <td class="text-center text-[11px] text-slate-600">${safeHtmlText(w.mat || '-')}</td>
+          <td class="text-center font-black text-rose-700">${w.qty}</td>
+        </tr>`).join('') : `<tr><td colspan="6" class="text-center py-10 text-emerald-600 font-bold">لا توجد أكواد خاطئة في هذه الطلبية ✓</td></tr>`}</tbody>
+    </table>`;
+  } else {
+    let rows = (comp.mR || []).filter(r => {
+      if (filter === 'SENT') return r.scn > 0;
+      if (filter === 'MATCH') return r.sT === 'MATCH';
+      if (filter === 'SHORTAGE') return r.sT === 'SHORTAGE';
+      if (filter === 'OVERAGE') return r.sT === 'OVERAGE';
+      return true;
+    });
+    if (q) rows = rows.filter(r => `${r.oC} ${r.mC} ${r.name} ${r.mat} ${r.sp?.pT || ''} ${r.note || ''}`.toLowerCase().includes(q));
+    tableHtml = `<table class="pro-table w-full">
+      <thead><tr><th class="w-10 text-center">#</th><th class="w-40">الكود</th><th>الصنف</th><th>المواصفات</th><th class="w-14 text-center">مطلوب</th><th class="w-14 text-center">مرسل</th><th class="w-14 text-center">فرق</th><th class="w-36 text-center">النتيجة والملاحظات</th></tr></thead>
+      <tbody>${rows.length > 0 ? rows.map((r, i) => {
+        const rc = r.sT === 'MATCH' ? 'row-match' : (r.sT === 'SHORTAGE' ? 'row-shortage' : (r.sT === 'OVERAGE' ? 'row-overage' : ''));
+        const stBadge = r.sT === 'MATCH'
+          ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg text-[10px] font-black">مطابق ✓</span>`
+          : (r.sT === 'SHORTAGE'
+              ? `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg text-[10px] font-black">${r.scn === 0 ? 'غير مسحوب' : `نقص (${Math.abs(r.diff)})`}</span>`
+              : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg text-[10px] font-black">زيادة (+${r.diff})</span>`);
+        const dC = r.diff === 0 ? 'text-emerald-600' : (r.diff < 0 ? 'text-red-600' : 'text-amber-600');
+        const noteHtml = r.note ? `<div class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 rounded px-1.5 py-0.5 mt-1 font-bold">${safeHtmlText(r.note)}</div>` : '';
+        return `<tr class="${rc}">
+          <td class="text-center text-slate-400 font-bold">${i + 1}</td>
+          <td onclick="openItemBarcodeCardModal('${escAttr(r.oC)}')" dir="ltr" class="font-mono font-bold text-indigo-700 hover:underline cursor-pointer select-text text-right whitespace-nowrap">${safeHtmlText(r.oC)}</td>
+          <td class="font-bold text-slate-900">${safeHtmlText(r.name)}</td>
+          <td class="text-[11px]">${safeHtmlText(r.sp?.pT || '-')}</td>
+          <td class="text-center font-black">${r.req}</td>
+          <td class="text-center font-black text-blue-600">${r.scn}</td>
+          <td class="text-center font-black ${dC}" dir="ltr">${r.diff > 0 ? '+' + r.diff : r.diff}</td>
+          <td class="text-center">${stBadge}${noteHtml}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="8" class="text-center py-10 text-slate-400 font-bold">لا توجد أصناف ضمن هذا التبويب</td></tr>`}</tbody>
+    </table>`;
+  }
+
+  const swapLog = Array.isArray(a.swapLog) ? a.swapLog : [];
+  const swapHtml = swapLog.length > 0 ? `
+    <div class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+      <div class="font-black text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-right-left text-indigo-600"></i><span>سجل التعديلات والمناقلات والاعتمادات (${swapLog.length})</span></div>
+      <div class="max-h-28 overflow-y-auto space-y-1">${swapLog.map(s => `<div class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 flex flex-wrap justify-between gap-2 text-[11px]"><span><b>${safeHtmlText(s.type)}</b>: <span class="font-mono text-indigo-700">${safeHtmlText(s.orderCode)}</span> (${s.qty}) — ${safeHtmlText(s.reason || '')}</span><span class="text-slate-400">${safeHtmlText(s.user || '')} ${safeHtmlText(s.time || '')}</span></div>`).join('')}</div>
+    </div>` : '';
+
+  const filterNames = { ALL: 'إجمالي الطلبية (الكل)', SENT: 'الكمية المرسلة فقط', MATCH: 'الأصناف المطابقة فقط', SHORTAGE: 'النواقص فقط', OVERAGE: 'الزيادات فقط', WRONG: 'الأكواد الخاطئة فقط' };
+
+  mb.innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs mb-3">
+      ${tabBtn('ALL', 'إجمالي الطلبية (الكل)', Number(k.tRP || 0).toLocaleString(), 'bg-indigo-50 border-indigo-200 text-indigo-950')}
+      ${tabBtn('SENT', 'الكمية المرسلة', Number(k.tSP || 0).toLocaleString(), 'bg-emerald-50 border-emerald-200 text-emerald-950')}
+      ${tabBtn('MATCH', 'مطابق', `${k.mC} (${k.mP}%)`, 'bg-slate-50 border-slate-200 text-slate-900')}
+      ${tabBtn('SHORTAGE', 'نقص', `${k.sS} (${k.sC} صنف)`, 'bg-rose-50 border-rose-200 text-rose-900')}
+      ${tabBtn('OVERAGE', 'زيادة', `${k.oS} (${k.oC} صنف)`, 'bg-amber-50 border-amber-200 text-amber-900')}
+      ${tabBtn('WRONG', 'خاطئ', `${k.wQT} (${k.wTC} كود)`, 'bg-red-50 border-red-200 text-red-900')}
+    </div>
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+      <span class="text-[11px] font-black text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full">المعروض حالياً: ${filterNames[filter] || 'الكل'}</span>
+      <input type="text" id="archPreviewSearchInput" value="${escAttr(prevSearch)}" oninput="renderArchivePreviewContent()" placeholder="بحث داخل المعاينة (كود، صنف، ملاحظة)..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:border-indigo-500 w-64">
+    </div>
+    <div class="max-h-[360px] overflow-y-auto border border-slate-200 rounded-xl">${tableHtml}</div>
+    ${swapHtml}`;
+
+  const inp = el('archPreviewSearchInput');
+  if (inp && prevSearch) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
 function restoreArchiveToCurrent(id) {
   const a = archiveList.find(x => x.id === id); if (!a) return;
@@ -2632,8 +3094,8 @@ function mergeReturnsListsSafely(localArr, remoteArr) {
   return Array.from(map.values()).sort((a, b) => Number(a.serial) - Number(b.serial));
 }
 function getFullDatabasePayload(light = false, forceReplaceQueue = false) {
-  if (light) return { lightStaffUpdate: true, forceReplaceQueue: Boolean(forceReplaceQueue), timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations, hallOrdersQueue, hallOrdersFileMeta, retRecords };
-  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 58) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, retRecords, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
+  if (light) return { lightStaffUpdate: true, forceReplaceQueue: Boolean(forceReplaceQueue), timestamp: new Date().toISOString(), archiveList, restoreRequestsList, staffLiveLocations, hallOrdersQueue, hallOrdersFileMeta, retRecords, openingBalanceList, purchaseOrdersList, openingPeriodLabel, wrongTransfersLog };
+  return { timestamp: new Date().toISOString(), dbVersion: (currentDbVersion || 59) + 1, labelsLocked: isLabelsLocked, customLabels: customLabelsMap, catalogList, shortcutList, orderData: [], palmData: [], archiveList, restoreRequestsList, blockRulesList, blockBranchHeaders, blockFileMetaInfo, hallOrdersQueue, hallOrdersFileMeta, openingBalanceList, purchaseOrdersList, openingPeriodLabel, wrongTransfersLog, activeEditingArchiveId: null, hallLocationsList, staffLiveLocations, retRecords, logo: el('logoImg') && !el('logoImg').classList.contains('hidden') ? el('logoImg').src : (localStorage.getItem('company400_logo') || ""), settings: appSettings };
 }
 async function applyImportedDatabasePayload(data, isSilent = false) {
   if (!data || (isArchiveSaveInProgress && isSilent)) return;
@@ -2642,6 +3104,10 @@ async function applyImportedDatabasePayload(data, isSilent = false) {
   if (Array.isArray(data.archiveList)) archiveList = isSilent ? mergeArchiveListsSafely(archiveList, data.archiveList) : data.archiveList;
   if (Array.isArray(data.restoreRequestsList)) restoreRequestsList = data.restoreRequestsList;
   if (Array.isArray(data.blockRulesList)) { blockRulesList = data.blockRulesList; blockBranchHeaders = Array.isArray(data.blockBranchHeaders) ? data.blockBranchHeaders : []; blockFileMetaInfo = data.blockFileMetaInfo || { fileName: '', dateLabel: '', weekLabel: '' }; }
+  if (Array.isArray(data.openingBalanceList)) openingBalanceList = data.openingBalanceList;
+  if (Array.isArray(data.purchaseOrdersList)) purchaseOrdersList = data.purchaseOrdersList;
+  if (data.openingPeriodLabel) openingPeriodLabel = data.openingPeriodLabel;
+  if (Array.isArray(data.wrongTransfersLog)) wrongTransfersLog = data.wrongTransfersLog;
   if (Array.isArray(data.hallOrdersQueue)) {
     const localBatch = Number(hallOrdersFileMeta?.batchId || 0);
     const remoteBatch = Number(data.hallOrdersFileMeta?.batchId || 0);
@@ -2666,7 +3132,7 @@ async function applyImportedDatabasePayload(data, isSilent = false) {
   if (data.customLabels) customLabelsMap = data.customLabels;
   if (data.settings) { appSettings = { ...appSettings, ...data.settings, cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL }; ensureUsersListInitialized(); }
   await saveToIndexedDB(getFullDatabasePayload(false));
-  applyRolePermissionsUI(); applyThemeUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); updateBlockHeaderBadge(); updateMultiHallBadgeUI(); retRefreshUI();
+  applyRolePermissionsUI(); applyThemeUI(); setupEditableLabelsSystem(); rebuildLookups(); filterAndRenderCatalog(); filterAndRenderShortcuts(); populateArchiveDatalistsAndDropdown(); updateEditingArchiveBannerUI(); updatePendingApprovalsUI(); updateBlockHeaderBadge(); updateMultiHallBadgeUI(); retRefreshUI(); renderOpeningAndPoUI();
   if (isModalOpen('multiHallOrdersModal')) renderMultiHallOrdersModal(currentMultiHallFilter);
   if (activeTab === 'requests' && currentUser?.isAdmin) renderManagerRequestsCenter(); if (activeTab === 'archive') renderArchiveView(); recalculateAndRender(false);
 }
@@ -2682,7 +3148,7 @@ async function syncToExternalCloud(isSilent = false, allowStaff = false, light =
     if (!isSilent) showPasteToast("تم الرفع للسحابة ✓", "");
   } catch (e) { setCloudStatusPill("خطأ اتصال", "text-rose-600"); }
 }
-async function restoreFromExternalCloud(isSilent = false) { if (isArchiveSaveInProgress && isSilent) return; const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return; try { const res = await fetch(url + "?t=" + Date.now()), json = await res.json(); if (json && (Array.isArray(json.catalogList) || Array.isArray(json.archiveList) || Array.isArray(json.blockRulesList) || Array.isArray(json.hallOrdersQueue) || Array.isArray(json.retRecords))) { await applyImportedDatabasePayload(json, isSilent); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); } } catch (e) { setCloudStatusPill("محلي", "text-amber-600"); } }
+async function restoreFromExternalCloud(isSilent = false) { if (isArchiveSaveInProgress && isSilent) return; const url = (el('cloudBackupUrlInput')?.value || appSettings.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL).trim(); if (!url) return; try { const res = await fetch(url + "?t=" + Date.now()), json = await res.json(); if (json && (Array.isArray(json.catalogList) || Array.isArray(json.archiveList) || Array.isArray(json.blockRulesList) || Array.isArray(json.hallOrdersQueue) || Array.isArray(json.retRecords) || Array.isArray(json.openingBalanceList))) { await applyImportedDatabasePayload(json, isSilent); setCloudStatusPill("متزامن ✓", "text-emerald-600 font-bold"); } } catch (e) { setCloudStatusPill("محلي", "text-amber-600"); } }
 async function manualCloudPullNow() { showPasteToast("جاري التحديث ⏳", ""); await restoreFromExternalCloud(true); updatePendingApprovalsUI(); showPasteToast("تم التحديث ✓", ""); }
 function exportExternalJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getFullDatabasePayload(false), null, 2)], { type: 'application/json' })); a.download = `Ahmad_Backup.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
 function importExternalJsonBackup(e) { if (!currentUser?.isAdmin) return; const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async ev => { try { await applyImportedDatabasePayload(JSON.parse(ev.target.result), false); triggerAutoCloudSave(); showPasteToast("تمت الاستعادة ✓", ""); } catch { alert("ملف غير صالح!"); } }; r.readAsText(f); }
@@ -2843,13 +3309,7 @@ function extractWeekFromFileName(fn) {
   const n = parseInt(m[1], 10);
   return (n >= 1 && n <= 53) ? String(n) : '';
 }
-function getSelectedQueueWeek() {
-  const selVal = el('mhTargetWeekSelect')?.value;
-  if (selVal) return String(selVal).trim();
-  const metaWk = String(hallOrdersFileMeta?.weekNum || '').trim();
-  if (metaWk) return metaWk;
-  return String(getCurrentISOWeek()).trim();
-}
+function getSelectedQueueWeek() { const selVal = el('mhTargetWeekSelect')?.value; if (selVal) return String(selVal).trim(); const metaWk = String(hallOrdersFileMeta?.weekNum || '').trim(); if (metaWk) return metaWk; return String(getCurrentISOWeek()).trim(); }
 function ensureMultiHallWeekBarUI() {
   const grid = el('multiHallCardsGrid'); if (!grid || !grid.parentNode) return;
   let bar = el('mhArchiveWeekBar');
@@ -2872,45 +3332,11 @@ function ensureMultiHallWeekBarUI() {
   if (el('mhFileNameBadge')) el('mhFileNameBadge').textContent = hallOrdersFileMeta?.fileName ? `الملف: ${hallOrdersFileMeta.fileName}` : 'لا يوجد ملف محمّل';
 }
 function onMultiHallTargetWeekChange(wk) { if (!wk) return; hallOrdersFileMeta = { ...(hallOrdersFileMeta || {}), weekNum: String(wk).trim() }; saveToIndexedDB(getFullDatabasePayload(false)); renderMultiHallOrdersModal(currentMultiHallFilter); }
-function getArchiveOnlyHallsForWeek(targetWeek) {
-  const queueKeys = new Set((hallOrdersQueue || []).map(h => normBranchKey(h.hallName))), seen = new Set(), extra = [];
-  (archiveList || []).forEach(a => { if (String(a.weekNum || '').trim() !== targetWeek) return; const nk = normBranchKey(a.hallName); if (!nk || queueKeys.has(nk) || seen.has(nk)) return; seen.add(nk); extra.push(a); });
-  return extra;
-}
-function showMissingArchiveHallsAlert() {
-  const targetWeek = getSelectedQueueWeek(), extra = getArchiveOnlyHallsForWeek(targetWeek);
-  if (extra.length === 0) { alert("جميع الصالات المؤرشفة لهذا الأسبوع موجودة داخل ملف الطلبيات."); return; }
-  alert(`صالات مؤرشفة في الأسبوع ${targetWeek} وغير موجودة في ملف الطلبيات الحالي:\n\n${extra.map((a, i) => `${i + 1}. ${a.hallName} (${a.createdBy || '-'})`).join('\n')}`);
-}
-function findLatestArchiveMatch(hallName, targetWeek, preferredArchId = null) {
-  const normH = normBranchKey(hallName);
-  if (preferredArchId) { const byId = (archiveList || []).find(a => a.id === preferredArchId && String(a.weekNum || '').trim() === targetWeek); if (byId) return byId; }
-  const matches = (archiveList || []).filter(a => String(a.weekNum || '').trim() === targetWeek && normBranchKey(a.hallName) === normH);
-  if (matches.length === 0) return null;
-  matches.sort((a, b) => (b.updatedAtTs || 0) - (a.updatedAtTs || 0));
-  return matches[0];
-}
-function updateMultiHallBadgeUI() {
-  if (el('multiHallCountBadge')) el('multiHallCountBadge').textContent = hallOrdersQueue.length;
-  const banner = el('activeHallQueueBanner'), bt = el('activeHallQueueBannerText'), act = activeHallQueueId ? hallOrdersQueue.find(h => h.id === activeHallQueueId) : null;
-  if (banner && bt) {
-    if (act) {
-      const ss = (palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), rs = (orderData || []).reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0);
-      const wkTxt = hallOrdersFileMeta?.weekNum ? ` • أسبوع ${safeHtmlText(hallOrdersFileMeta.weekNum)}` : '';
-      banner.classList.remove('hidden'); bt.innerHTML = `الصالة المفتوحة: <b class="text-indigo-700">${safeHtmlText(act.hallName)}</b>${wkTxt} — مطلوب (${rs}) | مسحوب (${ss})`;
-    } else banner.classList.add('hidden');
-  }
-}
-function syncActiveHallToQueue() {
-  if (!activeHallQueueId || activeEditingArchiveId) return;
-  const h = hallOrdersQueue.find(x => x.id === activeHallQueueId); if (!h) return;
-  h.orderData = JSON.parse(JSON.stringify(orderData || [])); h.palmData = JSON.parse(JSON.stringify(palmData || [])); h.swapLog = JSON.parse(JSON.stringify(currentSessionSwapLog || []));
-  h.totalItems = h.orderData.length; h.totalReq = h.orderData.reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0);
-  if (h.palmData.length > 0) { h.checkedBy = currentUser?.name || h.checkedBy || ''; h.status = h.status === 'ARCHIVED' ? 'ARCHIVED' : 'IN_PROGRESS'; }
-  else if (h.status !== 'ARCHIVED') { h.status = 'PENDING'; h.checkedBy = ''; }
-  h.updatedAt = Date.now(); updateMultiHallBadgeUI();
-  if (currentUser && !currentUser.isAdmin && !isArchiveSaveInProgress) { if (staffQueueSyncTimer) clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = setTimeout(() => { staffQueueSyncTimer = null; syncToExternalCloud(true, true, true, false); }, 6000); }
-}
+function getArchiveOnlyHallsForWeek(targetWeek) { const queueKeys = new Set((hallOrdersQueue || []).map(h => normBranchKey(h.hallName))), seen = new Set(), extra = []; (archiveList || []).forEach(a => { if (String(a.weekNum || '').trim() !== targetWeek) return; const nk = normBranchKey(a.hallName); if (!nk || queueKeys.has(nk) || seen.has(nk)) return; seen.add(nk); extra.push(a); }); return extra; }
+function showMissingArchiveHallsAlert() { const targetWeek = getSelectedQueueWeek(), extra = getArchiveOnlyHallsForWeek(targetWeek); if (extra.length === 0) { alert("جميع الصالات المؤرشفة لهذا الأسبوع موجودة داخل ملف الطلبيات."); return; } alert(`صالات مؤرشفة في الأسبوع ${targetWeek} وغير موجودة في ملف الطلبيات الحالي:\n\n${extra.map((a, i) => `${i + 1}. ${a.hallName} (${a.createdBy || '-'})`).join('\n')}`); }
+function findLatestArchiveMatch(hallName, targetWeek, preferredArchId = null) { const normH = normBranchKey(hallName); if (preferredArchId) { const byId = (archiveList || []).find(a => a.id === preferredArchId && String(a.weekNum || '').trim() === targetWeek); if (byId) return byId; } const matches = (archiveList || []).filter(a => String(a.weekNum || '').trim() === targetWeek && normBranchKey(a.hallName) === normH); if (matches.length === 0) return null; matches.sort((a, b) => (b.updatedAtTs || 0) - (a.updatedAtTs || 0)); return matches[0]; }
+function updateMultiHallBadgeUI() { if (el('multiHallCountBadge')) el('multiHallCountBadge').textContent = hallOrdersQueue.length; const banner = el('activeHallQueueBanner'), bt = el('activeHallQueueBannerText'), act = activeHallQueueId ? hallOrdersQueue.find(h => h.id === activeHallQueueId) : null; if (banner && bt) { if (act) { const ss = (palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), rs = (orderData || []).reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0); const wkTxt = hallOrdersFileMeta?.weekNum ? ` • أسبوع ${safeHtmlText(hallOrdersFileMeta.weekNum)}` : ''; banner.classList.remove('hidden'); bt.innerHTML = `الصالة المفتوحة: <b class="text-indigo-700">${safeHtmlText(act.hallName)}</b>${wkTxt} — مطلوب (${rs}) | مسحوب (${ss})`; } else banner.classList.add('hidden'); } }
+function syncActiveHallToQueue() { if (!activeHallQueueId || activeEditingArchiveId) return; const h = hallOrdersQueue.find(x => x.id === activeHallQueueId); if (!h) return; h.orderData = JSON.parse(JSON.stringify(orderData || [])); h.palmData = JSON.parse(JSON.stringify(palmData || [])); h.swapLog = JSON.parse(JSON.stringify(currentSessionSwapLog || [])); h.totalItems = h.orderData.length; h.totalReq = h.orderData.reduce((s, o) => s + (parseFloat(o.reqQty) || 0), 0); if (h.palmData.length > 0) { h.checkedBy = currentUser?.name || h.checkedBy || ''; h.status = h.status === 'ARCHIVED' ? 'ARCHIVED' : 'IN_PROGRESS'; } else if (h.status !== 'ARCHIVED') { h.status = 'PENDING'; h.checkedBy = ''; } h.updatedAt = Date.now(); updateMultiHallBadgeUI(); if (currentUser && !currentUser.isAdmin && !isArchiveSaveInProgress) { if (staffQueueSyncTimer) clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = setTimeout(() => { staffQueueSyncTimer = null; syncToExternalCloud(true, true, true, false); }, 6000); } }
 async function handleMultiHallOrdersUpload(e) {
   if (!hasPerm('canNewOrder')) return; const f = e.target.files?.[0]; if (!f) return;
   try {
@@ -2938,22 +3364,8 @@ async function handleMultiHallOrdersUpload(e) {
   } catch (err) { alert("خطأ: " + err.message); }
   e.target.value = '';
 }
-async function openMultiHallOrdersModal() {
-  syncActiveHallToQueue(); ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal');
-  if (!isArchiveSaveInProgress && !autoCloudSaveTimer && !staffQueueSyncTimer) { await restoreFromExternalCloud(true); ensureMultiHallWeekBarUI(); renderMultiHallOrdersModal(currentMultiHallFilter); }
-}
-function getHallEffectiveProgress(h) {
-  const targetWeek = getSelectedQueueWeek(), archMatch = findLatestArchiveMatch(h.hallName, targetWeek, h.archivedId);
-  let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0;
-  let status = scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING', checkedBy = scannedQty > 0 ? (h.checkedBy || '') : '', matchPct = null, archReqQty = 0, hasQtyMismatch = false;
-  if (archMatch) {
-    status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy;
-    const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []);
-    scannedQty = comp.kpis.tSP; archReqQty = comp.kpis.tRP; if (!reqQty) reqQty = archReqQty; matchPct = comp.kpis.mP;
-    hasQtyMismatch = (Number(h.totalReq) > 0 && archReqQty > 0 && Number(h.totalReq) !== archReqQty);
-  } else if (scannedQty > 0) matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP;
-  return { status, scannedQty, reqQty, archReqQty, hasQtyMismatch, archMatch, pct: reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0, matchPct, checkedBy };
-}
+async function openMultiHallOrdersModal() { syncActiveHallToQueue(); ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal'); if (!isArchiveSaveInProgress && !autoCloudSaveTimer && !staffQueueSyncTimer) { await restoreFromExternalCloud(true); ensureMultiHallWeekBarUI(); renderMultiHallOrdersModal(currentMultiHallFilter); } }
+function getHallEffectiveProgress(h) { const targetWeek = getSelectedQueueWeek(), archMatch = findLatestArchiveMatch(h.hallName, targetWeek, h.archivedId); let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0; let status = scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING', checkedBy = scannedQty > 0 ? (h.checkedBy || '') : '', matchPct = null, archReqQty = 0, hasQtyMismatch = false; if (archMatch) { status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy; const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []); scannedQty = comp.kpis.tSP; archReqQty = comp.kpis.tRP; if (!reqQty) reqQty = archReqQty; matchPct = comp.kpis.mP; hasQtyMismatch = (Number(h.totalReq) > 0 && archReqQty > 0 && Number(h.totalReq) !== archReqQty); } else if (scannedQty > 0) matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP; return { status, scannedQty, reqQty, archReqQty, hasQtyMismatch, archMatch, pct: reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0, matchPct, checkedBy }; }
 function openHallFromQueue(id) {
   const t = hallOrdersQueue.find(h => h.id === id); if (!t) return; syncActiveHallToQueue();
   const prog = getHallEffectiveProgress(t); clearAllSelections();
@@ -3039,7 +3451,7 @@ function renderCatalogVirtual() {
   if (total === 0) { tb.innerHTML = `<tr><td colspan="12" class="text-center py-10 text-slate-400 font-bold">قاعدة الأصناف فارغة</td></tr>`; return; }
   const start = Math.max(0, Math.floor(box.scrollTop / ROW_HEIGHT) - VISIBLE_BUFFER), end = Math.min(total, Math.ceil((box.scrollTop + box.clientHeight) / ROW_HEIGHT) + VISIBLE_BUFFER);
   let html = start > 0 ? `<tr style="height:${start * ROW_HEIGHT}px"><td colspan="12"></td></tr>` : '';
-  for (let k = start; k < end; k++) { const idx = filteredCatalogIndices[k], c = catalogList[idx]; html += `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700 select-text">${safeHtmlText(c.code)}</td><td class="font-bold">${safeHtmlText(c.name)}</td><td class="text-center">${safeHtmlText(c.story)}</td><td class="text-center font-bold">${safeHtmlText(c.size)}</td><td class="text-center">${safeHtmlText(c.color)}</td><td class="text-center font-mono">${safeHtmlText(c.colorNum)}</td><td class="text-center">${safeHtmlText(c.mold)}</td><td class="text-center">${safeHtmlText(c.drop)}</td><td class="text-center">${safeHtmlText(c.material)}</td><td class="text-center">${safeHtmlText(c.season)}</td><td class="perm-admin-only text-center"><button type="button" onclick="deleteCatalogRow(${idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }
+  for (let k = start; k < end; k++) { const idx = filteredCatalogIndices[k], c = catalogList[idx]; html += `<tr><td class="text-center text-slate-400">${idx + 1}</td><td onclick="openItemBarcodeCardModal('${escAttr(c.code)}')" class="font-mono font-bold text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer select-text" title="اضغط لعرض بطاقة الصنف والباركود"><i class="fa-solid fa-barcode text-[10px] text-slate-400 ml-1"></i>${safeHtmlText(c.code)}</td><td class="font-bold">${safeHtmlText(c.name)}</td><td class="text-center">${safeHtmlText(c.story)}</td><td class="text-center font-bold">${safeHtmlText(c.size)}</td><td class="text-center">${safeHtmlText(c.color)}</td><td class="text-center font-mono">${safeHtmlText(c.colorNum)}</td><td class="text-center">${safeHtmlText(c.mold)}</td><td class="text-center">${safeHtmlText(c.drop)}</td><td class="text-center">${safeHtmlText(c.material)}</td><td class="text-center">${safeHtmlText(c.season)}</td><td class="perm-admin-only text-center"><button type="button" onclick="deleteCatalogRow(${idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`; }
   if (end < total) html += `<tr style="height:${(total - end) * ROW_HEIGHT}px"><td colspan="12"></td></tr>`;
   tb.innerHTML = html;
 }
@@ -3062,6 +3474,534 @@ function deleteShortcutRow(idx) { if (!currentUser?.isAdmin) return; shortcutLis
 function clearShortcutsWithWarning() { if (currentUser?.isAdmin && confirm("تصفير جدول المختصرات بالكامل؟")) { shortcutList = []; rebuildLookups(); filterAndRenderShortcuts(); saveAppState(true); } }
 
 function loadLogo(ev) { if (!currentUser?.isAdmin) return; const f = ev.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = e => { const src = e.target.result; localStorage.setItem('company400_logo', src); if (el('logoImg')) { el('logoImg').src = src; el('logoImg').classList.remove('hidden'); } if (el('logoPlaceholder')) el('logoPlaceholder').classList.add('hidden'); saveAppState(true); }; rd.readAsDataURL(f); }
+
+/* ================= 1. رصيد أول المدة وأوامر الشراء ================= */
+function switchOpeningSubTab(sub) {
+  activeOpeningSubTab = sub || 'balance';
+  document.querySelectorAll('.op-sub-panel').forEach(p => p.classList.add('hidden'));
+  if (el('opSubPanel_' + activeOpeningSubTab)) el('opSubPanel_' + activeOpeningSubTab).classList.remove('hidden');
+  document.querySelectorAll('.op-sub-btn').forEach(b => { b.className = 'op-sub-btn btn-soft !py-1.5 !border-0 !bg-transparent'; });
+  if (el('opSubBtn_' + activeOpeningSubTab)) el('opSubBtn_' + activeOpeningSubTab).className = 'op-sub-btn btn-primary !py-1.5';
+  renderOpeningAndPoUI();
+}
+function saveOpeningAndPoState(triggerCloud = true) {
+  if (el('opPeriodLabelInput')) openingPeriodLabel = el('opPeriodLabelInput').value.trim() || '2027-Q1';
+  saveAppState(triggerCloud);
+}
+function renderOpeningAndPoUI() {
+  if (el('openingNavBadge')) el('openingNavBadge').textContent = openingBalanceList.length;
+  if (el('poCountBadge')) el('poCountBadge').textContent = purchaseOrdersList.length;
+  const totalQty = openingBalanceList.reduce((s, r) => s + (parseFloat(r.qty) || 0), 0);
+  const totalVal = openingBalanceList.reduce((s, r) => s + ((parseFloat(r.qty) || 0) * (parseFloat(r.unitPrice) || 0)), 0);
+  const activePo = purchaseOrdersList.filter(p => p.status !== 'مغلق').length;
+  if (el('opStatItems')) el('opStatItems').textContent = openingBalanceList.length.toLocaleString();
+  if (el('opStatQty')) el('opStatQty').textContent = totalQty.toLocaleString();
+  if (el('opStatValue')) el('opStatValue').textContent = totalVal.toLocaleString();
+  if (el('poStatActive')) el('poStatActive').textContent = activePo.toLocaleString();
+  renderOpeningBalanceTable();
+  renderPurchaseOrdersTable();
+}
+function renderOpeningBalanceTable() {
+  const tb = el('openingBalanceTbody'); if (!tb) return;
+  const q = nw(el('opSearchInput')?.value || '');
+  const rows = openingBalanceList.map((r, i) => ({ ...r, _i: i })).filter(r => !q || nw(`${r.code} ${r.name} ${r.warehouse}`).includes(q));
+  if (rows.length === 0) { tb.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-slate-400 font-bold">لا توجد أرصدة مسجلة — اضغط «إضافة صنف» أو استورد من Excel</td></tr>`; return; }
+  tb.innerHTML = rows.map((r, idx) => {
+    const tot = (parseFloat(r.qty) || 0) * (parseFloat(r.unitPrice) || 0);
+    return `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700"><div class="flex items-center justify-between gap-1"><span contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'code',this.innerText)" class="select-text">${safeHtmlText(r.code)}</span><button type="button" onclick="openItemBarcodeCardModal('${escAttr(r.code || r.name)}')" class="shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] px-1.5 py-0.5 rounded-lg" title="عرض بطاقة الصنف والباركود"><i class="fa-solid fa-barcode"></i></button></div></td><td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'name',this.innerText)" class="font-bold">${safeHtmlText(r.name)}</td><td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'warehouse',this.innerText)">${safeHtmlText(r.warehouse || 'الرئيسي')}</td><td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'qty',this.innerText)" class="text-center font-black">${r.qty}</td><td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'unitPrice',this.innerText)" class="text-center font-bold">${r.unitPrice || 0}</td><td class="text-center font-black text-emerald-700">${tot.toLocaleString()}</td><td class="text-center"><button type="button" onclick="deleteOpeningBalanceRow(${r._i})" class="text-slate-300 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+  }).join('');
+}
+function addOpeningBalanceRow() {
+  openingBalanceList.unshift({ id: 'OP_' + Date.now(), code: '', name: 'صنف جديد', warehouse: 'الرئيسي', qty: 1, unitPrice: 0 });
+  renderOpeningAndPoUI(); saveOpeningAndPoState(true);
+}
+function updateOpeningBalanceRow(idx, field, val) {
+  if (!openingBalanceList[idx]) return;
+  if (field === 'qty' || field === 'unitPrice') openingBalanceList[idx][field] = Math.max(0, parseFloat(nd(val)) || 0);
+  else if (field === 'code') { openingBalanceList[idx].code = nc(val); const inf = bCI(openingBalanceList[idx].code); if (inf.name && inf.name !== 'غير مسجل' && (!openingBalanceList[idx].name || openingBalanceList[idx].name === 'صنف جديد')) openingBalanceList[idx].name = inf.name; }
+  else openingBalanceList[idx][field] = val.trim();
+  renderOpeningAndPoUI(); saveOpeningAndPoState(true);
+}
+function deleteOpeningBalanceRow(idx) {
+  if (!confirm("حذف هذا الصنف من رصيد أول المدة؟")) return;
+  openingBalanceList.splice(idx, 1); renderOpeningAndPoUI(); saveOpeningAndPoState(true);
+}
+function importOpeningBalanceExcel(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      let added = 0;
+      rows.slice(1).forEach(r => {
+        const c = nc(r[0]); if (!c) return;
+        const name = String(r[1] || getItemName(c) || '-').trim();
+        openingBalanceList.push({ id: 'OP_' + Date.now() + '_' + added, code: c, name, warehouse: String(r[2] || 'الرئيسي').trim(), qty: parseNumCell(r[3]), unitPrice: parseNumCell(r[4]) });
+        added++;
+      });
+      renderOpeningAndPoUI(); saveOpeningAndPoState(true);
+      showPasteToast("تم استيراد رصيد أول المدة ✓", `أُضيف ${added} صنف`);
+    } catch (err) { alert("تعذر قراءة الملف!"); }
+  };
+  rd.readAsArrayBuffer(f); ev.target.value = '';
+}
+function exportOpeningBalanceExcel() {
+  if (!openingBalanceList.length) { alert("لا توجد بيانات لتصديرها!"); return; }
+  const rows = [["الكود", "الصنف", "المستودع", "الكمية", "سعر الوحدة", "الإجمالي"]];
+  openingBalanceList.forEach(r => rows.push([r.code, r.name, r.warehouse || 'الرئيسي', r.qty, r.unitPrice || 0, (parseFloat(r.qty) || 0) * (parseFloat(r.unitPrice) || 0)]));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "رصيد_أول_المدة");
+  XLSX.writeFile(wb, `Opening_Balance_${openingPeriodLabel || getTodayISO()}.xlsx`);
+}
+function printOpeningBalanceTable() {
+  const totQ = openingBalanceList.reduce((s, r) => s + (parseFloat(r.qty) || 0), 0);
+  el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between"><h2 style="font-size:16px;font-weight:900;margin:0">كشف رصيد أول المدة (${safeHtmlText(openingPeriodLabel)})</h2><span style="font-size:12px;font-weight:bold">التاريخ: ${getTodayFormatted()}</span></div><table class="basic-print-table"><thead><tr><th style="width:6%">#</th><th style="width:22%">الكود</th><th style="width:30%">الصنف</th><th style="width:14%">المستودع</th><th style="width:10%">الكمية</th><th style="width:18%">الإجمالي</th></tr></thead><tbody>${openingBalanceList.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="font-family:monospace;font-weight:bold">${safeHtmlText(r.code)}</td><td>${safeHtmlText(r.name)}</td><td>${safeHtmlText(r.warehouse || 'الرئيسي')}</td><td style="text-align:center;font-weight:bold">${r.qty}</td><td style="text-align:center">${((parseFloat(r.qty) || 0) * (parseFloat(r.unitPrice) || 0)).toLocaleString()}</td></tr>`).join('')}<tr><td colspan="4" style="font-weight:900">الإجمالي</td><td style="text-align:center;font-weight:900">${totQ}</td><td></td></tr></tbody></table>`;
+  window.print();
+}
+
+function addPurchaseOrder(ev) {
+  ev.preventDefault();
+  const num = el('poNumberInput').value.trim(), sup = el('poSupplierInput').value.trim(), item = el('poItemInput').value.trim(), qty = parseFloat(el('poQtyInput').value) || 1, total = parseFloat(el('poTotalInput').value) || 0;
+  if (!num || !sup || !item) return;
+  purchaseOrdersList.unshift({ id: 'PO_' + Date.now(), number: num, supplier: sup, item, qty, total, date: getTodayFormatted(), status: 'مفتوح', createdBy: currentUser?.name || '' });
+  ev.target.reset(); if (el('poQtyInput')) el('poQtyInput').value = 1; if (el('poTotalInput')) el('poTotalInput').value = 0;
+  renderOpeningAndPoUI(); saveOpeningAndPoState(true);
+  showPasteToast("تم إضافة أمر الشراء ✓", num);
+}
+function renderPurchaseOrdersTable() {
+  const tb = el('purchaseOrdersTbody'); if (!tb) return;
+  const q = nw(el('poSearchInput')?.value || '');
+  const rows = purchaseOrdersList.map((p, i) => ({ ...p, _i: i })).filter(p => !q || nw(`${p.number} ${p.supplier} ${p.item} ${p.status}`).includes(q));
+  if (rows.length === 0) { tb.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-slate-400 font-bold">لا توجد أوامر شراء مسجلة</td></tr>`; return; }
+  tb.innerHTML = rows.map((p, idx) => `<tr><td class="text-center text-slate-400">${idx + 1}</td><td class="font-mono font-bold text-indigo-700">${safeHtmlText(p.number)}</td><td class="font-bold">${safeHtmlText(p.supplier)}</td><td>${safeHtmlText(p.item)}</td><td class="text-center font-black">${p.qty}</td><td class="text-center font-bold">${(parseFloat(p.total) || 0).toLocaleString()}</td><td class="text-center text-[11px]">${safeHtmlText(p.date || '-')}</td><td class="text-center"><select onchange="updatePurchaseOrderStatus(${p._i},this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold bg-white"><option value="مفتوح" ${p.status === 'مفتوح' ? 'selected' : ''}>مفتوح</option><option value="مورّد جزئياً" ${p.status === 'مورّد جزئياً' ? 'selected' : ''}>مورّد جزئياً</option><option value="مغلق" ${p.status === 'مغلق' ? 'selected' : ''}>مغلق ✓</option></select></td><td class="text-center"><button type="button" onclick="deletePurchaseOrder(${p._i})" class="text-slate-300 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
+}
+function updatePurchaseOrderStatus(idx, st) { if (!purchaseOrdersList[idx]) return; purchaseOrdersList[idx].status = st; renderOpeningAndPoUI(); saveOpeningAndPoState(true); }
+function deletePurchaseOrder(idx) { if (!confirm("حذف أمر الشراء؟")) return; purchaseOrdersList.splice(idx, 1); renderOpeningAndPoUI(); saveOpeningAndPoState(true); }
+function exportPurchaseOrdersExcel() {
+  if (!purchaseOrdersList.length) { alert("لا توجد أوامر شراء لتصديرها!"); return; }
+  const rows = [["رقم الأمر", "المورد", "الصنف / البيان", "الكمية", "القيمة", "التاريخ", "الحالة"]];
+  purchaseOrdersList.forEach(p => rows.push([p.number, p.supplier, p.item, p.qty, p.total || 0, p.date, p.status]));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "أوامر_الشراء");
+  XLSX.writeFile(wb, `Purchase_Orders_${getTodayISO()}.xlsx`);
+}
+function printPurchaseOrdersTable() {
+  el('dedicatedPrintArea').innerHTML = `<div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between"><h2 style="font-size:16px;font-weight:900;margin:0">كشف أوامر الشراء</h2><span style="font-size:12px;font-weight:bold">التاريخ: ${getTodayFormatted()}</span></div><table class="basic-print-table"><thead><tr><th style="width:6%">#</th><th style="width:16%">رقم الأمر</th><th style="width:20%">المورد</th><th style="width:26%">الصنف / البيان</th><th style="width:10%">الكمية</th><th style="width:10%">القيمة</th><th style="width:12%">الحالة</th></tr></thead><tbody>${purchaseOrdersList.map((p, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="font-family:monospace;font-weight:bold">${safeHtmlText(p.number)}</td><td>${safeHtmlText(p.supplier)}</td><td>${safeHtmlText(p.item)}</td><td style="text-align:center;font-weight:bold">${p.qty}</td><td style="text-align:center">${(parseFloat(p.total) || 0).toLocaleString()}</td><td style="text-align:center">${safeHtmlText(p.status)}</td></tr>`).join('')}</tbody></table>`;
+  window.print();
+}
+
+/* ================= 2. مناقلة أو إذن إخراج للأكواد الخاطئة ================= */
+function openWrongTransferModal(rawCode, qty, name = '') {
+  const c = nc(rawCode), q = parseFloat(qty) || 1;
+  const curHall = (el('orderRefTitle')?.innerText || 'الصالة الحالية').trim();
+  activeWrongTransferTarget = { code: c, maxQty: q, name: name || getItemName(c), currentHall: curHall };
+  if (el('wtCodeDisplay')) el('wtCodeDisplay').textContent = c;
+  if (el('wtNameDisplay')) el('wtNameDisplay').textContent = activeWrongTransferTarget.name;
+  if (el('wtMaxQtyDisplay')) el('wtMaxQtyDisplay').textContent = q;
+  if (el('wtSourceHallInput')) el('wtSourceHallInput').value = '';
+  if (el('wtTargetHallDisplay1')) el('wtTargetHallDisplay1').textContent = curHall;
+  if (el('wtTargetHallDisplay2')) el('wtTargetHallDisplay2').textContent = curHall;
+  show('wrongTransferModal');
+  setTimeout(() => el('wtSourceHallInput')?.focus(), 60);
+}
+function confirmSimpleWrongVoucher(type) {
+  if (!activeWrongTransferTarget) return;
+  const targetHall = activeWrongTransferTarget.currentHall || (el('orderRefTitle')?.innerText || 'الصالة الحالية').trim();
+  const qty = activeWrongTransferTarget.maxQty;
+  let sourceHall = 'المستودع الرئيسي';
+  let noteText = '';
+  if (type === 'مناقلة') {
+    sourceHall = (el('wtSourceHallInput')?.value || '').trim();
+    noteText = sourceHall
+      ? `مناقلة من صالة (${sourceHall}) إلى (${targetHall}) — لا يُحسب من المخزون`
+      : `مناقلة بين الصالات إلى (${targetHall}) — لا يُحسب من المخزون`;
+  } else {
+    noteText = `إذن إخراج من المستودع للصالة (${targetHall})`;
+  }
+  saveUndoSnapshot(`${type} ${activeWrongTransferTarget.code}`);
+  const voucher = {
+    id: 'WT_' + Date.now(),
+    ref: `${type === 'مناقلة' ? 'TR' : 'OUT'}-${String(wrongTransfersLog.length + 1).padStart(3, '0')}`,
+    type,
+    code: activeWrongTransferTarget.code,
+    name: activeWrongTransferTarget.name,
+    qty,
+    sourceHall: sourceHall || 'صالة غير محددة',
+    destination: targetHall,
+    reason: noteText,
+    date: getTodayFormatted(),
+    createdBy: currentUser?.name || ''
+  };
+  wrongTransfersLog.unshift(voucher);
+
+  // إضافة الصنف إلى قائمة الطلبية مع الملاحظة، وعزله عن خصم المخزون (للمناقلة لا يُخصم نهائياً، وللإخراج يُخصم مرة واحدة عبر سجل أذونات الإخراج)
+  const c = nc(voucher.code);
+  const ex = orderData.find(o => nc(o.code) === c);
+  if (ex) {
+    ex.reqQty = (parseFloat(ex.reqQty) || 0) + qty;
+    ex.note = ex.note ? `${ex.note} | ${noteText}` : noteText;
+    if (type === 'مناقلة') {
+      ex.transferQty = (parseFloat(ex.transferQty) || 0) + qty;
+    } else {
+      ex.issueVoucherQty = (parseFloat(ex.issueVoucherQty) || 0) + qty;
+    }
+  } else {
+    orderData.push({
+      code: c,
+      reqQty: qty,
+      note: noteText,
+      excludeFromWarehouseStock: true,
+      sourceType: type,
+      transferQty: type === 'مناقلة' ? qty : 0,
+      issueVoucherQty: type === 'إذن إخراج' ? qty : 0
+    });
+  }
+
+  recordSessionSwap(type, voucher.code, voucher.code, qty, noteText);
+  hide('wrongTransferModal');
+  recalculateAndRender(true);
+  showPasteToast(`تمت الإضافة للطلبية (${type}) ✓`, noteText);
+}
+function deductWrongCodeFromPalm(code, qtyToDeduct) {
+  const target = nc(code); let rem = parseFloat(qtyToDeduct) || 0;
+  for (let i = 0; i < palmData.length && rem > 0; i++) {
+    if (nc(palmData[i].scannedCode) === target) {
+      const av = parseFloat(palmData[i].qty) || 0;
+      if (av <= rem) { rem -= av; palmData.splice(i, 1); i--; }
+      else { palmData[i].qty = av - rem; rem = 0; }
+    }
+  }
+}
+function submitWrongTransferVoucher(ev) {
+  ev.preventDefault();
+  if (!activeWrongTransferTarget) return;
+  const type = el('wtVoucherType').value, qty = parseFloat(el('wtQtyInput').value) || 0, dest = el('wtDestinationInput').value.trim(), ref = el('wtRefInput').value.trim(), reason = el('wtReasonInput').value.trim(), deduct = Boolean(el('wtDeductFromPalmCheck')?.checked);
+  if (!dest || qty <= 0) return;
+  saveUndoSnapshot(`${type} ${activeWrongTransferTarget.code}`);
+  const voucher = { id: 'WT_' + Date.now(), ref: ref || ('TR-' + Date.now().toString().slice(-4)), type, code: activeWrongTransferTarget.code, name: activeWrongTransferTarget.name, qty, sourceHall: (el('orderRefTitle')?.innerText || '').trim(), destination: dest, reason, date: getTodayFormatted(), createdBy: currentUser?.name || '' };
+  wrongTransfersLog.unshift(voucher);
+  if (deduct) deductWrongCodeFromPalm(voucher.code, qty);
+  recordSessionSwap(type, voucher.code, voucher.code, qty, `${type} إلى ${dest}`);
+  hide('wrongTransferModal');
+  recalculateAndRender(true);
+  showPasteToast(`تم إصدار ${type} ✓`, `${voucher.code} (${qty}) ⬅ ${dest}`);
+}
+function printLastWrongTransferSlip() {
+  if (!wrongTransfersLog.length) { alert("لم يتم إصدار أي سند مناقلة أو إذن إخراج بعد!"); return; }
+  const v = wrongTransfersLog[0];
+  el('dedicatedPrintArea').innerHTML = `<div style="border:2px solid #000;padding:14px;border-radius:8px"><div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between"><div><h2 style="font-size:17px;font-weight:900;margin:0">سند ${safeHtmlText(v.type)} — شركة 400</h2><div style="font-size:11px">المرجع: ${safeHtmlText(v.ref)}</div></div><div style="font-size:12px;font-weight:bold">التاريخ: ${safeHtmlText(v.date)}</div></div><table class="basic-print-table"><thead><tr><th>الكود</th><th>الصنف</th><th style="text-align:center">الكمية</th><th>المصدر</th><th>الجهة المستلمة</th><th>السبب</th></tr></thead><tbody><tr><td style="font-family:monospace;font-weight:bold">${safeHtmlText(v.code)}</td><td>${safeHtmlText(v.name)}</td><td style="text-align:center;font-weight:900">${v.qty}</td><td>${safeHtmlText(v.sourceHall || '-')}</td><td style="font-weight:bold">${safeHtmlText(v.destination)}</td><td>${safeHtmlText(v.reason || '-')}</td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:28px;font-size:12px;font-weight:bold"><div>المُصدِر: ${safeHtmlText(v.createdBy || '-')}</div><div>المستلم: ....................</div><div>اعتماد الإدارة: ....................</div></div></div>`;
+  window.print();
+}
+
+
+// ===== IMMUTABLE OPENING BALANCE + WORKING STOCK LEDGER ENGINE =====
+// رصيد أول المدة يبقى ثابتاً كمرجع، والنسخة المتحركة تُحسب منه + الشراء - الطلبيات - أذونات الإخراج
+// المناقلة لا تُنقص من رصيد المستودع لأنها حركة بين الصالات
+function computeItemStockLedger(rawCode) {
+  const targetCode = nc(rawCode);
+  const info = bCI(targetCode);
+  const matchKeys = new Set([targetCode, nc(info.mC), nc(info.aS)].filter(Boolean));
+  if (info.aM) info.aM.forEach(c => { const k = nc(c); if (k) matchKeys.add(k); });
+  const targetNameNorm = nw(info.name || '');
+
+  const isSameItem = (c, nm) => {
+    const cc = nc(c);
+    if (cc && matchKeys.has(cc)) return true;
+    if (cc) {
+      const ci = bCI(cc);
+      if (matchKeys.has(nc(ci.mC))) return true;
+    }
+    if (nm && targetNameNorm && targetNameNorm !== nw('غير مسجل') && nw(nm) === targetNameNorm) return true;
+    return false;
+  };
+
+  // 1) Opening Balance (Fixed Baseline)
+  let openingQty = 0;
+  const events = [];
+  (openingBalanceList || []).forEach(r => {
+    if (isSameItem(r.code, r.name)) {
+      const q = parseFloat(r.qty) || 0;
+      openingQty += q;
+      events.push({
+        date: openingPeriodLabel || 'بداية الفترة',
+        type: 'رصيد أول المدة',
+        badge: 'bg-slate-100 text-slate-800 border-slate-300',
+        desc: `رصيد ثابت — مستودع: ${r.warehouse || 'الرئيسي'}`,
+        delta: q,
+        affectsStock: true,
+        orderRank: 0
+      });
+    }
+  });
+
+  // 2) Purchase Orders (+ adds to working stock)
+  let purchasedQty = 0;
+  (purchaseOrdersList || []).forEach(p => {
+    if (isSameItem(p.item, p.item) || (p.code && isSameItem(p.code, p.item))) {
+      const q = parseFloat(p.qty) || 0;
+      purchasedQty += q;
+      events.push({
+        date: p.date || '-',
+        type: 'عملية شراء (+)',
+        badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        desc: `أمر شراء ${p.poNumber || '-'} — المورد: ${p.supplier || '-'} (${p.status || 'مفتوح'})`,
+        delta: +q,
+        affectsStock: true,
+        orderRank: 1
+      });
+    }
+  });
+
+  // 3) Dispatched Orders from Archive (- deducts from working stock)
+  let ordersQty = 0;
+  (archiveList || []).forEach(a => {
+    if (a.approvalStatus === 'REJECTED') return;
+    let archDispatched = 0;
+    (a.orderData || []).forEach(o => {
+      if (!isSameItem(o.code, '')) return;
+      if (o.excludeFromWarehouseStock || o.sourceType === 'مناقلة') return;
+      const nonStockQty = (parseFloat(o.transferQty) || 0) + (parseFloat(o.issueVoucherQty) || 0);
+      const effectiveQty = Math.max(0, (parseFloat(o.reqQty) || 0) - nonStockQty);
+      archDispatched += effectiveQty;
+    });
+    if (archDispatched > 0) {
+      ordersQty += archDispatched;
+      events.push({
+        date: a.date || '-',
+        type: 'طلبية صالة (-)',
+        badge: 'bg-sky-50 text-sky-800 border-sky-200',
+        desc: `صرف لـ ${a.hallName || 'صالة'} (أسبوع ${a.weekNum || '-'})`,
+        delta: -archDispatched,
+        affectsStock: true,
+        orderRank: 2
+      });
+    }
+  });
+
+  // 4) Gate Passes / Issue Vouchers (- deducts) vs Transfers (0 — showroom only, does NOT deduct!)
+  let issuesQty = 0;
+  (wrongTransfersLog || []).forEach(v => {
+    if (isSameItem(v.code, v.name)) {
+      const q = parseFloat(v.qty) || 0;
+      if (v.type === 'إذن إخراج') {
+        issuesQty += q;
+        events.push({
+          date: v.date || '-',
+          type: 'إذن إخراج (-)',
+          badge: 'bg-rose-50 text-rose-800 border-rose-200',
+          desc: `إخراج إلى: ${v.destination || '-'}${v.ref ? ' | مرجع: ' + v.ref : ''}${v.reason ? ' — ' + v.reason : ''}`,
+          delta: -q,
+          affectsStock: true,
+          orderRank: 3
+        });
+      } else {
+        // مناقلة: لا يتم إنقاصها من المخزون لأنها من مخزون الصالات وليس المستودع
+        events.push({
+          date: v.date || '-',
+          type: 'مناقلة صالات (لا تخصم)',
+          badge: 'bg-amber-50 text-amber-800 border-amber-300',
+          desc: `مناقلة صالات إلى: ${v.destination || '-'} (الكمية: ${q}) — لا تؤثر على رصيد المستودع`,
+          delta: 0,
+          affectsStock: false,
+          orderRank: 4
+        });
+      }
+    }
+  });
+
+  let running = 0;
+  const ledgerRows = events.map(ev => {
+    if (ev.affectsStock) running += ev.delta;
+    return { ...ev, balanceAfter: running };
+  });
+
+  return {
+    code: targetCode,
+    name: info.name || 'غير مسجل',
+    specs: info.sp?.pT || '-',
+    openingQty,
+    purchasedQty,
+    ordersQty,
+    issuesQty,
+    currentWorkingQty: openingQty + purchasedQty - ordersQty - issuesQty,
+    ledgerRows
+  };
+}
+
+let activeLedgerCode = '';
+function printItemStockLedgerCard() {
+  if (!activeLedgerCode) return;
+  const lg = computeItemStockLedger(activeLedgerCode);
+  const rowsHtml = lg.ledgerRows.length === 0
+    ? `<tr><td colspan="5" style="text-align:center;padding:12px">لا توجد حركات مسجلة لهذا الصنف</td></tr>`
+    : lg.ledgerRows.map(ev => {
+        const deltaStr = !ev.affectsStock ? '0 (صالات)' : (ev.delta > 0 ? `+${ev.delta}` : `${ev.delta}`);
+        return `<tr><td style="text-align:center;font-family:monospace">${safeHtmlText(ev.date)}</td><td style="text-align:center;font-weight:bold">${safeHtmlText(ev.type)}</td><td>${safeHtmlText(ev.desc)}</td><td style="text-align:center;font-weight:900" dir="ltr">${deltaStr}</td><td style="text-align:center;font-weight:900">${ev.balanceAfter.toLocaleString()}</td></tr>`;
+      }).join('');
+  el('dedicatedPrintArea').innerHTML = `
+    <div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div><h2 style="font-size:16px;font-weight:900;margin:0">بطاقة صنف وحركة مخزون — شركة 400</h2><div style="font-size:11.5px;margin-top:3px">الكود: <b style="font-family:monospace">${safeHtmlText(lg.code)}</b> | الصنف: <b>${safeHtmlText(lg.name)}</b></div></div>
+      <div style="font-size:11px;font-weight:bold;text-align:left">التاريخ: ${getTodayFormatted()}<br>الفترة: ${safeHtmlText(openingPeriodLabel || '-')}</div>
+    </div>
+    <table class="basic-print-summary">
+      <tr>
+        <td><b>رصيد أول المدة (ثابت)</b><br>${lg.openingQty.toLocaleString()}</td>
+        <td><b>عمليات الشراء (+)</b><br>+${lg.purchasedQty.toLocaleString()}</td>
+        <td><b>الطلبيات (-)</b><br>-${lg.ordersQty.toLocaleString()}</td>
+        <td><b>أذونات الإخراج (-)</b><br>-${lg.issuesQty.toLocaleString()}</td>
+        <td style="background:#f1f5f9"><b>الرصيد الحالي المتحرك</b><br>${lg.currentWorkingQty.toLocaleString()}</td>
+      </tr>
+    </table>
+    <table class="basic-print-table">
+      <thead><tr><th style="width:14%;text-align:center">التاريخ</th><th style="width:18%;text-align:center">نوع العملية</th><th style="width:42%">البيان / الجهة / المرجع</th><th style="width:13%;text-align:center">الأثر</th><th style="width:13%;text-align:center">الرصيد</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div style="font-size:10px;color:#333;margin-top:8px">* ملاحظة: المناقلة بين الصالات لا تُنقص من رصيد المستودع وتظهر للتوثيق فقط.</div>`;
+  window.print();
+}
+function openItemStockLedgerModal(code) {
+  activeLedgerCode = code;
+  const lg = computeItemStockLedger(code);
+  if (el('ledgerModalSub')) el('ledgerModalSub').textContent = `${lg.code} — ${lg.name} | ${lg.specs}`;
+  if (el('lgOpening')) el('lgOpening').textContent = lg.openingQty.toLocaleString();
+  if (el('lgPurchased')) el('lgPurchased').textContent = `+${lg.purchasedQty.toLocaleString()}`;
+  if (el('lgOrders')) el('lgOrders').textContent = `-${lg.ordersQty.toLocaleString()}`;
+  if (el('lgIssues')) el('lgIssues').textContent = `-${lg.issuesQty.toLocaleString()}`;
+  if (el('lgCurrent')) el('lgCurrent').textContent = lg.currentWorkingQty.toLocaleString();
+
+  const tb = el('ledgerModalTbody');
+  if (tb) {
+    tb.innerHTML = lg.ledgerRows.length === 0
+      ? `<tr><td colspan="5" class="text-center py-10 text-slate-400 font-bold">لا توجد حركات مسجلة لهذا الصنف (لا رصيد أول مدة ولا شراء أو إخراج)</td></tr>`
+      : lg.ledgerRows.map(ev => {
+          const deltaStr = !ev.affectsStock ? '0 (صالات)' : (ev.delta > 0 ? `+${ev.delta}` : `${ev.delta}`);
+          const deltaCls = !ev.affectsStock ? 'text-amber-700' : (ev.delta > 0 ? 'text-emerald-700' : 'text-rose-700');
+          return `<tr>
+            <td class="text-center font-mono text-[11px]" dir="ltr">${safeHtmlText(ev.date)}</td>
+            <td class="text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${ev.badge}">${safeHtmlText(ev.type)}</span></td>
+            <td class="font-semibold text-xs">${safeHtmlText(ev.desc)}</td>
+            <td class="text-center font-black ${deltaCls}" dir="ltr">${deltaStr}</td>
+            <td class="text-center font-black text-indigo-700">${ev.balanceAfter.toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+  }
+  show('itemStockLedgerModal');
+}
+
+// Override renderOpeningBalanceTable to display Fixed Opening Balance alongside Live Working Stock Copy
+renderOpeningBalanceTable = function() {
+  const tb = el('openingBalanceTbody'); if (!tb) return;
+  const q = nw(el('opSearchInput')?.value || '');
+  const rows = openingBalanceList.map((r, i) => ({ ...r, _i: i })).filter(r => !q || nw(`${r.code} ${r.name} ${r.warehouse}`).includes(q));
+  if (rows.length === 0) { tb.innerHTML = `<tr><td colspan="11" class="text-center py-10 text-slate-400 font-bold">لا توجد أرصدة مسجلة — اضغط «إضافة صنف» أو استورد من Excel</td></tr>`; return; }
+  tb.innerHTML = rows.map((r, idx) => {
+    const lg = computeItemStockLedger(r.code || r.name);
+    const curCls = lg.currentWorkingQty < 0 ? 'text-rose-600' : 'text-indigo-700';
+    return `<tr>
+      <td class="text-center text-slate-400">${idx + 1}</td>
+      <td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'code',this.innerText)" class="font-mono font-bold text-indigo-700">${safeHtmlText(r.code)}</td>
+      <td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'name',this.innerText)" class="font-bold">${safeHtmlText(r.name)}</td>
+      <td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'warehouse',this.innerText)">${safeHtmlText(r.warehouse || 'الرئيسي')}</td>
+      <td contenteditable="true" onblur="updateOpeningBalanceRow(${r._i},'qty',this.innerText)" class="text-center font-black bg-slate-50">${r.qty}</td>
+      <td class="text-center font-bold text-emerald-700">+${lg.purchasedQty}</td>
+      <td class="text-center font-bold text-sky-700">-${lg.ordersQty}</td>
+      <td class="text-center font-bold text-rose-700">-${lg.issuesQty}</td>
+      <td class="text-center font-black ${curCls} bg-indigo-50/40">${lg.currentWorkingQty.toLocaleString()}</td>
+      <td class="text-center"><button type="button" onclick="openItemStockLedgerModal('${escAttr(r.code || r.name)}')" class="btn-soft !py-1 !text-[10.5px] !text-indigo-700"><i class="fa-solid fa-clock-rotate-left"></i> تفاصيل</button></td>
+      <td class="text-center"><button type="button" onclick="deleteOpeningBalanceRow(${r._i})" class="text-slate-300 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td>
+    </tr>`;
+  }).join('');
+};
+
+
+
+// ===== ITEM CARD WITH SCANNABLE BARCODE MODAL =====
+let activeBarcodeCardCode = '';
+function openItemBarcodeCardModal(rawCode) {
+  const c = nc(rawCode);
+  if (!c) return;
+  activeBarcodeCardCode = c;
+  const inf = bCI(c);
+  const lg = computeItemStockLedger(c);
+  const barcodeValue = (inf.mC && inf.mC !== '-') ? inf.mC : c;
+
+  if (el('icModalSub')) el('icModalSub').textContent = `${barcodeValue} • ${inf.sp?.sV || '-'}`;
+  if (el('icItemNameTitle')) el('icItemNameTitle').textContent = inf.name || 'غير مسجل';
+  if (el('icMainCodeText')) el('icMainCodeText').textContent = barcodeValue;
+  if (el('icShortCodeText')) el('icShortCodeText').textContent = inf.aS || '-';
+  if (el('icStory')) el('icStory').textContent = inf.sp?.stN || '-';
+  if (el('icSize')) el('icSize').textContent = inf.sp?.szV || '-';
+  if (el('icColor')) el('icColor').textContent = inf.sp?.cName || '-';
+  if (el('icColorNum')) el('icColorNum').textContent = inf.sp?.cNum || '-';
+  if (el('icSeason')) el('icSeason').textContent = inf.sp?.sV || '-';
+  if (el('icMaterial')) el('icMaterial').textContent = inf.mat || '-';
+  if (el('icMold')) el('icMold').textContent = inf.mV || '-';
+  if (el('icDrop')) el('icDrop').textContent = inf.dV || '-';
+
+  if (el('icOpeningQty')) el('icOpeningQty').textContent = lg.openingQty.toLocaleString();
+  if (el('icPurchasedQty')) el('icPurchasedQty').textContent = `+${lg.purchasedQty.toLocaleString()}`;
+  if (el('icOrdersQty')) el('icOrdersQty').textContent = `-${lg.ordersQty.toLocaleString()}`;
+  if (el('icIssuesQty')) el('icIssuesQty').textContent = `-${lg.issuesQty.toLocaleString()}`;
+  if (el('icCurrentQty')) el('icCurrentQty').textContent = lg.currentWorkingQty.toLocaleString();
+
+  const svgEl = el('icBarcodeSvg');
+  if (svgEl) {
+    svgEl.innerHTML = '';
+    if (typeof JsBarcode !== 'undefined') {
+      try {
+        JsBarcode(svgEl, barcodeValue, {
+          format: 'CODE128',
+          width: 2,
+          height: 64,
+          displayValue: true,
+          fontSize: 13,
+          font: 'monospace',
+          margin: 6,
+          background: '#ffffff',
+          lineColor: '#0f172a'
+        });
+      } catch (e) {
+        svgEl.innerHTML = `<text x="10" y="30" font-size="14" font-family="monospace">${safeHtmlText(barcodeValue)}</text>`;
+      }
+    }
+  }
+  show('itemCardBarcodeModal');
+}
+
+function printItemBarcodeCard() {
+  if (!activeBarcodeCardCode) return;
+  const inf = bCI(activeBarcodeCardCode);
+  const lg = computeItemStockLedger(activeBarcodeCardCode);
+  const barcodeValue = (inf.mC && inf.mC !== '-') ? inf.mC : activeBarcodeCardCode;
+  const svgMarkup = el('icBarcodeSvg') ? el('icBarcodeSvg').outerHTML : `<div style="font-family:monospace;font-size:16px;font-weight:900">${safeHtmlText(barcodeValue)}</div>`;
+  el('dedicatedPrintArea').innerHTML = `
+    <div style="max-width:460px;margin:0 auto;border:2px solid #000;border-radius:12px;padding:18px;font-family:'Cairo',sans-serif">
+      <div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+        <div><h2 style="font-size:16px;font-weight:900;margin:0">بطاقة صنف — شركة 400</h2><div style="font-size:11px">تاريخ الطباعة: ${getTodayFormatted()}</div></div>
+        <div style="font-size:12px;font-weight:900">الرصيد المتحرك: ${lg.currentWorkingQty.toLocaleString()}</div>
+      </div>
+      <div style="text-align:center;margin-bottom:12px">
+        <div style="font-size:15px;font-weight:900;margin-bottom:6px">${safeHtmlText(inf.name || 'غير مسجل')}</div>
+        <div style="display:flex;justify-content:center">${svgMarkup}</div>
+      </div>
+      <table class="basic-print-table">
+        <tr><th>الباركود</th><td style="font-family:monospace;font-weight:bold">${safeHtmlText(barcodeValue)}</td><th>المختصر</th><td style="font-family:monospace">${safeHtmlText(inf.aS || '-')}</td></tr>
+        <tr><th>القصة</th><td>${safeHtmlText(inf.sp?.stN || '-')}</td><th>القياس</th><td style="font-weight:900">${safeHtmlText(inf.sp?.szV || '-')}</td></tr>
+        <tr><th>اللون</th><td>${safeHtmlText(inf.sp?.cName || '-')} (${safeHtmlText(inf.sp?.cNum || '-')})</td><th>الموسم</th><td>${safeHtmlText(inf.sp?.sV || '-')}</td></tr>
+        <tr><th>الخامة</th><td>${safeHtmlText(inf.mat || '-')}</td><th>القالب / الدروب</th><td>${safeHtmlText(inf.mV || '-')} / ${safeHtmlText(inf.dV || '-')}</td></tr>
+      </table>
+      <table class="basic-print-summary">
+        <tr>
+          <td><b>أول المدة</b><br>${lg.openingQty.toLocaleString()}</td>
+          <td><b>شراء (+)</b><br>+${lg.purchasedQty.toLocaleString()}</td>
+          <td><b>طلبيات (-)</b><br>-${lg.ordersQty.toLocaleString()}</td>
+          <td><b>إخراج (-)</b><br>-${lg.issuesQty.toLocaleString()}</td>
+          <td style="background:#f1f5f9"><b>المتحرك</b><br>${lg.currentWorkingQty.toLocaleString()}</td>
+        </tr>
+      </table>
+    </div>`;
+  window.print();
+}
+
 </script>
 </body>
 </html>
