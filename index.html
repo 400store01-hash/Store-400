@@ -1,6 +1,239 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<style id="proErpLuxuryTheme">
+/* ===== 1. الأساسيات والخطوط والألوان التنفيذية ===== */
+:root {
+  --bg-page: #eef2f7;
+  --bg-card: #ffffff;
+  --border-soft: rgba(15, 23, 42, 0.07);
+  --gold-1: #f5d67b;
+  --gold-2: #d4af37;
+  --gold-3: #9e7714;
+  --navy-1: #070a12;
+  --navy-2: #111827;
+  --indigo-1: #4f46e5;
+  --indigo-2: #3730a3;
+  --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 18px 36px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(79, 70, 229, 0.10);
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.06), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.07), transparent 28%),
+    var(--bg-page) !important;
+  font-feature-settings: "tnum" on, "lnum" on;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 2. القائمة الجانبية الفاخرة (Obsidian & Gold Sidebar) ===== */
+#proSidebar {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16), transparent 38%),
+    linear-gradient(180deg, var(--navy-1) 0%, #0d1321 55%, var(--navy-2) 100%) !important;
+  border-left: 1px solid rgba(212, 175, 55, 0.24) !important;
+  box-shadow: -8px 0 30px rgba(2, 6, 23, 0.22);
+  padding: 16px 13px !important;
+}
+
+#proSidebar::-webkit-scrollbar { width: 4px; }
+#proSidebar::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 999px; }
+
+#logoContainerBox {
+  background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 55%, var(--gold-3) 100%) !important;
+  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  border-radius: 14px !important;
+}
+
+#proSidebar .sb-section {
+  color: rgba(245, 214, 123, 0.72) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.04em;
+  margin-top: 6px;
+}
+
+#proSidebar .sb-item {
+  border-radius: 13px !important;
+  padding: 10px 12px !important;
+  color: #cbd5e1 !important;
+  position: relative;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease !important;
+}
+
+#proSidebar .sb-item:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+  transform: translateX(-3px);
+}
+
+#proSidebar .sb-item.active-tab {
+  background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 60%, #c19621 100%) !important;
+  color: #090d16 !important;
+  box-shadow: 0 8px 22px -4px rgba(212, 175, 55, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transform: translateX(0);
+}
+
+#proSidebar .sb-badge {
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(6px);
+  padding: 2px 8px !important;
+}
+
+/* ===== 3. الشريط العلوي الزجاجي (Glass Top Header) ===== */
+#proTopHeader {
+  background: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.08) !important;
+  padding: 11px 20px !important;
+}
+
+/* ===== 4. البطاقات التنفيذية وبطاقات الـ KPI ===== */
+.erp-card {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.kpi-filter-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.07) !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(.22,.61,.36,1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.kpi-filter-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 14px;
+  top: 0;
+  height: 2.5px;
+  border-radius: 0 0 99px 99px;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.kpi-filter-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--shadow-hover) !important;
+  border-color: rgba(79, 70, 229, 0.28) !important;
+}
+
+.kpi-filter-card:hover::before,
+.kpi-filter-card.active-kpi::before {
+  background: linear-gradient(90deg, var(--gold-2), var(--indigo-1));
+}
+
+.kpi-filter-card.active-kpi {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%) !important;
+  border-color: var(--indigo-1) !important;
+  box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.25), 0 0 0 2px rgba(79, 70, 229, 0.14) !important;
+}
+
+/* ===== 5. الأزرار وحقول الإدخال (الباركود والبحث) ===== */
+.btn-primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.42) !important;
+  padding: 7px 14px !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -4px rgba(79, 70, 229, 0.52) !important;
+}
+
+.btn-soft {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  padding: 7px 12px !important;
+}
+
+.btn-soft:hover {
+  background: #f8fafc !important;
+  border-color: rgba(79, 70, 229, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+#quickPalmInput {
+  border-radius: 13px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  transition: all 0.18s ease;
+}
+
+#quickPalmInput:focus {
+  border-color: var(--indigo-1) !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14) !important;
+}
+
+/* ===== 6. الجداول الحديثة (Modern ERP Tables) ===== */
+.pro-table thead th {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  color: #334155 !important;
+  font-weight: 900 !important;
+  font-size: 11px !important;
+  padding: 11px 8px !important;
+  border-bottom: 1.5px solid #e2e8f0 !important;
+}
+
+.pro-table tbody td {
+  padding: 9px 8px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  transition: background-color 0.12s ease;
+}
+
+.pro-table tbody tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.row-match { background-color: rgba(16, 185, 129, 0.06) !important; box-shadow: inset -3.5px 0 0 #10b981 !important; }
+.row-shortage { background-color: rgba(239, 68, 68, 0.055) !important; box-shadow: inset -3.5px 0 0 #ef4444 !important; }
+.row-overage { background-color: rgba(245, 158, 11, 0.065) !important; box-shadow: inset -3.5px 0 0 #f59e0b !important; }
+.row-wrong { background-color: rgba(225, 29, 72, 0.055) !important; box-shadow: inset -3.5px 0 0 #e11d48 !important; }
+
+/* ===== 7. النوافذ المنبثقة (Modals) ===== */
+.modal-backdrop > div {
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 25px 60px -15px rgba(2, 6, 23, 0.45) !important;
+}
+
+/* ===== 8. تحسين الوضع الداكن (Luxury Dark Mode) ===== */
+@media screen {
+  body.dark-mode {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(79, 70, 229, 0.14), transparent 35%),
+      radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.10), transparent 30%),
+      #070b14 !important;
+  }
+  body.dark-mode #proTopHeader {
+    background: rgba(13, 19, 33, 0.82) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  body.dark-mode .erp-card,
+  body.dark-mode .kpi-filter-card {
+    background: linear-gradient(180deg, #111827 0%, #0d1321 100%) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55) !important;
+  }
+  body.dark-mode .btn-soft {
+    background: #172033 !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    color: #e2e8f0 !important;
+  }
+}
+</style>
+  <head>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <script>
