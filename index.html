@@ -308,6 +308,7 @@ body.dark-mode #managerExceptionsSummaryCard,body.dark-mode #syncConflictModal .
         <input type="password" id="passwordInput" autocomplete="current-password" onkeydown="if(event.key==='Enter')verifyPassword()" placeholder="أدخل كلمة المرور..." class="w-full border border-slate-300 rounded-xl px-4 py-3 text-center font-bold text-base tracking-widest outline-none focus:border-indigo-600" autofocus>
       </div>
       <button type="button" id="btnLoginSubmit" onclick="verifyPassword()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-2.5 rounded-xl shadow-sm">تسجيل الدخول</button>
+      <p id="loginCloudStatusHint" class="text-[10.5px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl p-2 font-bold mt-2.5 hidden"></p>
       <p id="passwordError" class="text-xs text-red-600 font-bold mt-2.5 hidden"></p>
       <p id="loginLockoutMsg" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2 font-bold mt-2.5 hidden"></p>
       <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-[10.5px] text-slate-500">
@@ -361,6 +362,11 @@ body.dark-mode #managerExceptionsSummaryCard,body.dark-mode #syncConflictModal .
       <div>
         <label class="block text-[11px] font-bold text-slate-700 mb-1">مفتاح الوصول السحابي (إن كان مفعّلاً على الخادم)</label>
         <input type="password" id="cloudLoginApiToken" autocomplete="off" placeholder="اتركه فارغاً إن لم يُفعّل" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono outline-none focus:border-indigo-600">
+        <label class="flex items-center gap-1.5 mt-1.5 text-[10.5px] font-bold text-slate-600 cursor-pointer">
+          <input type="checkbox" id="cloudLoginRememberTokenChk" class="accent-emerald-600">
+          <span>تذكّر مفتاح الوصول على هذا الجهاز (لا تفعّله على الأجهزة المشتركة)</span>
+        </label>
+        <p id="cloudLoginTokenHint" class="text-[10px] text-slate-500 mt-0.5">بدون تفعيل هذا الخيار يُحفظ المفتاح للجلسة الحالية فقط ويُلغى عند إغلاق المتصفح.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
@@ -4274,7 +4280,9 @@ const DEFAULT_CLOUD_WEBHOOK_URL = "";
 const DEFAULT_SLA_CONFIG = { hallQueueSlaHours: 24, returnsSlaDays: 7, approvalsSlaHours: 24 };
 let appSettings = { pasteMode: "append", soundEnabled: true, theme: "light", cloudWebhookUrl: "", slaConfig: { ...DEFAULT_SLA_CONFIG }, usersList: [] };
 let auditLog = [];
-let syncMeta = { serverRevision: 0, serverUpdatedAt: "", serverUpdatedBy: "", lastSyncedAt: "", lastLocalEditAt: "", hasUnsyncedChanges: false, deviceId: "" };
+let syncMeta = { serverRevision: 0, serverUpdatedAt: "", serverUpdatedBy: "", lastSyncedAt: "", lastLocalEditAt: "", hasUnsyncedChanges: false, hasUnsyncedReturns: false, deviceId: "" };
+let cloudSyncQueue = Promise.resolve();
+let cloudSyncInFlightCount = 0;
 let pendingConflictPayload = null;
 let loginFailedAttempts = 0, loginLockoutUntil = 0, loginLockoutTimer = null;
 let pendingDestructiveAction = null;
@@ -4309,7 +4317,10 @@ function hasPerm(k) {
 }
 function enforceAdminOnlyVisibility() {
   const isA = Boolean(currentUser && currentUser.isAdmin);
-  document.querySelectorAll('.perm-admin-only').forEach(n => { if (!isA) { n.classList.add('hidden'); n.style.display = 'none'; } else n.style.display = ''; });
+  document.body.classList.toggle('no-perm-admin', !isA);
+  document.querySelectorAll('.perm-admin-only').forEach(n => {
+    n.style.display = isA ? '' : 'none';
+  });
 }
 function applyReturnsPermissionsUI() {
   const canTrack = hasPerm('canTrackReturnsStatus') || hasPerm('canEditReturns');
@@ -4395,16 +4406,28 @@ function switchSettingsSubTab(sub) {
 }
 async function logoutCurrentUser() {
   if (currentUser) recordAuditEvent('LOGOUT', currentUser.name, 'تسجيل خروج', 'info');
+  clearPendingCloudSyncTimers();
+  pendingConflictPayload = null;
+  hide('syncConflictModal');
   saveWorkDraft(); draftReady = false;
   await notifyServerLogout();
   isReturnsRecordsOnlyStaff = false;
   document.body.classList.remove('returns-records-only-mode');
   if (el('btn-records-only-logout')) el('btn-records-only-logout').classList.add('hidden');
+  ['pendingApprovalsAlertBanner', 'diskReconnectBanner', 'managerExceptionsSummaryCard', 'sessionSwapCountBadge', 'btnConflictForceOverwrite'].forEach(id => el(id)?.classList.add('hidden'));
   orderData = []; palmData = []; activeEditingArchiveId = null; activeHallQueueId = null; currentSessionSwapLog = []; clearAllSelections(); recalculateAndRender(false);
-  currentUser = null; enforceAdminOnlyVisibility();
+  currentUser = null;
+  if (['requests', 'hallsmap', 'sheet5'].includes(activeTab)) {
+    activeTab = 'sheet1';
+    document.querySelectorAll('.tab-panel').forEach(p => { p.classList.add('hidden'); p.style.display = 'none'; });
+    const s1 = el('tab-sheet1'); if (s1) { s1.classList.remove('hidden'); s1.style.display = ''; }
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active-tab'));
+    el('btn-sheet1')?.classList.add('active-tab');
+  }
+  enforceAdminOnlyVisibility();
   if (el('passwordInput')) el('passwordInput').value = '';
   if (el('loginUserInput')) el('loginUserInput').value = '';
-  showAuthPanel(appSettings.usersList.some(u => u.passwordHash && u.passwordSalt) ? 'login' : 'setup');
+  showAuthPanel(isDeviceConfiguredForLogin() ? 'login' : 'setup');
   show('passwordModal');
   setTimeout(() => el('passwordInput')?.focus(), 60);
 }
@@ -4636,8 +4659,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   applyThemeUI(); setupEditableLabelsSystem();
   const params = new URLSearchParams(window.location.search), trackSerial = params.get('track'), trackKey = params.get('key');
   if (trackSerial && trackKey) { hide('passwordModal'); await activateCustomerCloudTrackView(trackSerial, trackKey, true); return; }
-  const hasConfiguredAdmin = appSettings.usersList.some(u => u.isAdmin && u.passwordHash && u.passwordSalt);
-  showAuthPanel(hasConfiguredAdmin ? 'login' : 'setup');
+  showAuthPanel(isDeviceConfiguredForLogin() ? 'login' : 'setup');
   show('passwordModal');
 });
 
@@ -4679,13 +4701,18 @@ async function verifyPassword() {
     if (errEl) errEl.classList.add('hidden');
     currentUser = matchedUser;
     const cloudUrl = getConfiguredCloudUrl();
+    let cloudLoginRes = null;
     if (cloudUrl) {
       const apiToken = getStoredCloudApiToken();
-      await tryEstablishCloudSession(cloudUrl, apiToken, matchedUser.name, pwInput, true);
+      cloudLoginRes = await tryEstablishCloudSession(cloudUrl, apiToken, matchedUser.name, pwInput, true);
     }
     hide('passwordModal'); el('passwordInput')?.blur();
     recordAuditEvent('LOGIN', matchedUser.name, matchedUser.isAdmin ? 'دخول مدير إداري' : 'دخول موظف', 'info');
     await initApp();
+    if (cloudUrl && cloudLoginRes && !cloudLoginRes.ok && cloudLoginRes.code === 'INVALID_API_TOKEN') {
+      setCloudStatusPill("بحاجة لمفتاح السحابة", "text-amber-600");
+      showPasteToast("تم الدخول محلياً — يلزم مفتاح السحابة", "اضغط «ربط / تحديث من السحابة» وأدخل مفتاح الوصول لتفعيل المزامنة");
+    }
     offerDraftRestore();
     if (currentUser && !currentUser.isAdmin) captureEmployeeLastSeenLocation(currentUser);
   } finally {
@@ -4737,6 +4764,11 @@ async function initApp() {
   if (el('pasteBehaviorSelect')) el('pasteBehaviorSelect').value = appSettings.pasteMode || 'append';
   appSettings.cloudWebhookUrl = getConfiguredCloudUrl();
   if (el('cloudBackupUrlInput')) el('cloudBackupUrlInput').value = appSettings.cloudWebhookUrl;
+  try {
+    const rememberedTok = localStorage.getItem('company400_api_token') || '';
+    if (el('cloudRememberTokenChk')) el('cloudRememberTokenChk').checked = Boolean(rememberedTok);
+    if (el('cloudApiTokenInput') && !el('cloudApiTokenInput').value) el('cloudApiTokenInput').value = getStoredCloudApiToken();
+  } catch (e) {}
   await migrateLegacyPlaintextUsersIfAny();
   ensureUsersListInitialized();
   applyRolePermissionsUI(); applyThemeUI(); updateSoundToggleUI(); updateUndoUI(); updateSessionSwapBadgeUI();
@@ -5349,41 +5381,112 @@ function retLoadStorage() {
 }
 function retSaveStorage(triggerCloud = true, forceReplaceReturns = false) {
   try { localStorage.setItem(RET_STORAGE_KEY, JSON.stringify(retRecords)); } catch (e) {}
-  if (triggerCloud) triggerReturnsCloudSync(forceReplaceReturns);
+  if (triggerCloud) {
+    syncMeta.hasUnsyncedReturns = true;
+    syncMeta.lastLocalEditAt = new Date().toISOString();
+    updateCloudSettingsPanelUI();
+    triggerReturnsCloudSync(forceReplaceReturns);
+  }
 }
 let retPendingForceReplace = false;
 function triggerReturnsCloudSync(forceReplaceReturns = false) {
   if (forceReplaceReturns) retPendingForceReplace = true;
-  forceReplaceReturns = retPendingForceReplace;
+  const doForceReplace = retPendingForceReplace;
   if (returnsCloudSyncTimer) clearTimeout(returnsCloudSyncTimer);
-  returnsCloudSyncTimer = setTimeout(() => { returnsCloudSyncTimer = null; syncReturnsOnlyToCloud(true, forceReplaceReturns); }, forceReplaceReturns ? 100 : 1800);
+  returnsCloudSyncTimer = setTimeout(() => { returnsCloudSyncTimer = null; syncReturnsOnlyToCloud(true, doForceReplace); }, doForceReplace ? 100 : 1800);
 }
 async function syncReturnsOnlyToCloud(isSilent = false, forceReplaceReturns = false) {
-  const url = getConfiguredCloudUrl(); if (!url) return;
-  const sessionToken = getCloudSessionToken();
-  if (!sessionToken) return;
-  if (!forceReplaceReturns) await retPullFromCloud();
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'push',
-        sessionToken,
-        baseRevision: syncMeta.serverRevision || 0,
-        deviceId: getOrCreateDeviceId(),
-        forceOverwrite: false,
-        payload: { returnsOnlyUpdate: true, forceReplaceReturns: Boolean(forceReplaceReturns), timestamp: new Date().toISOString(), retRecords, auditLog: auditLog.slice(0, 100) }
-      })
-    });
-    const json = await res.json();
-    if (json?.code === 'VERSION_CONFLICT') { handleSyncConflictResponse(json); return; }
-    if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
-    if (json.revision) { syncMeta.serverRevision = Number(json.revision); syncMeta.serverUpdatedAt = json.serverUpdatedAt || new Date().toISOString(); syncMeta.serverUpdatedBy = json.serverUpdatedBy || currentUser?.name || ''; }
-    if (forceReplaceReturns) retPendingForceReplace = false;
-    updateCloudSettingsPanelUI();
-    if (!isSilent) showPasteToast("تمت مزامنة المرتجعات للسحابة ✓", "");
-  } catch (e) {}
+  if (returnsCloudSyncTimer) { clearTimeout(returnsCloudSyncTimer); returnsCloudSyncTimer = null; }
+  if (forceReplaceReturns) retPendingForceReplace = true;
+  const doForceReplace = Boolean(forceReplaceReturns || retPendingForceReplace);
+  return enqueueCloudOperation(async () => {
+    const url = getConfiguredCloudUrl(); if (!url) return;
+    const sessionToken = getCloudSessionToken();
+    if (!sessionToken) {
+      setCloudStatusPill("بحاجة لدخول سحابي", "text-amber-600");
+      return;
+    }
+    const hadFullUnsynced = Boolean(syncMeta.hasUnsyncedChanges);
+    const oldServerRev = Number(syncMeta.serverRevision || 0);
+    let requestBaseRev = oldServerRev;
+    if (!doForceReplace) {
+      const pullRes = await _retPullFromCloudInternal(6000);
+      if (pullRes?.unauthorized) {
+        if (!isSilent) alert("انتهت جلسة السحابة. أعد تسجيل الدخول من «ربط / تحديث من السحابة».");
+        return;
+      }
+      if (pullRes?.ok && pullRes.revision > 0) {
+        requestBaseRev = pullRes.revision;
+      }
+    }
+    setCloudStatusPill("مزامنة المرتجعات...", "text-amber-600");
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'push',
+          sessionToken,
+          baseRevision: requestBaseRev,
+          deviceId: getOrCreateDeviceId(),
+          forceOverwrite: false,
+          payload: { returnsOnlyUpdate: true, forceReplaceReturns: doForceReplace, timestamp: new Date().toISOString(), retRecords, auditLog: auditLog.slice(0, 100) }
+        })
+      });
+      const json = await res.json();
+      if (json?.code === 'UNAUTHORIZED') {
+        clearCloudSessionToken();
+        setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+        if (!isSilent) alert("انتهت جلسة السحابة. أعد تسجيل الدخول من «تحديث جلسة السحابة».");
+        return;
+      }
+      if (json?.code === 'BUSY') {
+        setCloudStatusPill("الخادم مشغول — سيعاد لاحقاً", "text-amber-600");
+        return;
+      }
+      if (json?.code === 'VERSION_CONFLICT') {
+        if (!hadFullUnsynced && isServerDataIdenticalToLocal(json.serverData, 'returns')) {
+          syncMeta.serverRevision = Number(json.serverRevision) || requestBaseRev;
+          syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
+          syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          syncMeta.hasUnsyncedReturns = false;
+          if (doForceReplace) retPendingForceReplace = false;
+          if (pendingConflictPayload && Number(pendingConflictPayload.serverRevision || 0) <= Number(syncMeta.serverRevision || 0)) {
+            pendingConflictPayload = null;
+            hide('syncConflictModal');
+          }
+          await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+          setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
+          updateCloudSettingsPanelUI();
+          renderManagerExceptionsSummary();
+          return;
+        }
+        setCloudStatusPill("تضارب إصدار ⚠️", "text-rose-600 font-black");
+        handleSyncConflictResponse(json, requestBaseRev, 'returns');
+        return;
+      }
+      if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
+      syncMeta.hasUnsyncedReturns = false;
+      if (doForceReplace) retPendingForceReplace = false;
+      if (!hadFullUnsynced || requestBaseRev === oldServerRev) {
+        syncMeta.serverRevision = Number(json.revision) || (requestBaseRev + 1);
+        syncMeta.serverUpdatedAt = json.serverUpdatedAt || new Date().toISOString();
+        syncMeta.serverUpdatedBy = json.serverUpdatedBy || currentUser?.name || '';
+        syncMeta.lastSyncedAt = new Date().toISOString();
+      }
+      await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+      if (!syncMeta.hasUnsyncedChanges) setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
+      else setCloudStatusPill(`تعديلات محلية (v${syncMeta.serverRevision})`, "text-amber-600 font-bold");
+      updateCloudSettingsPanelUI();
+      renderManagerExceptionsSummary();
+      if (!isSilent) showPasteToast("تمت مزامنة المرتجعات للسحابة ✓", "");
+    } catch (e) {
+      setCloudStatusPill("خطأ اتصال", "text-rose-600");
+      updateCloudSettingsPanelUI();
+      if (!isSilent) showPasteToast("تعذرت مزامنة المرتجعات", "حُفظت محلياً وسيعاد الرفع لاحقاً");
+    }
+  });
 }
 function retNextSerial() { return !retRecords.length ? 1 : retRecords.reduce((m, r) => Math.max(m, Number(r.serial) || 0), 0) + 1; }
 function retGetStatus(item) {
@@ -5515,8 +5618,10 @@ function retResetAll() {
     keyword: 'تأكيد',
     onConfirm: async () => {
       retRecords = [];
+      retPendingForceReplace = true;
       recordAuditEvent('RET_RESET_ALL', 'مرتجعات النخب', 'تصفير جميع السجلات', 'critical');
-      retSaveStorage(true, true); retCloseUpdateForm(); retInquirySerial = null;
+      if (returnsCloudSyncTimer) { clearTimeout(returnsCloudSyncTimer); returnsCloudSyncTimer = null; }
+      retSaveStorage(false, true); retCloseUpdateForm(); retInquirySerial = null;
       el('ret-inquiry-result')?.classList.add('hidden'); el('ret-inquiry-empty')?.classList.remove('hidden');
       retRefreshUI(); renderManagerExceptionsSummary(); saveAppState(true);
       showPasteToast("تم التصفير ✓", "الرقم القادم #1");
@@ -5958,18 +6063,110 @@ function mergeReturnsListsSafely(localArr, remoteArr) {
   out.forEach(r => { if (used.has(Number(r.serial))) { r.previousSerial = Number(r.serial); r.serial = ++max; r.updatedAtTs = (r.updatedAtTs || 0) + 1; } used.add(Number(r.serial)); });
   return out.sort((x, y) => Number(x.serial) - Number(y.serial));
 }
-async function retPullFromCloud(timeoutMs = 6000) {
-  const url = getConfiguredCloudUrl(); if (!url || retPendingForceReplace) return;
-  const sessionToken = getCloudSessionToken(); if (!sessionToken) return;
+function clearPendingCloudSyncTimers() {
+  if (autoCloudSaveTimer) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; }
+  if (returnsCloudSyncTimer) { clearTimeout(returnsCloudSyncTimer); returnsCloudSyncTimer = null; }
+  if (staffQueueSyncTimer) { clearTimeout(staffQueueSyncTimer); staffQueueSyncTimer = null; }
+}
+function enqueueCloudOperation(taskFn) {
+  const run = async () => {
+    cloudSyncInFlightCount++;
+    try { return await taskFn(); }
+    finally { cloudSyncInFlightCount = Math.max(0, cloudSyncInFlightCount - 1); }
+  };
+  const next = cloudSyncQueue.then(run, run);
+  cloudSyncQueue = next.catch(() => {});
+  return next;
+}
+function stableStringify(val) {
+  if (val === null || val === undefined) return 'null';
+  if (typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return '[' + val.map(stableStringify).join(',') + ']';
+  const keys = Object.keys(val).filter(k => val[k] !== undefined).sort();
+  return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(val[k])).join(',') + '}';
+}
+function buildComparableStateForConflict(source, mode = 'full') {
+  const src = source || {};
+  if (mode === 'returns') {
+    return { retRecords: Array.isArray(src.retRecords) ? src.retRecords : [] };
+  }
+  if (mode === 'staff') {
+    return {
+      archiveList: Array.isArray(src.archiveList) ? src.archiveList : [],
+      restoreRequestsList: Array.isArray(src.restoreRequestsList) ? src.restoreRequestsList : [],
+      hallOrdersQueue: Array.isArray(src.hallOrdersQueue) ? src.hallOrdersQueue : [],
+      hallOrdersFileMeta: src.hallOrdersFileMeta || {},
+      retRecords: Array.isArray(src.retRecords) ? src.retRecords : [],
+      wrongTransfersLog: Array.isArray(src.wrongTransfersLog) ? src.wrongTransfersLog : [],
+      staffLiveLocations: src.staffLiveLocations || {}
+    };
+  }
+  const cleanSettings = sanitizeSettingsForExport(src.settings || {});
+  delete cleanSettings.usersList;
+  return {
+    labelsLocked: Boolean(src.labelsLocked),
+    customLabels: src.customLabels || {},
+    catalogList: Array.isArray(src.catalogList) ? src.catalogList : [],
+    shortcutList: Array.isArray(src.shortcutList) ? src.shortcutList : [],
+    archiveList: Array.isArray(src.archiveList) ? src.archiveList : [],
+    restoreRequestsList: Array.isArray(src.restoreRequestsList) ? src.restoreRequestsList : [],
+    blockRulesList: Array.isArray(src.blockRulesList) ? src.blockRulesList : [],
+    blockBranchHeaders: Array.isArray(src.blockBranchHeaders) ? src.blockBranchHeaders : [],
+    blockFileMetaInfo: src.blockFileMetaInfo || {},
+    hallOrdersQueue: Array.isArray(src.hallOrdersQueue) ? src.hallOrdersQueue : [],
+    hallOrdersFileMeta: src.hallOrdersFileMeta || {},
+    openingBalanceList: Array.isArray(src.openingBalanceList) ? src.openingBalanceList : [],
+    purchaseOrdersList: Array.isArray(src.purchaseOrdersList) ? src.purchaseOrdersList : [],
+    openingPeriodLabel: src.openingPeriodLabel || '',
+    wrongTransfersLog: Array.isArray(src.wrongTransfersLog) ? src.wrongTransfersLog : [],
+    hallLocationsList: Array.isArray(src.hallLocationsList) ? src.hallLocationsList : [],
+    staffLiveLocations: src.staffLiveLocations || {},
+    retRecords: Array.isArray(src.retRecords) ? src.retRecords : [],
+    settings: cleanSettings
+  };
+}
+function isServerDataIdenticalToLocal(serverData, mode = 'full') {
+  if (!serverData || typeof serverData !== 'object') return false;
+  try {
+    const localObj = mode === 'returns' ? { retRecords } : getFullDatabasePayload(mode === 'staff', false, false);
+    const localSnap = buildComparableStateForConflict(localObj, mode);
+    const remoteSnap = buildComparableStateForConflict(serverData, mode);
+    return stableStringify(localSnap) === stableStringify(remoteSnap);
+  } catch (e) { return false; }
+}
+async function _retPullFromCloudInternal(timeoutMs = 6000) {
+  const url = getConfiguredCloudUrl(); if (!url || retPendingForceReplace) return { ok: false, skipped: true };
+  const sessionToken = getCloudSessionToken(); if (!sessionToken) return { ok: false, skipped: true };
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'pull', sessionToken }), signal: ctl.signal });
     const json = await res.json();
-    if (!retPendingForceReplace && json?.ok && Array.isArray(json?.data?.retRecords)) {
+    if (json?.code === 'UNAUTHORIZED') {
+      clearCloudSessionToken();
+      setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+      return { ok: false, unauthorized: true };
+    }
+    if (!res.ok || !json?.ok) return { ok: false, error: json?.error || ('HTTP ' + res.status) };
+    const remoteRev = Number(json.revision) || 0;
+    if (!retPendingForceReplace && Array.isArray(json?.data?.retRecords)) {
       retRecords = mergeReturnsListsSafely(retRecords, json.data.retRecords);
       retSaveStorage(false);
     }
-  } catch (e) {} finally { clearTimeout(timer); }
+    if (!syncMeta.hasUnsyncedChanges && remoteRev >= Number(syncMeta.serverRevision || 0)) {
+      syncMeta.serverRevision = remoteRev;
+      syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
+      syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
+      syncMeta.lastSyncedAt = new Date().toISOString();
+      await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+      updateCloudSettingsPanelUI();
+    }
+    return { ok: true, revision: remoteRev, serverUpdatedAt: json.serverUpdatedAt || '', serverUpdatedBy: json.serverUpdatedBy || '', data: json.data };
+  } catch (e) {
+    return { ok: false, error: e?.message || 'network_error' };
+  } finally { clearTimeout(timer); }
+}
+async function retPullFromCloud(timeoutMs = 6000) {
+  return enqueueCloudOperation(() => _retPullFromCloudInternal(timeoutMs));
 }
 function sanitizeSettingsForExport(settingsObj) {
   const s = JSON.parse(JSON.stringify(settingsObj || {}));
@@ -6076,104 +6273,167 @@ function triggerAutoCloudSave() {
   autoCloudSaveTimer = setTimeout(() => { autoCloudSaveTimer = null; syncToExternalCloud(true); }, 2500);
 }
 async function syncToExternalCloud(isSilent = false, allowStaff = false, light = false, forceReplaceQueue = false, confirmedDestructive = false, forceOverwrite = false) {
-  if (!currentUser?.isAdmin && !allowStaff) return;
-  const url = getConfiguredCloudUrl();
-  if (!url) { setCloudStatusPill("محلي فقط", "text-slate-500"); if (!isSilent) showPasteToast("لم يُضبط رابط السحابة", "أضف الرابط من الإعدادات ← السحابة"); return; }
-  const sessionToken = getCloudSessionToken();
-  if (!sessionToken) {
-    setCloudStatusPill("بحاجة لدخول سحابي", "text-amber-600");
-    if (!isSilent) { showAuthPanel('cloud'); show('passwordModal'); }
-    return;
-  }
-  setCloudStatusPill("مزامنة...", "text-amber-600");
-  const sendingVoucherIds = new Set(wrongTransfersLog.filter(v => v.pendingSync).map(v => v.id));
-  const bodyPayload = {
-    action: 'push',
-    sessionToken,
-    baseRevision: syncMeta.serverRevision || 0,
-    deviceId: getOrCreateDeviceId(),
-    forceOverwrite: Boolean(forceOverwrite && currentUser?.isAdmin),
-    confirmedDestructive: Boolean(confirmedDestructive && currentUser?.isAdmin),
-    payload: getFullDatabasePayload(light, forceReplaceQueue, false)
-  };
-  try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(bodyPayload) });
-    const json = await res.json();
-    if (json?.code === 'UNAUTHORIZED') {
-      clearCloudSessionToken();
-      setCloudStatusPill("انتهت الجلسة", "text-rose-600");
-      if (!isSilent) alert("انتهت جلسة السحابة. أعد تسجيل الدخول من «تحديث جلسة السحابة».");
+  if (autoCloudSaveTimer && !light && currentUser?.isAdmin) { clearTimeout(autoCloudSaveTimer); autoCloudSaveTimer = null; }
+  return enqueueCloudOperation(async () => {
+    if (!currentUser?.isAdmin && !allowStaff) return;
+    const url = getConfiguredCloudUrl();
+    if (!url) { setCloudStatusPill("محلي فقط", "text-slate-500"); if (!isSilent) showPasteToast("لم يُضبط رابط السحابة", "أضف الرابط من الإعدادات ← السحابة"); return; }
+    const sessionToken = getCloudSessionToken();
+    if (!sessionToken) {
+      setCloudStatusPill("بحاجة لدخول سحابي", "text-amber-600");
+      if (!isSilent) { showAuthPanel('cloud'); show('passwordModal'); }
       return;
     }
-    if (json?.code === 'VERSION_CONFLICT') {
-      setCloudStatusPill("تضارب إصدار ⚠️", "text-rose-600 font-black");
-      handleSyncConflictResponse(json);
-      return;
+    const isAdminFullPush = Boolean(!light && currentUser?.isAdmin);
+    if (isAdminFullPush && returnsCloudSyncTimer) { clearTimeout(returnsCloudSyncTimer); returnsCloudSyncTimer = null; }
+    const conflictMode = (light || !currentUser?.isAdmin) ? 'staff' : 'full';
+    setCloudStatusPill("مزامنة...", "text-amber-600");
+    const sentBaseRev = Number(syncMeta.serverRevision || 0);
+    const sendingVoucherIds = new Set(wrongTransfersLog.filter(v => v.pendingSync).map(v => v.id));
+    const bodyPayload = {
+      action: 'push',
+      sessionToken,
+      baseRevision: sentBaseRev,
+      deviceId: getOrCreateDeviceId(),
+      forceOverwrite: Boolean(forceOverwrite && currentUser?.isAdmin),
+      confirmedDestructive: Boolean(confirmedDestructive && currentUser?.isAdmin),
+      payload: getFullDatabasePayload(light, forceReplaceQueue, false)
+    };
+    const sendOnce = async () => {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(bodyPayload) });
+      const json = await res.json();
+      return { res, json };
+    };
+    try {
+      let { res, json } = await sendOnce();
+      if (json?.code === 'BUSY') {
+        await new Promise(r => setTimeout(r, 1200));
+        ({ res, json } = await sendOnce());
+      }
+      if (json?.code === 'UNAUTHORIZED') {
+        clearCloudSessionToken();
+        setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+        if (!isSilent) alert("انتهت جلسة السحابة. أعد تسجيل الدخول من «تحديث جلسة السحابة».");
+        return;
+      }
+      if (json?.code === 'BUSY') {
+        setCloudStatusPill("الخادم مشغول — أعد المحاولة", "text-amber-600");
+        if (!isSilent) showPasteToast("الخادم مشغول مؤقتاً", "أعد المحاولة بعد ثوانٍ");
+        return;
+      }
+      if (json?.code === 'VERSION_CONFLICT') {
+        if (isServerDataIdenticalToLocal(json.serverData, conflictMode)) {
+          syncMeta.serverRevision = Number(json.serverRevision) || sentBaseRev;
+          syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
+          syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          syncMeta.hasUnsyncedChanges = false;
+          syncMeta.hasUnsyncedReturns = false;
+          if (isAdminFullPush) retPendingForceReplace = false;
+          if (pendingConflictPayload && Number(pendingConflictPayload.serverRevision || 0) <= Number(syncMeta.serverRevision || 0)) {
+            pendingConflictPayload = null;
+            hide('syncConflictModal');
+          }
+          await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+          setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
+          updateCloudSettingsPanelUI();
+          renderManagerExceptionsSummary();
+          return;
+        }
+        setCloudStatusPill("تضارب إصدار ⚠️", "text-rose-600 font-black");
+        handleSyncConflictResponse(json, sentBaseRev, conflictMode);
+        return;
+      }
+      if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
+      wrongTransfersLog.forEach(v => { if (sendingVoucherIds.has(v.id)) delete v.pendingSync; });
+      syncMeta.serverRevision = Number(json.revision) || (sentBaseRev + 1);
+      syncMeta.serverUpdatedAt = json.serverUpdatedAt || new Date().toISOString();
+      syncMeta.serverUpdatedBy = json.serverUpdatedBy || currentUser?.name || '';
+      syncMeta.lastSyncedAt = new Date().toISOString();
+      syncMeta.hasUnsyncedChanges = false;
+      syncMeta.hasUnsyncedReturns = false;
+      if (isAdminFullPush) retPendingForceReplace = false;
+      await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+      setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
+      updateCloudSettingsPanelUI();
+      renderManagerExceptionsSummary();
+      if (!isSilent) showPasteToast("تم الرفع للسحابة ✓", `إصدار #${syncMeta.serverRevision}`);
+    } catch (e) {
+      setCloudStatusPill("خطأ اتصال", "text-rose-600");
+      if (!isSilent) alert("تعذر الرفع للسحابة: " + (e?.message || e));
     }
-    if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
-    wrongTransfersLog.forEach(v => { if (sendingVoucherIds.has(v.id)) delete v.pendingSync; });
-    syncMeta.serverRevision = Number(json.revision) || ((syncMeta.serverRevision || 0) + 1);
-    syncMeta.serverUpdatedAt = json.serverUpdatedAt || new Date().toISOString();
-    syncMeta.serverUpdatedBy = json.serverUpdatedBy || currentUser?.name || '';
-    syncMeta.lastSyncedAt = new Date().toISOString();
-    syncMeta.hasUnsyncedChanges = false;
-    await saveToIndexedDB(getFullDatabasePayload(false, false, true));
-    setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
-    updateCloudSettingsPanelUI();
-    renderManagerExceptionsSummary();
-    if (!isSilent) showPasteToast("تم الرفع للسحابة ✓", `إصدار #${syncMeta.serverRevision}`);
-  } catch (e) {
-    setCloudStatusPill("خطأ اتصال", "text-rose-600");
-    if (!isSilent) alert("تعذر الرفع للسحابة: " + (e?.message || e));
-  }
+  });
 }
 async function restoreFromExternalCloud(isSilent = false) {
   if (isArchiveSaveInProgress && isSilent) return;
-  const url = getConfiguredCloudUrl();
-  if (!url) { setCloudStatusPill("محلي فقط", "text-slate-500"); return; }
-  const sessionToken = getCloudSessionToken();
-  if (!sessionToken) {
-    setCloudStatusPill("بحاجة لدخول سحابي", "text-amber-600");
-    if (!isSilent) showPasteToast("سجّل الدخول السحابي أولاً", "الإعدادات ← السحابة ← تحديث جلسة السحابة");
-    return;
-  }
-  try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'pull', sessionToken }) });
-    const json = await res.json();
-    if (json?.code === 'UNAUTHORIZED') {
-      clearCloudSessionToken();
-      setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+  return enqueueCloudOperation(async () => {
+    const url = getConfiguredCloudUrl();
+    if (!url) { setCloudStatusPill("محلي فقط", "text-slate-500"); return; }
+    const sessionToken = getCloudSessionToken();
+    if (!sessionToken) {
+      setCloudStatusPill("بحاجة لدخول سحابي", "text-amber-600");
+      if (!isSilent) showPasteToast("سجّل الدخول السحابي أولاً", "الإعدادات ← السحابة ← تحديث جلسة السحابة");
       return;
     }
-    if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
-    const remoteRev = Number(json.revision) || 0;
-    if (syncMeta.hasUnsyncedChanges && remoteRev > (syncMeta.serverRevision || 0) && json.data) {
-      setCloudStatusPill("تضارب إصدار ⚠️", "text-rose-600 font-black");
-      handleSyncConflictResponse({
-        code: 'VERSION_CONFLICT',
-        serverRevision: remoteRev,
-        serverUpdatedAt: json.serverUpdatedAt,
-        serverUpdatedBy: json.serverUpdatedBy,
-        serverData: json.data
-      });
-      return;
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'pull', sessionToken }) });
+      const json = await res.json();
+      if (json?.code === 'UNAUTHORIZED') {
+        clearCloudSessionToken();
+        setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+        return;
+      }
+      if (!res.ok || !json?.ok) throw new Error(json?.error || ("HTTP " + res.status));
+      const remoteRev = Number(json.revision) || 0;
+      const localBaseRev = Number(syncMeta.serverRevision || 0);
+      if (syncMeta.hasUnsyncedChanges && remoteRev > localBaseRev && json.data) {
+        const conflictMode = currentUser?.isAdmin ? 'full' : 'staff';
+        if (isServerDataIdenticalToLocal(json.data, conflictMode)) {
+          syncMeta.serverRevision = remoteRev;
+          syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
+          syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          syncMeta.hasUnsyncedChanges = false;
+          syncMeta.hasUnsyncedReturns = false;
+          if (pendingConflictPayload && Number(pendingConflictPayload.serverRevision || 0) <= remoteRev) {
+            pendingConflictPayload = null;
+            hide('syncConflictModal');
+          }
+          await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+          setCloudStatusPill(`متزامن ✓ (v${remoteRev})`, "text-emerald-600 font-bold");
+          updateCloudSettingsPanelUI();
+          renderManagerExceptionsSummary();
+          lastCloudPullOk = true;
+          return;
+        }
+        setCloudStatusPill("تضارب إصدار ⚠️", "text-rose-600 font-black");
+        handleSyncConflictResponse({
+          code: 'VERSION_CONFLICT',
+          serverRevision: remoteRev,
+          serverUpdatedAt: json.serverUpdatedAt,
+          serverUpdatedBy: json.serverUpdatedBy,
+          serverData: json.data
+        }, localBaseRev, conflictMode);
+        return;
+      }
+      if (json.data) {
+        const safeSilent = Boolean(isSilent || syncMeta.hasUnsyncedReturns);
+        await applyImportedDatabasePayload(json.data, safeSilent, true);
+        syncMeta.serverRevision = remoteRev;
+        syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
+        syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        if (!syncMeta.hasUnsyncedChanges && !syncMeta.hasUnsyncedReturns) setCloudStatusPill(`متزامن ✓ (v${remoteRev})`, "text-emerald-600 font-bold");
+        else setCloudStatusPill(`تعديلات محلية (v${remoteRev})`, "text-amber-600 font-bold");
+        lastCloudPullOk = true;
+        await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+        updateCloudSettingsPanelUI();
+        renderManagerExceptionsSummary();
+      }
+    } catch (e) {
+      setCloudStatusPill("محلي / غير متصل", "text-amber-600");
     }
-    if (json.data) {
-      await applyImportedDatabasePayload(json.data, isSilent, true);
-      syncMeta.serverRevision = remoteRev;
-      syncMeta.serverUpdatedAt = json.serverUpdatedAt || syncMeta.serverUpdatedAt;
-      syncMeta.serverUpdatedBy = json.serverUpdatedBy || syncMeta.serverUpdatedBy;
-      syncMeta.lastSyncedAt = new Date().toISOString();
-      if (!syncMeta.hasUnsyncedChanges) setCloudStatusPill(`متزامن ✓ (v${remoteRev})`, "text-emerald-600 font-bold");
-      else setCloudStatusPill(`تعديلات محلية (v${remoteRev})`, "text-amber-600 font-bold");
-      lastCloudPullOk = true;
-      await saveToIndexedDB(getFullDatabasePayload(false, false, true));
-      updateCloudSettingsPanelUI();
-      renderManagerExceptionsSummary();
-    }
-  } catch (e) {
-    setCloudStatusPill("محلي / غير متصل", "text-amber-600");
-  }
+  });
 }
 async function manualCloudPullNow() {
   if (!getConfiguredCloudUrl()) { showPasteToast("لا يوجد رابط سحابة", "المنظومة تعمل محلياً"); return; }
@@ -6283,7 +6543,7 @@ function exportPortableAppWithDB() {
 function exportResultsToExcel() { const wb = XLSX.utils.book_new(), sr = [["كود الطلبية", "الأساسي", "اسم الصنف", "المواصفات", "الخامة", "المطلوب", "المسحوب", "الفرق", "النتيجة"]], c = computeMatchingEngine(orderData, palmData); c.mR.forEach(r => { const df = r.scn - r.req; sr.push([r.oC, r.mC || r.oC, r.name, r.sp?.pT || "-", r.mat, r.req, r.scn, df, df === 0 ? "مطابق" : (df < 0 ? `نقص (${Math.abs(df)})` : `زيادة (+${df})`)]); }); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sr), "التشييك"); XLSX.writeFile(wb, "Ahmad_Check_Pro.xlsx"); }
 
 let periodicCloudPullTimer = null;
-function startPeriodicCloudAutoSync() { if (periodicCloudPullTimer) clearInterval(periodicCloudPullTimer); periodicCloudPullTimer = setInterval(async () => { if (!document.hidden && !autoCloudSaveTimer && !returnsCloudSyncTimer && !isArchiveSaveInProgress && !isModalOpen('passwordModal')) { await restoreFromExternalCloud(true); pushVouchersIfStaff(); } }, 60000); }
+function startPeriodicCloudAutoSync() { if (periodicCloudPullTimer) clearInterval(periodicCloudPullTimer); periodicCloudPullTimer = setInterval(async () => { if (!document.hidden && !autoCloudSaveTimer && !returnsCloudSyncTimer && !staffQueueSyncTimer && cloudSyncInFlightCount === 0 && !isArchiveSaveInProgress && !pendingConflictPayload && !isModalOpen('passwordModal')) { await restoreFromExternalCloud(true); pushVouchersIfStaff(); } }, 60000); }
 const DRAFT_KEY = 'company400_order_draft';
 let draftReady = false;
 function saveWorkDraft() {
@@ -6472,7 +6732,7 @@ async function handleMultiHallOrdersUpload(e) {
   } catch (err) { alert("خطأ: " + err.message); }
   e.target.value = '';
 }
-async function openMultiHallOrdersModal() { syncActiveHallToQueue(); ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal'); if (!isArchiveSaveInProgress && !autoCloudSaveTimer && !staffQueueSyncTimer) { await restoreFromExternalCloud(true); ensureMultiHallWeekBarUI(); renderMultiHallOrdersModal(currentMultiHallFilter); } }
+async function openMultiHallOrdersModal() { syncActiveHallToQueue(); ensureMultiHallWeekBarUI(); updateMultiHallBadgeUI(); renderMultiHallOrdersModal(currentMultiHallFilter); show('multiHallOrdersModal'); if (!isArchiveSaveInProgress && !autoCloudSaveTimer && !staffQueueSyncTimer && !returnsCloudSyncTimer && cloudSyncInFlightCount === 0 && !pendingConflictPayload) { await restoreFromExternalCloud(true); ensureMultiHallWeekBarUI(); renderMultiHallOrdersModal(currentMultiHallFilter); } }
 function getHallEffectiveProgress(h) { const targetWeek = getSelectedQueueWeek(), archMatch = findLatestArchiveMatch(h.hallName, targetWeek, h.archivedId); let scannedQty = (h.palmData || []).reduce((s, p) => s + (parseFloat(p.qty) || 0), 0), reqQty = Number(h.totalReq) || 0; let status = scannedQty > 0 ? 'IN_PROGRESS' : 'PENDING', checkedBy = scannedQty > 0 ? (h.checkedBy || '') : '', matchPct = null, archReqQty = 0, hasQtyMismatch = false; if (archMatch) { status = 'ARCHIVED'; checkedBy = archMatch.createdBy || checkedBy; const comp = computeMatchingEngine(archMatch.orderData || [], archMatch.palmData || []); scannedQty = comp.kpis.tSP; archReqQty = comp.kpis.tRP; if (!reqQty) reqQty = archReqQty; matchPct = comp.kpis.mP; hasQtyMismatch = (Number(h.totalReq) > 0 && archReqQty > 0 && Number(h.totalReq) !== archReqQty); } else if (scannedQty > 0) matchPct = computeMatchingEngine(h.orderData || [], h.palmData || []).kpis.mP; return { status, scannedQty, reqQty, archReqQty, hasQtyMismatch, archMatch, pct: reqQty > 0 ? Math.min(100, Math.round((scannedQty / reqQty) * 100)) : 0, matchPct, checkedBy }; }
 function openHallFromQueue(id) {
   const t = hallOrdersQueue.find(h => h.id === id); if (!t) return; syncActiveHallToQueue();
@@ -7320,20 +7580,44 @@ async function migrateLegacyPlaintextUsersIfAny() {
   }
 }
 
+function isDeviceConfiguredForLogin() {
+  const hasLocalUser = Array.isArray(appSettings.usersList) && appSettings.usersList.some(u => u && u.passwordHash && u.passwordSalt);
+  const hasCloudUrl = Boolean(getConfiguredCloudUrl());
+  return hasLocalUser || hasCloudUrl;
+}
 function showAuthPanel(mode) {
   const pLogin = el('loginPanel'), pSetup = el('firstRunSetupPanel'), pCloud = el('cloudConnectLoginPanel');
   if (pLogin) pLogin.classList.toggle('hidden', mode !== 'login');
   if (pSetup) pSetup.classList.toggle('hidden', mode !== 'setup');
   if (pCloud) pCloud.classList.toggle('hidden', mode !== 'cloud');
+  if (mode === 'login') {
+    const hint = el('loginCloudStatusHint');
+    if (hint) {
+      const cUrl = getConfiguredCloudUrl();
+      if (cUrl) {
+        let remembered = false;
+        try { remembered = Boolean(localStorage.getItem('company400_api_token')); } catch (e) {}
+        hint.textContent = remembered
+          ? 'هذا الجهاز مرتبط بالسحابة مع تذكّر مفتاح الوصول. سجّل الدخول مباشرةً بكلمة المرور.'
+          : 'هذا الجهاز مرتبط بالسحابة. إذا لم تُفعّل المزامنة بعد إعادة الفتح، اضغط «ربط / تحديث من السحابة» لإدخال مفتاح الوصول.';
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+  }
   if (mode === 'cloud') {
     if (el('cloudLoginUrl') && !el('cloudLoginUrl').value) el('cloudLoginUrl').value = getConfiguredCloudUrl();
     if (el('cloudLoginApiToken') && !el('cloudLoginApiToken').value) el('cloudLoginApiToken').value = getStoredCloudApiToken();
+    const remChk = el('cloudLoginRememberTokenChk');
+    if (remChk) {
+      try { remChk.checked = Boolean(localStorage.getItem('company400_api_token')); } catch (e) { remChk.checked = false; }
+    }
   }
 }
 function returnFromCloudAuthPanel() {
   if (currentUser) { hide('passwordModal'); return; }
-  const hasAdmin = appSettings.usersList.some(u => u.isAdmin && u.passwordHash && u.passwordSalt);
-  showAuthPanel(hasAdmin ? 'login' : 'setup');
+  showAuthPanel(isDeviceConfiguredForLogin() ? 'login' : 'setup');
 }
 function startLoginLockoutCountdown() {
   if (loginLockoutTimer) clearInterval(loginLockoutTimer);
@@ -7382,8 +7666,8 @@ async function tryEstablishCloudSession(url, apiToken, username, password, silen
     });
     const json = await res.json();
     if (!json?.ok || !json?.sessionToken) {
-      if (!silent) return { ok: false, error: json?.error || 'فشل التحقق من الخادم' };
-      return { ok: false };
+      if (!silent) return { ok: false, code: json?.code || '', error: json?.error || 'فشل التحقق من الخادم' };
+      return { ok: false, code: json?.code || '', error: json?.error || '' };
     }
     setCloudSessionToken(json.sessionToken);
     if (json.revision !== undefined) {
@@ -7424,7 +7708,17 @@ async function loginViaCloudServer() {
     if (!authRes.ok) return showErr(authRes.error || "بيانات الدخول غير صحيحة!");
     appSettings.cloudWebhookUrl = url;
     localStorage.setItem('company400_cloud_url', url);
-    if (apiToken) sessionStorage.setItem('company400_api_token', apiToken);
+    const rememberToken = Boolean(el('cloudLoginRememberTokenChk')?.checked);
+    try {
+      if (apiToken) {
+        sessionStorage.setItem('company400_api_token', apiToken);
+        if (rememberToken) localStorage.setItem('company400_api_token', apiToken);
+        else localStorage.removeItem('company400_api_token');
+      } else {
+        sessionStorage.removeItem('company400_api_token');
+        if (!rememberToken) localStorage.removeItem('company400_api_token');
+      }
+    } catch (e) {}
     const cred = await hashPasswordWithSalt(password);
     const srvUser = authRes.user || { id: 'USR_CLOUD_' + Date.now(), name: username || 'مستخدم', isAdmin: false, perms: {} };
     const localUser = { id: srvUser.id, name: srvUser.name, isAdmin: Boolean(srvUser.isAdmin), perms: srvUser.isAdmin ? { ...ADMIN_FULL_PERMS } : (srvUser.perms || {}), ...cred };
@@ -7443,18 +7737,30 @@ async function loginViaCloudServer() {
 }
 
 async function syncAdminUserOpToServer(op, userObj) {
-  if (!currentUser?.isAdmin) return;
-  const url = getConfiguredCloudUrl(), sessionToken = getCloudSessionToken();
-  if (!url || !sessionToken) return;
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'admin_users', sessionToken, op, user: userObj })
-    });
-    const json = await res.json();
-    if (json?.ok && json?.revision) syncMeta.serverRevision = Number(json.revision);
-  } catch (e) {}
+  return enqueueCloudOperation(async () => {
+    if (!currentUser?.isAdmin) return;
+    const url = getConfiguredCloudUrl(), sessionToken = getCloudSessionToken();
+    if (!url || !sessionToken) return;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'admin_users', sessionToken, op, user: userObj })
+      });
+      const json = await res.json();
+      if (json?.code === 'UNAUTHORIZED') {
+        clearCloudSessionToken();
+        setCloudStatusPill("انتهت الجلسة", "text-rose-600");
+        return;
+      }
+      if (json?.ok && json?.revision) {
+        syncMeta.serverRevision = Number(json.revision);
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        await saveToIndexedDB(getFullDatabasePayload(false, false, true));
+        updateCloudSettingsPanelUI();
+      }
+    } catch (e) {}
+  });
 }
 
 async function testCloudConnectionPing() {
@@ -7553,19 +7859,27 @@ function summarizeDatasetCounts(d) {
     po: Array.isArray(d?.purchaseOrdersList) ? d.purchaseOrdersList.length : 0
   };
 }
-function handleSyncConflictResponse(conflictJson) {
-  pendingConflictPayload = conflictJson;
-  recordAuditEvent('SYNC_CONFLICT', `rev ${conflictJson.serverRevision || '?'}`, `تضارب مع تعديل (${conflictJson.serverUpdatedBy || 'مستخدم آخر'})`, 'warn');
+function handleSyncConflictResponse(conflictJson, sentBaseRev = null, conflictMode = 'full') {
+  const localBaseRev = (sentBaseRev !== null && sentBaseRev !== undefined) ? Number(sentBaseRev) : Number(syncMeta.serverRevision || 0);
+  const remoteRev = Number(conflictJson?.serverRevision || 0);
+  const alreadyOpenSame = pendingConflictPayload && Number(pendingConflictPayload.serverRevision || 0) === remoteRev && Number(pendingConflictPayload.baseRevisionSent) === localBaseRev && isModalOpen('syncConflictModal');
+  pendingConflictPayload = { ...conflictJson, baseRevisionSent: localBaseRev, conflictMode };
+  if (!alreadyOpenSame) {
+    recordAuditEvent('SYNC_CONFLICT', `rev ${remoteRev || '?'}`, `تضارب بين الأساس المحلي (v${localBaseRev}) والسحابة (v${remoteRev || '?'}) — (${conflictJson.serverUpdatedBy || 'مستخدم آخر'})`, 'warn');
+  }
   const body = el('syncConflictBody');
   const localC = { catalog: catalogList.length, archive: archiveList.length, queue: hallOrdersQueue.length, returns: retRecords.length, po: purchaseOrdersList.length };
   const remoteC = summarizeDatasetCounts(conflictJson.serverData || conflictJson.serverSummary || {});
   const srvTime = conflictJson.serverUpdatedAt ? formatDamascusShort(conflictJson.serverUpdatedAt) : 'غير محدد';
   const locTime = syncMeta.lastLocalEditAt ? formatDamascusShort(syncMeta.lastLocalEditAt) : formatDamascusShort(Date.now());
+  const sameRevNote = (remoteRev > 0 && localBaseRev === remoteRev)
+    ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-[11px] font-bold text-amber-900">ملاحظة: رقم الإصدار متطابق بين الطرفين؛ يُنصح باختيار <b>«سحب ودمج آمن»</b> لتحديث النسخة بأمان دون فقدان أي سجل.</div>`
+    : '';
   if (body) {
     body.innerHTML = `
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1">
-          <div class="font-black text-indigo-900">نسختك المحلية (الأساس: v${syncMeta.serverRevision || 0})</div>
+          <div class="font-black text-indigo-900">نسختك المحلية (الأساس: v${localBaseRev})</div>
           <div class="text-[11px] text-slate-600">آخر تعديل: <b dir="ltr">${safeHtmlText(locTime)}</b></div>
           <div class="text-[11px] text-slate-600">المستخدم: <b>${safeHtmlText(currentUser?.name || '-')}</b></div>
           <div class="pt-1 text-[11px]">الأرشيف: <b>${localC.archive}</b> • الطلبيات: <b>${localC.queue}</b> • المرتجعات: <b>${localC.returns}</b> • الأصناف: <b>${localC.catalog}</b></div>
@@ -7577,6 +7891,7 @@ function handleSyncConflictResponse(conflictJson) {
           <div class="pt-1 text-[11px]">الأرشيف: <b>${remoteC.archive}</b> • الطلبيات: <b>${remoteC.queue}</b> • المرتجعات: <b>${remoteC.returns}</b> • الأصناف: <b>${remoteC.catalog}</b></div>
         </div>
       </div>
+      ${sameRevNote}
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-700 leading-relaxed">
         <b>التوصية:</b> اختر <b>«سحب ودمج آمن»</b> للاحتفاظ بسجلات الطرفين (دمج الأرشيف والطابور والمرتجعات وسجل العمليات دون فقدان)، أو نزّل نسخة احتياطية JSON قبل أي قرار.
       </div>`;
@@ -7590,24 +7905,34 @@ async function resolveSyncConflict(strategy) {
   const c = pendingConflictPayload;
   if (!c) { hide('syncConflictModal'); return; }
   if (strategy === 'merge') {
+    clearPendingCloudSyncTimers();
     if (c.serverData) await applyImportedDatabasePayload(c.serverData, true, true);
     syncMeta.serverRevision = Number(c.serverRevision) || syncMeta.serverRevision;
     syncMeta.serverUpdatedAt = c.serverUpdatedAt || syncMeta.serverUpdatedAt;
     syncMeta.serverUpdatedBy = c.serverUpdatedBy || syncMeta.serverUpdatedBy;
+    await saveToIndexedDB(getFullDatabasePayload(false, false, true));
     recordAuditEvent('CONFLICT_MERGE', `v${syncMeta.serverRevision}`, 'حل التضارب عبر الدمج الآمن', 'info');
     hide('syncConflictModal');
     pendingConflictPayload = null;
     await syncToExternalCloud(false, !currentUser?.isAdmin, !currentUser?.isAdmin, false, false, false);
   } else if (strategy === 'accept_remote') {
     if (!confirm("تأكيد اعتماد نسخة السحابة وتجاهل تعديلاتك المحلية غير المرفوعة؟")) return;
+    clearPendingCloudSyncTimers();
+    retPendingForceReplace = false;
     exportExternalJsonBackup(true);
     if (c.serverData) await applyImportedDatabasePayload(c.serverData, false, true);
     syncMeta.serverRevision = Number(c.serverRevision) || syncMeta.serverRevision;
+    syncMeta.serverUpdatedAt = c.serverUpdatedAt || syncMeta.serverUpdatedAt;
+    syncMeta.serverUpdatedBy = c.serverUpdatedBy || syncMeta.serverUpdatedBy;
+    syncMeta.lastSyncedAt = new Date().toISOString();
     syncMeta.hasUnsyncedChanges = false;
+    syncMeta.hasUnsyncedReturns = false;
+    await saveToIndexedDB(getFullDatabasePayload(false, false, true));
     recordAuditEvent('CONFLICT_ACCEPT_REMOTE', `v${syncMeta.serverRevision}`, 'اعتماد نسخة السحابة مع تنزيل نسخة احتياطية محلية', 'warn');
     hide('syncConflictModal');
     pendingConflictPayload = null;
     setCloudStatusPill(`متزامن ✓ (v${syncMeta.serverRevision})`, "text-emerald-600 font-bold");
+    updateCloudSettingsPanelUI();
     renderManagerExceptionsSummary();
     showPasteToast("تم اعتماد نسخة السحابة ✓", "");
   } else if (strategy === 'force_local') {
@@ -7618,6 +7943,8 @@ async function resolveSyncConflict(strategy) {
       desc: `سيتم استبدال إصدار السحابة (v${c.serverRevision || '?'}) بنسختك المحلية. يُرجى إبقاء النسخة الاحتياطية مفعّلة.`,
       keyword: 'تأكيد',
       onConfirm: async () => {
+        clearPendingCloudSyncTimers();
+        retPendingForceReplace = false;
         syncMeta.serverRevision = Number(c.serverRevision) || syncMeta.serverRevision;
         recordAuditEvent('CONFLICT_FORCE_LOCAL', `v${syncMeta.serverRevision}`, 'فرض الكتابة فوق نسخة السحابة من المدير', 'critical');
         pendingConflictPayload = null;
@@ -7706,7 +8033,8 @@ function exportAuditLogExcel() {
 /* ---- Cloud Settings UI ---- */
 function updateCloudSettingsPanelUI() {
   const revEl = el('cloudSettingsRevBadge'), metaEl = el('cloudSettingsMetaText');
-  if (revEl) revEl.textContent = `إصدار: v${syncMeta.serverRevision || 0}${syncMeta.hasUnsyncedChanges ? ' • غير مرفوع' : ''}`;
+  const hasAnyUnsynced = Boolean(syncMeta.hasUnsyncedChanges || syncMeta.hasUnsyncedReturns);
+  if (revEl) revEl.textContent = `إصدار: v${syncMeta.serverRevision || 0}${hasAnyUnsynced ? ' • غير مرفوع' : ''}`;
   if (metaEl) {
     const url = getConfiguredCloudUrl();
     if (!url) metaEl.textContent = 'الوضع المحلي فقط — أدخل رابط Google Apps Script Web App الجديد المنشور من Code.gs لتفعيل المزامنة المحمية.';
@@ -7714,7 +8042,7 @@ function updateCloudSettingsPanelUI() {
       const lastStr = syncMeta.serverUpdatedAt ? formatDamascusShort(syncMeta.serverUpdatedAt) : 'لم يُسجّل بعد';
       const byStr = syncMeta.serverUpdatedBy || '-';
       const sesStr = getCloudSessionToken() ? 'جلسة خادم مفعّلة ✓' : 'غير مصادق (اضغط تحديث جلسة السحابة)';
-      metaEl.textContent = `${sesStr} | آخر تعديل سحابي: ${lastStr} بواسطة ${byStr}${syncMeta.hasUnsyncedChanges ? ' | توجد تعديلات محلية لم تُرفع بعد' : ''}`;
+      metaEl.textContent = `${sesStr} | آخر تعديل سحابي: ${lastStr} بواسطة ${byStr}${hasAnyUnsynced ? ' | توجد تعديلات محلية لم تُرفع بعد' : ''}`;
     }
   }
 }
@@ -7807,7 +8135,7 @@ function collectManagerExceptions() {
   }
   return {
     hasConflict: Boolean(pendingConflictPayload),
-    hasUnsynced: Boolean(syncMeta.hasUnsyncedChanges && getConfiguredCloudUrl()),
+    hasUnsynced: Boolean((syncMeta.hasUnsyncedChanges || syncMeta.hasUnsyncedReturns) && getConfiguredCloudUrl()),
     overdueHalls, overdueReturns, pendingApprovals, pendingRestores, delayedApprovals,
     curShortage: Number(k.sS) || 0,
     curOverage: Number(k.oS) || 0,
